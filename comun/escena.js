@@ -451,7 +451,8 @@
     function actor(A, t) { const a = A.a; A.g.setAttribute("display", (a.desde != null && t < a.desde) || (a.hasta != null && t > a.hasta) ? "none" : "inline");
         const q = claves(a.recorrido, t, ["x", "p", "giro"]) || { x: 0, p: 0, giro: 20 }, pr = proy(q.x, q.p), esc0 = (a.escala || 1) * pr.s, X0 = pr.x, Y0 = pr.y;
         A.g.setAttribute("transform", `translate(${f1(X0)} ${f1(Y0)}) scale(${esc0.toFixed(3)})`);
-        // velocidad: anda o corre sola si el recorrido la desplaza
+        // velocidad: anda o corre sola si el recorrido la desplaza. La cadencia sale del largo real del paso (Titere25D.ciclo): con el 170 fijo
+        // de antes el pie apoyado resbalaba ~15 unidades en cada paso al andar (16 nov 2026)
         const vel = (u) => { const a1 = claves(a.recorrido, u, ["x", "p"]) || q, a2 = claves(a.recorrido, u + 0.05, ["x", "p"]) || a1; return Math.hypot(a2.x - a1.x, ((a2.p || 0) - (a1.p || 0)) * 500) / 0.05; };
         const v = vel(t), EST = window.Andares ? Andares.estiloEn(a, t) : (ESTILOS_ANDAR[a.andar?.estilo] || {});
         // arranque y frenada de la forma de andar: el paso crece poco a poco al empezar y se acorta antes de pararse
@@ -496,7 +497,7 @@
         if (loco) { const lo = loco.ac.locomocion; Object.assign(e, { amp: lo.amp, correr: lo.correr || 0, fase: (t - loco.t0) * (lo.cad || (lo.correr ? 1.45 : 0.95)) }); }
         // forma de andar del actor: zancada (más larga = menos pasos y más amplios) y estilo (cansado, alegre, con prisa, sigiloso)
         if (anda > 0.02 && !e.amp) { const est = EST, zz = window.Andares ? (est.zancada ?? 1) : (a.andar?.zancada || 1) * (est.zancada || 1);
-          Object.assign(e, { amp: anda * Math.min(1.4, zz) * (est.braceo ?? est.amp ?? 1), correr: corre, fase: recorrido(a.recorrido, t) * (est.cadencia ?? 1) / ((corre > 0.5 ? (window.Titere25D?.ciclo ? Titere25D.ciclo(1) : 260) : 170) * zz) });
+          Object.assign(e, { amp: anda * Math.min(1.4, zz) * (est.braceo ?? est.amp ?? 1), correr: corre, fase: recorrido(a.recorrido, t) * (est.cadencia ?? 1) / ((window.Titere25D?.ciclo ? Titere25D.ciclo(corre > 0.5 ? 1 : 0) : corre > 0.5 ? 260 : 170) * zz) });
           if (est.inclina) e.inclina = (e.inclina || 0) + est.inclina * anda; if (est.miraY) e.miraY = (e.miraY || 0) + est.miraY * anda;
           if (est.bote) e.altura = (e.altura || 0) + est.bote * anda * Math.abs(Math.sin(2 * Math.PI * e.fase));
           if (est.cara) { e.cara = Object.assign({}, e.cara); for (const k in est.cara) e.cara[k] = Math.max(e.cara[k] || 0, est.cara[k] * anda); }
