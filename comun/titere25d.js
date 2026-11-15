@@ -194,9 +194,10 @@
   // Devuelve el desplazamiento hacia delante (f) a cada altura y. La usan el títere y la IK de manos (comun/personajes.js, manoFK).
   function curvaInclina(incl) { const c = 28 * incl;
     // por encima de los hombros (h > 226) el cuello y la cabeza siguen recto, sin curvarse más (si no, la cabeza se separaba del cuello)
+    // sobre los hombros el cuello va más erguido (un cuarto de la pendiente): agachado, la cabeza no se estira hacia delante
     // curva suave (16 nov 2026): parábola con pendiente 0,6 abajo y 1,4 en los hombros (antes 2,2: el cuello se doblaba de golpe y el escote
     // se ladeaba más de 40°, una «rampa» de piel detrás de la cabeza)
-    return (y) => { const h = -192 - y; if (h >= 0) { const hc = Math.min(h, 226); return incl * (0.6 * hc + 0.4 * hc * hc / 226 + Math.max(0, h - 226)) - c; } return -c * Math.max(0, 1 + h / 192); }; }
+    return (y) => { const h = -192 - y; if (h >= 0) { const hc = Math.min(h, 226); return incl * (0.6 * hc + 0.4 * hc * hc / 226 + 0.25 * Math.max(0, h - 226)) - c; } return -c * Math.max(0, 1 + h / 192); }; }
   function morfo(raiz, claves) {
     const base = [...raiz.querySelectorAll("path")].map((e) => ({ e, d: e.getAttribute("d") || "", ...trozosD(e.getAttribute("d")) }));
     const K = (claves || []).map((c) => { const doc = new DOMParser().parseFromString(`<svg xmlns="${NS}">${c.svg || ""}</svg>`, "image/svg+xml"), ps = [...doc.querySelectorAll("path")];

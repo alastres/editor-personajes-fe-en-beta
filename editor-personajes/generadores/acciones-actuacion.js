@@ -181,9 +181,9 @@ A.abrazar = { id: "abrazar", nombre: "Abrazar (cuerpo; brazos con agarra)", dura
     claves: [k(0, {}), k(0.3, { agacha: 0.3, pieIzqFrente: -40, pieDerFrente: 20, inclina: 0.06 }, "suave"), k(0.8, Object.assign({}, abajo, { agacha: 1.28, inclina: -0.04 }), "frena"),
       k(1.1, abajo, "suave"), ...esperaViva(1.1, 8, abajo, 0.9)] }; }
 // AGACHARSE: mira al suelo, baja con las rodillas abiertas y el cuerpo adelante, las manos van hacia las rodillas
-{ const abajo = Object.assign({ agacha: 1.4, pieIzqLado: 25, pieDerLado: 25, inclina: 0.18, miraY: 0.4 }, brazos("Der", 0.3, 0.55, 0.7, -0.2, { relajada: 1 }, null), brazos("Izq", 0.3, 0.55, 0.7, -0.2, { relajada: 1 }, null));
+{ const abajo = Object.assign({ agacha: 1.4, pieIzqLado: 25, pieDerLado: 25, inclina: -0.1, miraY: 0.45 }, brazos("Der", 0.3, 0.55, 0.7, -0.2, { relajada: 1 }, null), brazos("Izq", 0.3, 0.55, 0.7, -0.2, { relajada: 1 }, null));
   A.agacharse = { id: "agacharse", nombre: "Agacharse (en cuclillas)", duracion: 8, bucle: false, retraso: 0.25, locomocion: { amp: 0 }, parpadeos: [0.12],
     notas: "mira abajo (0,2) · baja (0,75) · se hunde un poco y se asienta (1,05)",
-    claves: [k(0, {}), k(0.2, { miraY: 0.4, agacha: 0.08 }, "suave"), k(0.75, Object.assign({}, abajo, { agacha: 1.48, inclina: 0.22 }), "frena"), k(1.05, abajo, "suave"), ...esperaViva(1.05, 8, abajo, 0.9)] }; }
+    claves: [k(0, {}), k(0.2, { miraY: 0.4, agacha: 0.08 }, "suave"), k(0.75, Object.assign({}, abajo, { agacha: 1.48, inclina: -0.05 }), "frena"), k(1.05, abajo, "suave"), ...esperaViva(1.05, 8, abajo, 0.9)] }; }
 
 for (const a of Object.values(A)) { fs.writeFileSync(path.join(DIR, a.id + ".json"), JSON.stringify(a, null, 2) + "\n"); console.log("acción", a.id, a.claves.length, "claves"); }
