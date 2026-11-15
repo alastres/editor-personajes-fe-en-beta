@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Banco de movimientos · Fe en Beta</title>
+  <style>
+    body { margin: 0; background: #1c1230; color: #eee; font: 13px system-ui, sans-serif; }
+    header { display: flex; gap: 8px; align-items: center; padding: 8px 10px; background: #140d24; position: sticky; top: 0; z-index: 2; flex-wrap: wrap; }
+    select, input { background: #2a2148; color: #eee; border: 1px solid #4a3d70; border-radius: 4px; padding: 3px 6px; }
+    #vivo { display: flex; gap: 10px; padding: 10px; align-items: flex-start; }
+    #vivo svg { background: #2a2148; border-radius: 8px; }
+    .tira { display: grid; grid-template-columns: repeat(var(--cols, 12), 1fr); gap: 3px; padding: 0 10px 10px; }
+    .tira div { background: #2a2148; border-radius: 4px; position: relative; }
+    .tira span { position: absolute; left: 3px; top: 1px; font-size: 10px; color: #ffd08a; }
+    .tira svg { display: block; width: 100%; }
+    h3 { margin: 6px 10px; font-size: 13px; color: #ffd08a; font-weight: 600; }
+    #notas { padding: 0 10px; color: #cfc6e6; max-width: 900px; }
+  </style>
+</head>
+<body>
+  <header>
+    <b>Banco de movimientos</b>
+    <label>Personaje <select id="p"></select></label>
+    <label>Acción <select id="a"></select></label>
+    <label>Giro <input id="g" type="number" value="25" step="5" style="width:4em"></label>
+    <label>Encuadre <select id="enc"><option value="cuerpo">Cuerpo</option><option value="medio">Plano medio</option><option value="cara">Cara</option></select></label>
+    <label>Cuadros/s en la tira <input id="fps" type="number" value="8" min="2" max="30" style="width:3.5em"></label>
+    <label><input id="estela" type="checkbox" checked> Estela de las manos (arcos)</label>
+  </header>
+  <div id="vivo"></div>
+  <p id="notas"></p>
+  <h3>Tira de fotogramas</h3>
+  <div class="tira" id="tira"></div>
+  <script src="/comun/titere25d.js"></script>
+  <script src="/comun/rig2d.js"></script>
+  <script src="/comun/libre.js"></script>
+  <script src="/comun/personajes.js"></script>
+  <script src="/acciones/todas.js"></script>
+  <script>
+  // BANCO DE MOVIMIENTOS (15 nov 2026): una acción de la biblioteca (acciones/*.json) o del personaje, en bucle y en tira de fotogramas,
+  // con la estela de las manos para ver si se mueven en ARCO (principio de animación) y no en línea recta. Sirve para pulir actuaciones.
+  // banco.html?p=pedro&a=asombro&g=25&enc=medio
+  (async () => {
+    const NS = "http://www.w3.org/2000/svg", q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s), P = window.Personajes, T = window.Titere25D;
+    const lista = await (await fetch("/api/personajes", { cache: "no-store" })).json();
+    $("#p").innerHTML = lista.map((x) => `<option value="${x.id}">${x.nombre}</option>`).join(""); $("#p").value = q.get("p") || "pedro";
+    const j = await (await fetch("/api/personajes/" + $("#p").value, { cache: "no-store" })).json();
+    const acc = Object.assign({}, window.ACCIONES || {}); for (const a of j.acciones || []) acc[a.id] = a;
+    $("#a").innerHTML = Object.values(acc).map((a) => `<option value="${a.id}">${a.nombre || a.id}</option>`).join(""); $("#a").value = q.get("a") || "asombro";
+    $("#g").value = q.get("g") ?? 25; $("#enc").value = q.get("enc") || "medio"; $("#fps").value = q.get("fps") || 8;
+    const ir = () => { const u = new URL(location); for (const [k, id] of [["p", "#p"], ["a", "#a"], ["g", "#g"], ["enc", "#enc"], ["fps", "#fps"]]) u.searchParams.set(k, $(id).value); location = u; };
+    for (const id of ["#p", "#a", "#g", "#enc", "#fps"]) $(id).onchange = ir;
+    const a = acc[$("#a").value]; if (!a) return; const giro = +$("#g").value, D = a.duracion || 2;
+    const VB = { cuerpo: "-260 -680 520 720", medio: "-210 -640 420 420", cara: "-130 -650 260 240" }[$("#enc").value];
+    T.camara({ tilt: 0.2 });
+    const parp = (t) => Math.max(0.1, Math.min(1, Math.abs((t % 3.4) - 3.3) / 0.08));
+    const eDe = (t) => Object.assign(P.pose(P.accionPose(a, t), { giro }), { t, parpadeo: (a.parpadeos || []).some((b) => Math.abs(t - b) < 0.09) ? 0.1 : parp(t + 1.7) });
+    $("#notas").textContent = `${a.nombre} · ${D} s${a.bucle ? " · en bucle" : ""} · ${a.claves.length} claves${a.notas ? " · " + a.notas : ""}`;
+    // en vivo, grande
+    const svgV = document.createElementNS(NS, "svg"); svgV.setAttribute("viewBox", VB); svgV.setAttribute("width", 520); svgV.setAttribute("height", 520 * (+VB.split(" ")[3] / +VB.split(" ")[2])); $("#vivo").append(svgV);
+    const gE = document.createElementNS(NS, "g"), gV = document.createElementNS(NS, "g"); svgV.append(gV, gE); const mV = P.crear(gV, j, { id: "v" });
+    // estela: dónde caen las manos (puntos de la mano en coordenadas del SVG) a 30 cuadros/s a lo largo de la acción
+    const manos = (t) => { const p = P.completa(P.accionPose(a, t)); return ["Der", "Izq"].map((L) => { try { const r = P.manoFK(j, p, L, giro); return r && [r[0], r[1]]; } catch { return null; } }).filter(Boolean); };
+    if ($("#estela").checked) { const tr = [[], []]; for (let t = 0; t <= D + 1e-6; t += 1 / 30) { manos(t).forEach((p, i) => tr[i].push(p)); }
+      tr.forEach((pts, i) => { if (pts.length < 2) return; const pl = document.createElementNS(NS, "polyline"); pl.setAttribute("points", pts.map((p) => p.join(",")).join(" ")); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", i ? "#7ab8ff" : "#ffd27a"); pl.setAttribute("stroke-width", 2); pl.setAttribute("opacity", 0.7); gE.append(pl);
+        for (const [x, y] of pts) { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 2.2); c.setAttribute("fill", i ? "#7ab8ff" : "#ffd27a"); gE.append(c); } }); }
+    let t0 = performance.now(); (function bucle() { const t = ((performance.now() - t0) / 1000) % (D + 0.6); mV.dibujar(eDe(Math.min(D, t))); requestAnimationFrame(bucle); })();
+    // tira de fotogramas
+    const fps = +$("#fps").value, n = Math.round(Math.min(D, +(q.get("hasta") || D)) * fps) + 1;   // ?hasta=1.5 limita la tira $("#tira").style.setProperty("--cols", Math.min(12, n));
+    for (let i = 0; i < n; i++) { const t = i / fps, d = document.createElement("div"), s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", VB); d.append(s); $("#tira").append(d);
+      const g = document.createElementNS(NS, "g"); s.append(g); const m = P.crear(g, j, { id: "t" + i }); for (let u = Math.max(0, t - 1); u <= t + 1e-6; u += 1 / 30) m.dibujar(eDe(u));
+      const sp = document.createElement("span"); sp.textContent = t.toFixed(2) + " s"; d.append(sp); }
+    window.BANCO_LISTO = true; document.title = "LISTO · " + a.nombre;
+  })().catch((e) => { document.body.append("ERROR: " + e.message); console.error(e); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+{
+  "id": "idea",
+  "nombre": "¡Ya lo entiendo! (idea)",
+  "duracion": 4,
+  "bucle": false,
+  "retraso": 0.4,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    0.42
+  ],
+  "notas": "pensando 0,4 s · parpadeo · hundimiento · índice arriba con rebote a 0,75 s",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "miraY": -0.25,
+        "cabeza": -5,
+        "cara": {
+          "pensativo": 0.7
+        }
+      }
+    },
+    {
+      "t": 0.4,
+      "pose": {
+        "miraY": -0.3,
+        "cabeza": -6,
+        "cara": {
+          "pensativo": 0.8
+        }
+      }
+    },
+    {
+      "t": 0.5,
+      "pose": {
+        "agacha": 0.05,
+        "miraY": 0.05,
+        "cara": {
+          "pensativo": 0.3,
+          "sorpresa": 0.2
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.75,
+      "pose": {
+        "estira": 0.05,
+        "inclina": -0.03,
+        "hombros": 4,
+        "miraY": -0.2,
+        "cabeza": 4,
+        "cara": {
+          "sorpresa": 0.45,
+          "alegre": 0.8
+        },
+        "bDerK": 1,
+        "bDerLado": 0.3,
+        "bDerFrente": 0.9,
+        "bDerCodo": 2.35,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "senala": 1
+        },
+        "pDer": "adelante"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 1.05,
+      "pose": {
+        "estira": 0.01,
+        "inclina": -0.015,
+        "hombros": 2,
+        "miraY": -0.15,
+        "cabeza": 3,
+        "cara": {
+          "sorpresa": 0.2,
+          "alegre": 0.9
+        },
+        "bDerK": 1,
+        "bDerLado": 0.28,
+        "bDerFrente": 0.84,
+        "bDerCodo": 2.25,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "senala": 1
+        },
+        "pDer": "adelante"
+      }
+    },
+    {
+      "t": 1.95,
+      "pose": {
+        "estira": 0.01,
+        "inclina": -0.002999999999999999,
+        "hombros": 2,
+        "miraY": -0.15,
+        "cabeza": 3,
+        "cara": {
+          "sorpresa": 0.2,
+          "alegre": 0.9
+        },
+        "bDerK": 1,
+        "bDerLado": 0.28,
+        "bDerFrente": 0.87,
+        "bDerCodo": 2.25,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "senala": 1
+        },
+        "pDer": "adelante",
+        "ladeo": 1.4
+      }
+    },
+    {
+      "t": 2.91,
+      "pose": {
+        "estira": 0.01,
+        "inclina": -0.023,
+        "hombros": 2,
+        "miraY": -0.15,
+        "cabeza": 3,
+        "cara": {
+          "sorpresa": 0.2,
+          "alegre": 0.9
+        },
+        "bDerK": 1,
+        "bDerLado": 0.28,
+        "bDerFrente": 0.82,
+        "bDerCodo": 2.25,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "senala": 1
+        },
+        "pDer": "adelante",
+        "ladeo": -1.1
+      }
+    },
+    {
+      "t": 4,
+      "pose": {
+        "estira": 0.01,
+        "inclina": -0.015,
+        "hombros": 2,
+        "miraY": -0.15,
+        "cabeza": 3,
+        "cara": {
+          "sorpresa": 0.2,
+          "alegre": 0.9
+        },
+        "bDerK": 1,
+        "bDerLado": 0.28,
+        "bDerFrente": 0.84,
+        "bDerCodo": 2.25,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "senala": 1
+        },
+        "pDer": "adelante"
+      }
+    }
+  ]
+}

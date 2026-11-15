@@ -1,0 +1,90 @@
+{
+  "id": "negar",
+  "nombre": "Negar (no con la cabeza)",
+  "duracion": 1.6,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    0.05
+  ],
+  "notas": "tres giros que se apagan (18°, 14°, 7°) con la mirada un poco baja",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {}
+    },
+    {
+      "t": 0.12,
+      "pose": {
+        "cabeza": -6,
+        "miraY": 0.1,
+        "cara": {
+          "triste": 0.2
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.36,
+      "pose": {
+        "cabeza": 18,
+        "miraY": 0.2,
+        "ladeo": -1.5,
+        "cara": {
+          "triste": 0.35,
+          "pensativo": 0.2
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.66,
+      "pose": {
+        "cabeza": -14,
+        "miraY": 0.22,
+        "ladeo": 1.5,
+        "cara": {
+          "triste": 0.4,
+          "pensativo": 0.2
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.95,
+      "pose": {
+        "cabeza": 7,
+        "miraY": 0.2,
+        "cara": {
+          "triste": 0.4,
+          "pensativo": 0.2
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 1.25,
+      "pose": {
+        "cabeza": 0,
+        "miraY": 0.25,
+        "cara": {
+          "triste": 0.35,
+          "pensativo": 0.25
+        }
+      }
+    },
+    {
+      "t": 1.6,
+      "pose": {
+        "cabeza": 0,
+        "miraY": 0.25,
+        "cara": {
+          "triste": 0.3,
+          "pensativo": 0.25
+        }
+      }
+    }
+  ]
+}

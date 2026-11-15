@@ -10,6 +10,15 @@
 //   textos: [{ t, dur, texto, arriba }] }                           // rótulos sencillos (arriba: en la parte de arriba, lejos de los subtítulos)
 // Mundo: el suelo está en y = 0; un adulto mide ~600. El encuadre es 1080 × 1920 (vertical).
 (function () {
+  // parpadeo: 1 = abierto, 0,1 = cerrado. Cierra en 0,06 s y abre en 0,12 s. Intervalos pseudoaleatorios fijos por actor (deterministas).
+  const _parp = new Map();
+  function parpadeoEn(t, id, extra = []) { let L = _parp.get(id); if (!L) { L = []; let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 9973;
+      let u = 0.6 + (h % 17) / 10; for (let k = 0; u < 600; k++) { L.push(u); const r = Math.abs(Math.sin((k + 1) * 12.9898 + h) * 43758.5453) % 1; if (r > 0.86) L.push(u + 0.32); u += 2.1 + 3.1 * r; } _parp.set(id, L); }
+    const forma = (d) => (d < 0 || d > 0.18 ? 1 : d < 0.06 ? 1 - 0.9 * (d / 0.06) : 0.1 + 0.9 * ((d - 0.06) / 0.12));
+    let v = 1; for (const tb of extra) v = Math.min(v, forma(t - tb));
+    let lo = 0, hi = L.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L[m] <= t) lo = m; else hi = m; }
+    for (let i = Math.max(0, lo - 1); i <= Math.min(L.length - 1, lo + 1); i++) v = Math.min(v, forma(t - L[i]));
+    return v; }
   const NS = "http://www.w3.org/2000/svg";
   // formato del vídeo: vertical 9:16 (shorts, por defecto) u horizontal 16:9 (vídeos largos)
   let ANCHO = 1080, ALTO = 1920; const formato = (f) => { [ANCHO, ALTO] = f === "16:9" ? [1920, 1080] : [1080, 1920]; return [ANCHO, ALTO]; };
@@ -486,7 +495,10 @@
           if (est.cara) { e.cara = Object.assign({}, e.cara); for (const k in est.cara) e.cara[k] = Math.max(e.cara[k] || 0, est.cara[k] * anda); }
           if (est.hombros) e.hombros = (e.hombros || 0) + est.hombros * anda; }
         // los brazos de una capa «brazos» mandan sobre el braceo de andar; sin ella, al andar los brazos bracean
-        e.parpadeo = Math.max(0.1, Math.min(1, Math.abs(((t + a.id.length * 0.7) % 3.4) - 3.3) / 0.08));
+        // PARPADEO NATURAL (15 nov 2026): a intervalos irregulares (2–5 s, a veces doble) y además al empezar cada acción (cambio de idea)
+        // y en los instantes que pida la acción (ac.parpadeos, en segundos desde su inicio). Antes era un reloj fijo cada 3,4 s.
+        { const extra = []; for (const b of a.bloques || []) { if (b.t > 0.05) extra.push(b.t + 0.04); const ac = Personajes.buscarAccion(A.j, b.accion); for (const p of ac?.parpadeos || []) extra.push(b.t + p - (b.desde || 0)); }
+          e.parpadeo = parpadeoEn(t, a.id, extra); }
         // hablar: si un audio de la escena es de este actor, su boca sigue la envolvente (30 valores por segundo, 0…1)
         const vozFuera = op.voz && (op.voz.envolvente || op.voz.palabras) && (op.voz.habla === a.id || (op.voz.habla === "auto" && A === actores.find((x) => x.m))) ? [{ habla: a.id, envolvente: op.voz.envolvente, palabras: op.voz.palabras, t: -(op.voz.desfase || 0) }] : [];
         // con palabras (transcripción) la boca forma cada fonema (visemas) y la envolvente da la fuerza; sin ellas, solo abre y cierra

@@ -1,0 +1,86 @@
+{
+  "id": "asentir",
+  "nombre": "Asentir (sí con la cabeza)",
+  "duracion": 1.4,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    0.05
+  ],
+  "notas": "dos cabeceos, el segundo más corto; se queda con la cabeza un poco baja",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "cara": {
+          "alegre": 0.15
+        }
+      }
+    },
+    {
+      "t": 0.08,
+      "pose": {
+        "miraY": -0.12,
+        "ladeo": 1
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.3,
+      "pose": {
+        "miraY": 0.55,
+        "inclina": 0.015,
+        "ladeo": 2,
+        "cara": {
+          "alegre": 0.35
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.55,
+      "pose": {
+        "miraY": 0.05,
+        "ladeo": 1,
+        "cara": {
+          "alegre": 0.35
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.78,
+      "pose": {
+        "miraY": 0.4,
+        "inclina": 0.01,
+        "ladeo": 2,
+        "cara": {
+          "alegre": 0.4
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 1.05,
+      "pose": {
+        "miraY": 0.12,
+        "ladeo": 1.5,
+        "cara": {
+          "alegre": 0.4
+        }
+      }
+    },
+    {
+      "t": 1.4,
+      "pose": {
+        "miraY": 0.15,
+        "ladeo": 1.5,
+        "cara": {
+          "alegre": 0.35
+        }
+      }
+    }
+  ]
+}

@@ -3,10 +3,11 @@
   "nombre": "Explicar (gestos al hablar)",
   "duracion": 4,
   "bucle": true,
+  "retraso": 0.35,
   "locomocion": {
     "amp": 0
   },
-  "origen": "editor (montaje)",
+  "notas": "tres acentos por bucle (0,5 · 1,7 · 2,9 s): sube, cae con rebote, se queda vivo",
   "claves": [
     {
       "t": 0,
@@ -21,66 +22,59 @@
           "abierta": 0.6
         },
         "pDer": "arriba",
-        "ladeo": 2,
+        "ladeo": 1,
         "cara": {
           "alegre": 0.25
         }
       }
     },
     {
-      "t": 1,
+      "t": 0.35,
       "pose": {
         "bDerK": 1,
-        "bDerLado": 0.6,
+        "bDerLado": 0.5,
         "bDerFrente": 0.75,
-        "bDerCodo": 1.1,
+        "bDerCodo": 1.55,
         "bDerHacia": -0.2,
         "mDer": {
           "abierta": 1
         },
         "pDer": "arriba",
-        "ladeo": -2,
-        "cabeza": 6,
+        "ladeo": -1,
+        "miraY": -0.1,
+        "cara": {
+          "alegre": 0.3
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.5,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.55,
+        "bDerFrente": 0.5,
+        "bDerCodo": 1.15,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "arriba",
+        "ladeo": 2,
+        "miraY": 0.12,
+        "cabeza": 4,
         "cara": {
           "alegre": 0.35
         }
-      }
+      },
+      "curva": "suave"
     },
     {
-      "t": 2,
+      "t": 0.75,
       "pose": {
-        "bDerK": 0.6,
-        "bDerLado": 0.4,
-        "bDerFrente": 0.45,
-        "bDerCodo": 1.4,
-        "bDerHacia": -0.2,
-        "mDer": {
-          "relajada": 1
-        },
-        "bIzqK": 0.7,
-        "bIzqLado": 0.45,
-        "bIzqFrente": 0.6,
-        "bIzqCodo": 1.3,
-        "bIzqHacia": -0.2,
-        "mIzq": {
-          "abierta": 0.7,
-          "relajada": 0.3
-        },
-        "pIzq": "arriba",
-        "ladeo": 1,
-        "cabeza": -5,
-        "cara": {
-          "pensativo": 0.2,
-          "alegre": 0.15
-        }
-      }
-    },
-    {
-      "t": 3,
-      "pose": {
-        "bDerK": 0.9,
-        "bDerLado": 0.5,
-        "bDerFrente": 0.6,
+        "bDerK": 1,
+        "bDerLado": 0.52,
+        "bDerFrente": 0.56,
         "bDerCodo": 1.25,
         "bDerHacia": -0.2,
         "mDer": {
@@ -88,10 +82,182 @@
           "relajada": 0.2
         },
         "pDer": "arriba",
-        "bIzqK": 0.3,
-        "ladeo": -1,
+        "ladeo": 1.5,
+        "miraY": 0.05,
+        "cabeza": 3,
         "cara": {
           "alegre": 0.3
+        }
+      }
+    },
+    {
+      "t": 1.5,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.4,
+        "bDerFrente": 0.5,
+        "bDerCodo": 1.4,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "relajada": 0.6,
+          "abierta": 0.4
+        },
+        "pDer": "arriba",
+        "bIzqK": 0.8,
+        "bIzqLado": 0.35,
+        "bIzqFrente": 0.65,
+        "bIzqCodo": 1.5,
+        "bIzqHacia": -0.2,
+        "mIzq": {
+          "abierta": 0.8
+        },
+        "pIzq": "arriba",
+        "ladeo": -1,
+        "cabeza": -3,
+        "cara": {
+          "alegre": 0.25
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 1.7,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.38,
+        "bDerFrente": 0.45,
+        "bDerCodo": 1.4,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "relajada": 0.7,
+          "abierta": 0.3
+        },
+        "pDer": "arriba",
+        "bIzqK": 0.8,
+        "bIzqLado": 0.42,
+        "bIzqFrente": 0.45,
+        "bIzqCodo": 1.15,
+        "bIzqHacia": -0.2,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "arriba",
+        "ladeo": -2.5,
+        "miraY": 0.12,
+        "cabeza": -6,
+        "cara": {
+          "alegre": 0.35
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 2,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.4,
+        "bDerFrente": 0.48,
+        "bDerCodo": 1.4,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "relajada": 0.7,
+          "abierta": 0.3
+        },
+        "pDer": "arriba",
+        "bIzqK": 0.6,
+        "bIzqLado": 0.4,
+        "bIzqFrente": 0.5,
+        "bIzqCodo": 1.25,
+        "bIzqHacia": -0.2,
+        "mIzq": {
+          "abierta": 0.8
+        },
+        "pIzq": "arriba",
+        "ladeo": -1.5,
+        "cabeza": -4,
+        "cara": {
+          "alegre": 0.3
+        }
+      }
+    },
+    {
+      "t": 2.7,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.5,
+        "bDerFrente": 0.78,
+        "bDerCodo": 1.6,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "arriba",
+        "ladeo": 0,
+        "miraY": -0.12,
+        "cara": {
+          "alegre": 0.3,
+          "sorpresa": 0.15
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 2.9,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.58,
+        "bDerFrente": 0.48,
+        "bDerCodo": 1.1,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "arriba",
+        "ladeo": 2,
+        "miraY": 0.15,
+        "cabeza": 2,
+        "cara": {
+          "alegre": 0.4
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 3.2,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.52,
+        "bDerFrente": 0.55,
+        "bDerCodo": 1.25,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "abierta": 0.8,
+          "relajada": 0.2
+        },
+        "pDer": "arriba",
+        "ladeo": 1.5,
+        "cabeza": 1,
+        "cara": {
+          "alegre": 0.3
+        }
+      }
+    },
+    {
+      "t": 4,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.45,
+        "bDerFrente": 0.55,
+        "bDerCodo": 1.35,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "relajada": 0.4,
+          "abierta": 0.6
+        },
+        "pDer": "arriba",
+        "ladeo": 1,
+        "cara": {
+          "alegre": 0.25
         }
       }
     }

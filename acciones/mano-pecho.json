@@ -1,20 +1,94 @@
 {
   "id": "mano-pecho",
-  "nombre": "Mano en el pecho",
+  "nombre": "Mano en el pecho (emoción)",
   "duracion": 8,
   "bucle": false,
+  "retraso": 0.5,
   "locomocion": {
     "amp": 0
   },
-  "origen": "prueba ysi2 (director a mano)",
+  "parpadeos": [
+    0.15
+  ],
+  "notas": "anticipación (la mano baja) · arco hasta el pecho con rebote · cabeza inclinada · respira",
   "claves": [
     {
       "t": 0,
       "pose": {}
     },
     {
-      "t": 0.5,
+      "t": 0.15,
       "pose": {
+        "hombros": -2,
+        "bDerK": 1,
+        "bDerLado": 0.34,
+        "bDerFrente": 0.02,
+        "bDerCodo": 0.15,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "relajada": 1
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.4,
+      "pose": {
+        "inclina": 0.035,
+        "ladeo": 4,
+        "miraY": 0.3,
+        "hombros": -2,
+        "cara": {
+          "alegre": 0.35,
+          "triste": 0.15
+        },
+        "formas": {},
+        "bDerK": 1,
+        "bDerLado": 0.3,
+        "bDerFrente": 0.45,
+        "bDerCodo": 1.5,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 0.8
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.62,
+      "pose": {
+        "inclina": 0.035,
+        "ladeo": 4,
+        "miraY": 0.3,
+        "hombros": -2,
+        "cara": {
+          "alegre": 0.35,
+          "triste": 0.15
+        },
+        "formas": {},
+        "bDerK": 1,
+        "bDerLado": 0.1,
+        "bDerFrente": 0.6,
+        "bDerCodo": 2.12,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 1
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.9,
+      "pose": {
+        "inclina": 0.035,
+        "ladeo": 4,
+        "miraY": 0.3,
+        "hombros": -2,
+        "cara": {
+          "alegre": 0.35,
+          "triste": 0.15
+        },
+        "formas": {},
         "bDerK": 1,
         "bDerLado": 0.12,
         "bDerFrente": 0.55,
@@ -23,72 +97,108 @@
         "mDer": {
           "abierta": 1
         }
-      },
-      "curva": "frena"
-    },
-    {
-      "t": 2.1,
-      "pose": {
-        "bDerK": 1,
-        "bDerLado": 0.19,
-        "bDerFrente": 0.62,
-        "bDerCodo": 2.19,
-        "bDerHacia": 0.3,
-        "mDer": {
-          "abierta": 1
-        },
-        "inclina": 0.02,
-        "ladeo": 2
       }
     },
     {
-      "t": 3.7,
+      "t": 2.4,
       "pose": {
+        "inclina": 0.047,
+        "ladeo": 5.4,
+        "miraY": 0.3,
+        "hombros": -2,
+        "cara": {
+          "alegre": 0.35,
+          "triste": 0.15
+        },
+        "formas": {},
         "bDerK": 1,
-        "bDerLado": 0.078,
-        "bDerFrente": 0.508,
-        "bDerCodo": 1.966,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.5800000000000001,
+        "bDerCodo": 2.05,
         "bDerHacia": 0.3,
         "mDer": {
           "abierta": 1
-        },
-        "inclina": -0.012,
-        "ladeo": -1.2
+        }
       }
     },
     {
-      "t": 5.3,
+      "t": 4,
       "pose": {
+        "inclina": 0.027000000000000003,
+        "ladeo": 2.9,
+        "miraY": 0.3,
+        "hombros": -2,
+        "cara": {
+          "alegre": 0.35,
+          "triste": 0.15
+        },
+        "formas": {},
         "bDerK": 1,
-        "bDerLado": 0.176,
-        "bDerFrente": 0.606,
-        "bDerCodo": 2.162,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.53,
+        "bDerCodo": 2.05,
         "bDerHacia": 0.3,
         "mDer": {
           "abierta": 1
-        },
-        "inclina": 0.016,
-        "ladeo": 1.6
+        }
       }
     },
     {
-      "t": 6.9,
+      "t": 5.7,
       "pose": {
+        "inclina": 0.051000000000000004,
+        "ladeo": 5.7,
+        "miraY": 0.3,
+        "hombros": -2,
+        "cara": {
+          "alegre": 0.35,
+          "triste": 0.15
+        },
+        "formas": {},
         "bDerK": 1,
-        "bDerLado": 0.092,
-        "bDerFrente": 0.522,
-        "bDerCodo": 1.994,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.5900000000000001,
+        "bDerCodo": 2.05,
         "bDerHacia": 0.3,
         "mDer": {
           "abierta": 1
+        }
+      }
+    },
+    {
+      "t": 7.300000000000001,
+      "pose": {
+        "inclina": 0.031000000000000003,
+        "ladeo": 3.2,
+        "miraY": 0.3,
+        "hombros": -2,
+        "cara": {
+          "alegre": 0.35,
+          "triste": 0.15
         },
-        "inclina": -0.008,
-        "ladeo": -0.8
+        "formas": {},
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.54,
+        "bDerCodo": 2.05,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 1
+        }
       }
     },
     {
       "t": 8,
       "pose": {
+        "inclina": 0.035,
+        "ladeo": 4,
+        "miraY": 0.3,
+        "hombros": -2,
+        "cara": {
+          "alegre": 0.35,
+          "triste": 0.15
+        },
+        "formas": {},
         "bDerK": 1,
         "bDerLado": 0.12,
         "bDerFrente": 0.55,

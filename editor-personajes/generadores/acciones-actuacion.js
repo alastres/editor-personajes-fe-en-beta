@@ -1,0 +1,64 @@
+// acciones-actuacion.js — acciones de la biblioteca común (acciones/*.json) pulidas con los principios de animación (15 nov 2026):
+//   ANTICIPACIÓN (un gesto pequeño al contrario antes del grande), GOLPE con REBOTE (se pasa y vuelve), ASENTAMIENTO,
+//   ESPERA VIVA (nunca quieto: deriva lenta del peso y la cabeza), la MIRADA Y EL PARPADEO por delante del cuerpo
+//   (un parpadeo al cambiar de idea: claves en «parpadeos»), y ARCOS en las manos (claves intermedias fuera de la línea recta).
+// Pensadas para contar la historia en los shorts: reacciones claras en el primer medio segundo, legibles en el móvil.
+// Uso: node editor-personajes/generadores/acciones-actuacion.js   (sobrescribe los JSON que define; el servidor rehace acciones/todas.js)
+const fs = require("fs"), path = require("path");
+const DIR = path.join(__dirname, "..", "..", "acciones");
+const k = (t, pose, curva) => Object.assign({ t, pose }, curva ? { curva } : {});
+// espera viva: a partir de t0, pequeñas derivas alrededor de la pose base hasta el final (sin repetirse)
+function esperaViva(t0, fin, base, amp = 1) { const out = [], pasos = [[1.5, 1.4, 0.012, 0.03], [3.1, -1.1, -0.008, -0.02], [4.8, 1.7, 0.016, 0.04], [6.4, -0.8, -0.004, -0.01]];
+  for (const [dt, lad, inc, fr] of pasos) { const t = t0 + dt * amp; if (t >= fin - 0.2) break;
+    const p = JSON.parse(JSON.stringify(base)); p.ladeo = (p.ladeo || 0) + lad; p.inclina = (p.inclina || 0) + inc;
+    for (const L of ["Der", "Izq"]) if (p["b" + L + "K"]) p["b" + L + "Frente"] = (p["b" + L + "Frente"] || 0) + fr;
+    out.push(k(t, p)); }
+  out.push(k(fin, JSON.parse(JSON.stringify(base)))); return out; }
+const brazos = (L, lado, frente, codo, hacia, mano, palma, K = 1) => Object.assign({ ["b" + L + "K"]: K, ["b" + L + "Lado"]: lado, ["b" + L + "Frente"]: frente, ["b" + L + "Codo"]: codo, ["b" + L + "Hacia"]: hacia, ["m" + L]: mano }, palma ? { ["p" + L]: palma } : {});
+
+const A = {};
+// ASOMBRO: se encoge un instante (anticipación, parpadeo), da un respingo hacia atrás con las manos abiertas (se pasa) y se asienta
+{ const golpe = Object.assign({ estira: 0.07, inclina: -0.07, hombros: 10, miraY: -0.35, cabeza: -4, cara: { sorpresa: 1.15 } },
+    brazos("Der", 0.55, 0.8, 2.0, -0.2, { abierta: 1 }, "adelante"), brazos("Izq", 0.55, 0.8, 2.0, -0.2, { abierta: 1 }, "adelante"));
+  const asienta = Object.assign({ estira: 0.015, inclina: -0.035, hombros: 5, miraY: -0.25, cabeza: -2, cara: { sorpresa: 1 } },
+    brazos("Der", 0.48, 0.66, 1.85, -0.2, { abierta: 0.8, relajada: 0.2 }, "adelante"), brazos("Izq", 0.48, 0.66, 1.85, -0.2, { abierta: 0.8, relajada: 0.2 }, "adelante"));
+  A.asombro = { id: "asombro", nombre: "Asombro (respingo y asombro)", duracion: 8, bucle: false, retraso: 0.5, locomocion: { amp: 0 }, parpadeos: [0.1],
+    notas: "anticipación 0,1 s · respingo con rebote a 0,3 s · asentado a 0,6 s · espera viva",
+    claves: [k(0, {}), k(0.12, { agacha: 0.07, hombros: -3, inclina: 0.02, cara: { miedo: 0.25 } }, "frena"), k(0.3, golpe, "suave"), k(0.6, asienta), ...esperaViva(0.6, 8, asienta)] }; }
+
+// ASENTIR (sí): la cabeza baja y sube dos veces, la segunda más corta; leve sonrisa y parpadeo al empezar
+A.asentir = { id: "asentir", nombre: "Asentir (sí con la cabeza)", duracion: 1.4, bucle: false, locomocion: { amp: 0 }, parpadeos: [0.05], notas: "dos cabeceos, el segundo más corto; se queda con la cabeza un poco baja",
+  claves: [k(0, { cara: { alegre: 0.15 } }), k(0.08, { miraY: -0.12, ladeo: 1 }, "frena"), k(0.3, { miraY: 0.55, inclina: 0.015, ladeo: 2, cara: { alegre: 0.35 } }, "suave"),
+    k(0.55, { miraY: 0.05, ladeo: 1, cara: { alegre: 0.35 } }, "suave"), k(0.78, { miraY: 0.4, inclina: 0.01, ladeo: 2, cara: { alegre: 0.4 } }, "suave"), k(1.05, { miraY: 0.12, ladeo: 1.5, cara: { alegre: 0.4 } }), k(1.4, { miraY: 0.15, ladeo: 1.5, cara: { alegre: 0.35 } })] };
+// NEGAR (no): la cabeza gira a un lado y al otro, cada vez menos; los ojos se cierran un instante al empezar
+A.negar = { id: "negar", nombre: "Negar (no con la cabeza)", duracion: 1.6, bucle: false, locomocion: { amp: 0 }, parpadeos: [0.05], notas: "tres giros que se apagan (18°, 14°, 7°) con la mirada un poco baja",
+  claves: [k(0, {}), k(0.12, { cabeza: -6, miraY: 0.1, cara: { triste: 0.2 } }, "frena"), k(0.36, { cabeza: 18, miraY: 0.2, ladeo: -1.5, cara: { triste: 0.35, pensativo: 0.2 } }, "suave"),
+    k(0.66, { cabeza: -14, miraY: 0.22, ladeo: 1.5, cara: { triste: 0.4, pensativo: 0.2 } }, "suave"), k(0.95, { cabeza: 7, miraY: 0.2, cara: { triste: 0.4, pensativo: 0.2 } }, "suave"),
+    k(1.25, { cabeza: 0, miraY: 0.25, cara: { triste: 0.35, pensativo: 0.25 } }), k(1.6, { cabeza: 0, miraY: 0.25, cara: { triste: 0.3, pensativo: 0.25 } })] };
+// ¡YA LO ENTIENDO! (idea): se queda pensando, parpadea, un pequeño hundimiento y sube el índice junto a la cara con una sonrisa que se abre
+{ const arriba = Object.assign({ estira: 0.05, inclina: -0.03, hombros: 4, miraY: -0.2, cabeza: 4, cara: { sorpresa: 0.45, alegre: 0.8 } }, brazos("Der", 0.3, 0.9, 2.35, 0.3, { senala: 1 }, "adelante"));
+  const asienta = Object.assign({ estira: 0.01, inclina: -0.015, hombros: 2, miraY: -0.15, cabeza: 3, cara: { sorpresa: 0.2, alegre: 0.9 } }, brazos("Der", 0.28, 0.84, 2.25, 0.3, { senala: 1 }, "adelante"));
+  A.idea = { id: "idea", nombre: "¡Ya lo entiendo! (idea)", duracion: 4, bucle: false, retraso: 0.4, locomocion: { amp: 0 }, parpadeos: [0.42],
+    notas: "pensando 0,4 s · parpadeo · hundimiento · índice arriba con rebote a 0,75 s",
+    claves: [k(0, { miraY: -0.25, cabeza: -5, cara: { pensativo: 0.7 } }), k(0.4, { miraY: -0.3, cabeza: -6, cara: { pensativo: 0.8 } }), k(0.5, { agacha: 0.05, miraY: 0.05, cara: { pensativo: 0.3, sorpresa: 0.2 } }, "frena"),
+      k(0.75, arriba, "suave"), k(1.05, asienta), ...esperaViva(1.05, 4, asienta, 0.6)] }; }
+// MANO AL PECHO (emoción, gratitud): la mano baja un poco antes de subir en arco hasta el pecho, la cabeza se inclina y los ojos se entornan
+{ const pecho = Object.assign({ inclina: 0.035, ladeo: 4, miraY: 0.3, hombros: -2, cara: { alegre: 0.35, triste: 0.15 }, formas: {} }, brazos("Der", 0.12, 0.55, 2.05, 0.3, { abierta: 1 }, null));
+  A["mano-pecho"] = { id: "mano-pecho", nombre: "Mano en el pecho (emoción)", duracion: 8, bucle: false, retraso: 0.5, locomocion: { amp: 0 }, parpadeos: [0.15],
+    notas: "anticipación (la mano baja) · arco hasta el pecho con rebote · cabeza inclinada · respira",
+    claves: [k(0, {}), k(0.15, Object.assign({ hombros: -2 }, brazos("Der", 0.34, 0.02, 0.15, 0.3, { relajada: 1 }, null)), "frena"),
+      k(0.4, Object.assign({}, pecho, brazos("Der", 0.3, 0.45, 1.5, 0.3, { abierta: 0.8 }, null)), "suave"), k(0.62, Object.assign({}, pecho, brazos("Der", 0.1, 0.6, 2.12, 0.3, { abierta: 1 }, null)), "suave"),
+      k(0.9, pecho), ...esperaViva(0.9, 8, pecho)] }; }
+// EXPLICAR (gestos al hablar): golpes de mano en los acentos, cada uno con su anticipación (sube) y su caída; la cabeza acompaña
+{ const g = (lado, fr, codo, mano, extra = {}) => Object.assign(brazos("Der", lado, fr, codo, -0.2, mano, "arriba"), extra);
+  A.explicar = { id: "explicar", nombre: "Explicar (gestos al hablar)", duracion: 4, bucle: true, retraso: 0.35, locomocion: { amp: 0 }, notas: "tres acentos por bucle (0,5 · 1,7 · 2,9 s): sube, cae con rebote, se queda vivo",
+    claves: [k(0, g(0.45, 0.55, 1.35, { relajada: 0.4, abierta: 0.6 }, { ladeo: 1, cara: { alegre: 0.25 } })),
+      k(0.35, g(0.5, 0.75, 1.55, { abierta: 1 }, { ladeo: -1, miraY: -0.1, cara: { alegre: 0.3 } }), "frena"), k(0.5, g(0.55, 0.5, 1.15, { abierta: 1 }, { ladeo: 2, miraY: 0.12, cabeza: 4, cara: { alegre: 0.35 } }), "suave"),
+      k(0.75, g(0.52, 0.56, 1.25, { abierta: 0.8, relajada: 0.2 }, { ladeo: 1.5, miraY: 0.05, cabeza: 3, cara: { alegre: 0.3 } })),
+      k(1.5, Object.assign(g(0.4, 0.5, 1.4, { relajada: 0.6, abierta: 0.4 }), brazos("Izq", 0.35, 0.65, 1.5, -0.2, { abierta: 0.8 }, "arriba", 0.8), { ladeo: -1, cabeza: -3, cara: { alegre: 0.25 } }), "frena"),
+      k(1.7, Object.assign(g(0.38, 0.45, 1.4, { relajada: 0.7, abierta: 0.3 }), brazos("Izq", 0.42, 0.45, 1.15, -0.2, { abierta: 1 }, "arriba", 0.8), { ladeo: -2.5, miraY: 0.12, cabeza: -6, cara: { alegre: 0.35 } }), "suave"),
+      k(2.0, Object.assign(g(0.4, 0.48, 1.4, { relajada: 0.7, abierta: 0.3 }), brazos("Izq", 0.4, 0.5, 1.25, -0.2, { abierta: 0.8 }, "arriba", 0.6), { ladeo: -1.5, cabeza: -4, cara: { alegre: 0.3 } })),
+      k(2.7, g(0.5, 0.78, 1.6, { abierta: 1 }, { ladeo: 0, miraY: -0.12, cara: { alegre: 0.3, sorpresa: 0.15 } }), "frena"), k(2.9, g(0.58, 0.48, 1.1, { abierta: 1 }, { ladeo: 2, miraY: 0.15, cabeza: 2, cara: { alegre: 0.4 } }), "suave"),
+      k(3.2, g(0.52, 0.55, 1.25, { abierta: 0.8, relajada: 0.2 }, { ladeo: 1.5, cabeza: 1, cara: { alegre: 0.3 } })), k(4, g(0.45, 0.55, 1.35, { relajada: 0.4, abierta: 0.6 }, { ladeo: 1, cara: { alegre: 0.25 } }))] }; }
+
+for (const a of Object.values(A)) { fs.writeFileSync(path.join(DIR, a.id + ".json"), JSON.stringify(a, null, 2) + "\n"); console.log("acción", a.id, a.claves.length, "claves"); }
