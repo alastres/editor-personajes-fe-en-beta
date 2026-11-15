@@ -502,6 +502,12 @@
           if (est.cara) { e.cara = Object.assign({}, e.cara); for (const k in est.cara) e.cara[k] = Math.max(e.cara[k] || 0, est.cara[k] * anda); }
           if (est.hombros) e.hombros = (e.hombros || 0) + est.hombros * anda; }
         // los brazos de una capa «brazos» mandan sobre el braceo de andar; sin ella, al andar los brazos bracean
+        // PESO AL ARRANCAR Y AL FRENAR (15 nov 2026): el tronco es un péndulo que responde a los cambios de velocidad. Al arrancar se queda
+        // un instante atrás (arrastra el peso) y al frenar se va hacia delante, rebota y se asienta. Sin estado: se suma la respuesta del
+        // último segundo de cambios de velocidad (así cualquier fotograma sale igual, se renderice en el orden que sea). a.peso = 0 lo quita.
+        if ((a.peso ?? 1) > 0) { let th = 0; const Wp = 2 * Math.PI * 1.5, Zp = 0.32, dtp = 1 / 30; let vPrev = vel(t - 1 - dtp);
+          for (let i = 30; i >= 0; i--) { const tau = i * dtp, vi = vel(t - tau), dv = vi - vPrev; vPrev = vi; if (dv) th += dv * Math.exp(-Zp * Wp * tau) * Math.sin(Wp * tau); }
+          const inc = Math.max(-0.13, Math.min(0.13, -7e-4 * th * (a.peso ?? 1))); e.inclina = (e.inclina || 0) + inc; e.miraY = (e.miraY || 0) - inc * 1.2; }
         // PARPADEO NATURAL (15 nov 2026): a intervalos irregulares (2–5 s, a veces doble) y además al empezar cada acción (cambio de idea)
         // y en los instantes que pida la acción (ac.parpadeos, en segundos desde su inicio). Antes era un reloj fijo cada 3,4 s.
         { const extra = []; for (const b of a.bloques || []) { if (b.t > 0.05) extra.push(b.t + 0.04); const ac = Personajes.buscarAccion(A.j, b.accion); for (const p of ac?.parpadeos || []) extra.push(b.t + p - (b.desde || 0)); }

@@ -16,6 +16,8 @@
     sigiloso: { nombre: "Sigiloso", zancada: 0.7, braceo: 0.7, inclina: 0.08, hombros: 6, cara: { miedo: 0.25 }, cadencia: 0.85 },
     solemne: { nombre: "Solemne", zancada: 0.85, braceo: 0.5, cadencia: 0.8, miraY: 0.1, arranque: 0.6, frenada: 0.6 },
     decidido: { nombre: "Decidido", zancada: 1.15, braceo: 1.15, inclina: 0.05, hombros: 4, cara: { enfado: 0.2 } },
+    abatido: { nombre: "Abatido", zancada: 0.65, braceo: 0.45, cadencia: 0.75, inclina: 0.14, miraY: 0.55, hombros: -7, cara: { triste: 0.8 }, arranque: 0.7, frenada: 0.6 },   // 15 nov 2026: arrastra los pies, mirada al suelo
+    orgulloso: { nombre: "Orgulloso", zancada: 1.0, braceo: 0.8, cadencia: 0.9, inclina: -0.06, miraY: -0.25, hombros: 5, cara: { alegre: 0.25 }, bote: 4 },   // pecho fuera y barbilla arriba (el fariseo)
   };
   const todos = () => Object.assign({}, BASE, window.ANDARES || {});
   // forma de andar efectiva de un actor: la de la biblioteca + los retoques del actor

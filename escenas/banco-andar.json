@@ -1,0 +1,133 @@
+{
+  "id": "banco-andar",
+  "nombre": "Banco: andar con intención, arrancar y frenar (Pedro)",
+  "duracion": 16,
+  "fondo": {
+    "tipo": "alba"
+  },
+  "camara": [
+    {
+      "t": 0,
+      "x": 0,
+      "y": -380,
+      "zoom": 1.25
+    }
+  ],
+  "actores": [
+    {
+      "id": "pedro",
+      "personaje": "pedro",
+      "escala": 1,
+      "recorrido": [
+        {
+          "t": 0,
+          "x": -900,
+          "p": 0.1,
+          "giro": 70,
+          "andar": "prisa"
+        },
+        {
+          "t": 2.0,
+          "x": -60,
+          "p": 0.1,
+          "giro": 70
+        },
+        {
+          "t": 2.6,
+          "x": -60,
+          "p": 0.1,
+          "giro": 20
+        },
+        {
+          "t": 4.2,
+          "x": -60,
+          "p": 0.1,
+          "giro": 20
+        },
+        {
+          "t": 4.6,
+          "x": -60,
+          "p": 0.1,
+          "giro": 70,
+          "andar": "abatido"
+        },
+        {
+          "t": 8.6,
+          "x": 420,
+          "p": 0.1,
+          "giro": 70
+        },
+        {
+          "t": 9.0,
+          "x": 420,
+          "p": 0.1,
+          "giro": -70,
+          "andar": "orgulloso"
+        },
+        {
+          "t": 12.6,
+          "x": -200,
+          "p": 0.1,
+          "giro": -70
+        },
+        {
+          "t": 13.0,
+          "x": -200,
+          "p": 0.1,
+          "giro": -70,
+          "andar": "decidido"
+        },
+        {
+          "t": 15.6,
+          "x": -1000,
+          "p": 0.1,
+          "giro": -70
+        }
+      ],
+      "bloques": [
+        {
+          "t": 2.4,
+          "accion": "asombro",
+          "dur": 1.8
+        }
+      ],
+      "mirar": [
+        {
+          "t": 2.3,
+          "a": "camara"
+        },
+        {
+          "t": 4.3,
+          "a": "nada"
+        }
+      ]
+    }
+  ],
+  "textos": [
+    {
+      "t": 0.2,
+      "dur": 1.8,
+      "texto": "Con prisa (y frenazo)",
+      "arriba": true
+    },
+    {
+      "t": 4.6,
+      "dur": 3.8,
+      "texto": "Abatido",
+      "arriba": true
+    },
+    {
+      "t": 9.0,
+      "dur": 3.6,
+      "texto": "Orgulloso",
+      "arriba": true
+    },
+    {
+      "t": 13.0,
+      "dur": 2.8,
+      "texto": "Decidido",
+      "arriba": true
+    }
+  ],
+  "audios": []
+}
