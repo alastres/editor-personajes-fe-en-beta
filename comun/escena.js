@@ -510,7 +510,9 @@
           // al pararse, el tronco se pasa un poco y vuelve; mientras gira parado, baja un poco (cambia el peso de pie)
           if (G.sobre) { e.torso += G.sobre * rd; e.brazos = (e.brazos ?? e.torso) + G.sobre * rd; }
           if (G.pasos > 0.05) e.agacha = (e.agacha || 0) + 0.07 * G.pasos;
-          if (G.pies) { e.pieIzq = e.torso + lim(G.pies, 70) * rd; e.pieDer = e.pieIzq; }
+          // pies (16 nov 2026): como mucho 25° por detrás del cuerpo y escalonados (uno sigue casi enseguida, el otro después); con 70° la
+          // cadera quedaba girada de un lado y el tronco de otro y las piernas se cruzaban en X a mitad del giro
+          if (G.pies) { e.pieIzq = e.torso + lim(G.pies, 25) * rd; e.pieDer = e.torso + lim(G.pies * 0.4, 12) * rd; }
           if (G.pasos > 0.05) { const w = 2 * Math.PI * t * 3; e.alzaIzq = 16 * G.pasos * Math.max(0, Math.sin(w)); e.alzaDer = 16 * G.pasos * Math.max(0, Math.sin(w + Math.PI)); } }
         // mirar a un punto: la cabeza (±65°) y los ojos (±85°) giran hacia el objetivo; también arriba o abajo
         const mi = enClave(a.mirar, t);
