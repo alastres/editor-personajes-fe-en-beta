@@ -518,7 +518,8 @@
           // pies (16 nov 2026): como mucho 25° por detrás del cuerpo y escalonados (uno sigue casi enseguida, el otro después); con 70° la
           // cadera quedaba girada de un lado y el tronco de otro y las piernas se cruzaban en X a mitad del giro
           if (G.pies) { e.pieIzq = e.torso + lim(G.pies, 25) * rd; e.pieDer = e.torso + lim(G.pies * 0.4, 12) * rd; }
-          if (G.pasos > 0.05) { const w = 2 * Math.PI * t * 3; e.alzaIzq = 16 * G.pasos * Math.max(0, Math.sin(w)); e.alzaDer = 16 * G.pasos * Math.max(0, Math.sin(w + Math.PI)); } }
+          if (G.pasos > 0.05) { const w = 2 * Math.PI * (G.giro / 120); e.alzaIzq = 16 * G.pasos * Math.max(0, Math.sin(w)); e.alzaDer = 16 * G.pasos * Math.max(0, Math.sin(w + Math.PI)); } }
+          // pasitos al girar parado (16 nov 2026): van con lo que gira, no con el reloj (cada pie da un paso por cada 120°); antes eran 3 por segundo
         // mirar a un punto: la cabeza (±65°) y los ojos (±85°) giran hacia el objetivo; también arriba o abajo
         const mi = enClave(a.mirar, t);
         if (mi) { const ojo = A.wp?.cabeza || [X0, Y0 - 520 * esc0];
