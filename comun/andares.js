@@ -59,8 +59,12 @@
     const ojos = giroCuerpo(ks, t + Math.max(lc, 0.3)); let ov = 0; const W = 2 * Math.PI * 2, Z = 0.45, dt = 1 / 30;
     let wPrev = delta(giroCuerpo(ks, t - 0.7 - dt), giroCuerpo(ks, t - 0.7)) / dt;
     for (let n = 20; n >= 0; n--) { const tau = n * dt, w = delta(giroCuerpo(ks, t - tau - dt), giroCuerpo(ks, t - tau)) / dt, dw = w - wPrev; wPrev = w; if (dw) ov -= dw * Math.exp(-Z * W * tau) * Math.sin(W * tau); }
-    ov = Math.max(-9, Math.min(9, ov * 0.05));
-    return { giro: g, cabeza: delta(g, cab), ojos: delta(g, ojos), pies: delta(g, pies), pasos, sobre: ov }; }
+    ov = Math.max(-14, Math.min(14, ov * 0.09));
+    // ANTICIPACIÓN: si está casi quieto y va a girar en los próximos 0,25 s, primero gira un poco al revés (como quien coge impulso)
+    const giraYa = Math.min(1, vel / 60), anti = Math.max(-12, Math.min(12, -0.35 * delta(g, giroCuerpo(ks, t + 0.25)) * (1 - giraYa)));
+    // ACCIÓN SUPERPUESTA: los brazos llegan 0,14 s después que el tronco (la cabeza ya va por delante y los pies por detrás)
+    const brazos = delta(g, giroCuerpo(ks, t - 0.14));
+    return { giro: g, cabeza: delta(g, cab), ojos: delta(g, ojos), pies: delta(g, pies), pasos, sobre: ov, anti, brazos }; }
 
   // MIRA HACIA DONDE ANDA (a.orientar): en cada tramo en que se desplaza, gira al empezar hacia su rumbo (0 de frente, 90 hacia la
   // derecha, −90 hacia la izquierda, 180 de espaldas) y lo mantiene al pararse; una clave con giroFijo (el usuario le dijo hacia dónde

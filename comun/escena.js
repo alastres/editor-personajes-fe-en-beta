@@ -508,7 +508,12 @@
         if (G) { const rd = Math.PI / 180, lim = (x, m) => Math.max(-m, Math.min(m, x));
           if (G.cabeza) { const dc = lim(G.cabeza, 65) * rd; e.cabeza += dc; e.ojos += G.ojos != null ? lim(G.ojos, 85) * rd : dc; }
           // al pararse, el tronco se pasa un poco y vuelve; mientras gira parado, baja un poco (cambia el peso de pie)
-          if (G.sobre) { e.torso += G.sobre * rd; e.brazos = (e.brazos ?? e.torso) + G.sobre * rd; }
+          // anticipación (contragiro antes de empezar, la cabeza la mitad y se hunde un poco), rebote al parar (los brazos más que el tronco)
+          // y brazos que llegan después: así el giro no es una peana que da vueltas
+          const an = G.anti || 0, so = G.sobre || 0;
+          if (an || so || G.brazos) { e.torso += (so + an) * rd; e.cabeza += an * 0.5 * rd; e.ojos += an * 0.2 * rd;
+            e.brazos = (e.brazos ?? e.torso - (so + an) * rd) + (so * 1.6 + an * 1.2 + lim(G.brazos || 0, 30)) * rd;
+            e.agacha = (e.agacha || 0) + 0.09 * Math.min(1, Math.abs(an) / 10); }
           if (G.pasos > 0.05) e.agacha = (e.agacha || 0) + 0.07 * G.pasos;
           // pies (16 nov 2026): como mucho 25° por detrás del cuerpo y escalonados (uno sigue casi enseguida, el otro después); con 70° la
           // cadera quedaba girada de un lado y el tronco de otro y las piernas se cruzaban en X a mitad del giro
