@@ -158,7 +158,7 @@
   const v3 = { add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
   v3.nrm = (a) => v3.mul(a, 1 / (Math.hypot(...a) || 1));
   const medidas = (j) => { const TIP = { normal: [1, 1], mujer: [0.88, 0.95], nino: [0.7, 0.58], chibi: [0.7, 0.54] }, o = j?.opciones || {}, t0 = TIP[o.proporciones] || TIP.normal; return [o.cuerpoX ?? t0[0], o.cuerpoY ?? t0[1]]; };
-  function manoFK(j, p, L, giro) { const T = Titere25D, sg = L === "Izq" ? 1 : -1, ang = rad(giro + p.torso), AG = p.agacha || 0, incl = (p.inclina || 0) + 0.22 * AG, lean = (y) => incl * (-192 - y);
+  function manoFK(j, p, L, giro) { const T = Titere25D, sg = L === "Izq" ? 1 : -1, ang = rad(giro + p.torso), AG = p.agacha || 0, incl = (p.inclina || 0) + 0.22 * AG, lean = T.curvaInclina ? T.curvaInclina(incl) : (y) => incl * (-192 - y);
     const hom = T.W(sg * 76, -392 + 62 * AG - (p.hombros || 0), lean(-392), ang), k = Math.min(1, p["b" + L + "K"]);
     const Lb = 0.29 + (p["b" + L + "Lado"] - 0.29) * k, Fb = p["b" + L + "Frente"] * k, Cb = (0.2443 + 0.5236 * AG) + (p["b" + L + "Codo"] - (0.2443 + 0.5236 * AG)) * k;
     const uL = [sg * Math.sin(Lb), Math.cos(Lb) * Math.cos(Fb), Math.cos(Lb) * Math.sin(Fb)], h0 = [p["b" + L + "Hacia"] * sg, -1, 0.3];

@@ -179,6 +179,11 @@
   const TOKM = /[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi;
   const trozosD = (d) => { const t = String(d || "").match(TOKM) || [], nums = [], letras = []; for (const x of t) { if (/[a-zA-Z]/.test(x)) letras.push(x); else nums.push(+x); } return { t, nums, firma: letras.join("") + "|" + nums.length }; };
   const escribeD = (t, nums) => { let i = 0; return t.map((x) => (/[a-zA-Z]/.test(x) ? x : (Math.round(nums[i++] * 100) / 100).toString())).join(" "); };
+  // INCLINACIÓN CURVA (16 nov 2026): la espalda se dobla en arco (el pecho se adelanta más que la cintura y la cabeza un poco más) y la
+  // cadera se va hacia atrás para no perder el equilibrio. Antes era una recta desde la cadera y el cuerpo parecía un rectángulo inclinado.
+  // Devuelve el desplazamiento hacia delante (f) a cada altura y. La usan el títere y la IK de manos (comun/personajes.js, manoFK).
+  function curvaInclina(incl) { const c = 28 * incl;
+    return (y) => { const h = -192 - y; if (h >= 0) return incl * h * (0.4 + 0.6 * Math.min(1.3, h / 226)) - c; return -c * Math.max(0, 1 + h / 192); }; }
   function morfo(raiz, claves) {
     const base = [...raiz.querySelectorAll("path")].map((e) => ({ e, d: e.getAttribute("d") || "", ...trozosD(e.getAttribute("d")) }));
     const K = (claves || []).map((c) => { const doc = new DOMParser().parseFromString(`<svg xmlns="${NS}">${c.svg || ""}</svg>`, "image/svg+xml"), ps = [...doc.querySelectorAll("path")];
@@ -535,9 +540,9 @@
     if (moderno) NIV.splice(4, 2, { y: -232, A: 76, B: 48, k: 0.3 }, { y: -164, A: 78, B: 51, k: 0.1, bajo: true });   // sudadera hasta la cadera
     if (vestido) NIV.splice(5, 1, { y: -112, A: 96, B: 60, k: 0.05 }, { y: -26, A: 112, B: 70, k: 0, bajo: true });   // falda acampanada hasta los tobillos
     const NA = 40;
-    function anillo(lv, ang, cen, df) { const r = [];
+    function anillo(lv, ang, cen, df, dy) { const r = [];
       for (let i = 0; i < NA; i++) { const th = (2 * Math.PI * i) / NA, s = lv.A * Math.cos(th);
-        const p = W(s + cen.s, lv.y + cen.y, lv.B * Math.sin(th) + cen.f + df(s, lv), ang); r.push({ q: PR(p), z: p[2] }); }
+        const p = W(s + cen.s, lv.y + cen.y + (dy ? dy(s, lv) : 0), lv.B * Math.sin(th) + cen.f + df(s, lv), ang); r.push({ q: PR(p), z: p[2] }); }
       return r; }
     function extremos(r) { let iL = 0, iR = 0; r.forEach((p, i) => { if (p.q[0] < r[iL].q[0]) iL = i; if (p.q[0] > r[iR].q[0]) iR = i; }); return [iL, iR]; }
     function arcoDelantero(r, iL, iR) { const camino = (paso) => { const c = []; for (let i = iL; ; i = (i + paso + NA) % NA) { c.push(r[i]); if (i === iR) break; } return c; };
@@ -566,7 +571,7 @@
       const vuelo = R * A * 12 * Math.max(0, -Math.cos(4 * Math.PI * (p - 0.18)));
       const tau = A * rad(lerp(8, 13, R)) * Math.cos(2 * Math.PI * p), tauS = -A * rad(lerp(7, 11, R)) * Math.cos(2 * Math.PI * p - 0.25);
       const incl = A * lerp(0.07, 0.2, R) + 0.22 * AG + (e.inclina || 0);
-      const aCad = (aPie[1] + aPie[-1]) / 2, lean = (y) => incl * (-192 - y);
+      const aCad = (aPie[1] + aPie[-1]) / 2, lean = curvaInclina(incl);
       const subir = ALT + vuelo;          // todo el cuerpo despega; la sombra se queda en el suelo y encoge
       // tumbado (0…1): el cuerpo gira sobre los pies hasta quedar en el suelo, boca arriba (tumbadoLado: 1 la cabeza a la derecha, −1 a la izquierda)
       const TB = cl(e.tumbado || 0), tbL = e.tumbadoLado || 1;
@@ -578,7 +583,7 @@
       sombra.setAttribute("cx", f1(qS[0] * KBX)); sombra.setAttribute("cy", f1(qS[1] * KBY));
       sombra.setAttribute("rx", 135 * KBX * kP * (1 - cl(subir / 500) * 0.45)); sombra.setAttribute("ry", 135 * kP * Math.max(0.04, TILT) * 0.6);
 
-      const orden = [], bajoDf = {}, tobillos = {}; J3 = {};
+      const orden = [], bajoDf = {}, bajoDy = {}, tobillos = {}; J3 = {};
       for (const L of piernas) {
         // paso propio de cada pie (rig de piernas): lado (hacia fuera), alto (levantarlo) y frente (adelantarlo); las rodillas siguen por IK
         const sg = L.sg, ap = aPie[sg], pz = pisada(p + (sg > 0 ? 0 : 0.5), A, R), pp = (sg > 0 ? e.pasoIzq : e.pasoDer) || {}, alza = pz.alza + alzaGiro[sg] + 55 * REC + (pp.alto || 0);
@@ -588,6 +593,10 @@
         const P3 = (ds, df, dy) => { const [lf, ly] = local(df, dy); return W(sg * (20 + (pp.lado || 0)) + ds, ly - alza, pz.f + lf + (pp.frente || 0), ap); };
         const tobillo = P3(0, 0, -18), cad = W(sg * 22 + sway, -192 + bob, 0, aCad - tau); tobillos[sg] = tobillo;
         const rod = ik3(cad, tobillo, 92, 90, W(0, 0, 1, ap));
+        // LA RODILLA Y LA TELA (16 nov 2026): si la rodilla se adelanta más que el bajo, lo empuja; si sube por encima del bajo (correr,
+        // subir un escalón, sentarse), lo levanta. Así la falda reacciona a la pierna en vez de atravesarla.
+        { const o0 = W(0, 0, 0, aCad), fw = sub(W(0, 0, 1, aCad), o0), kF = dot(sub(rod, o0), fw) / (dot(fw, fw) || 1), hemY = -94 + bob;
+          bajoDf[sg] += Math.max(0, kF + 18 - 58) * 0.85; bajoDy[sg] = Math.max(0, hemY + 4 - rod[1]) * 0.8; }
         { const ld = sg > 0 ? "Izq" : "Der"; J3["cadera" + ld] = cad; J3["rodilla" + ld] = rod; J3["tobillo" + ld] = tobillo; }
         L.muslo.setAttribute("d", `M${P2(cad)} L ${P2(rod)}`); L.muslo.setAttribute("stroke-width", f1(38 * KG * escalaEn(mul(add(cad, rod), 0.5))));
         L.canilla.setAttribute("d", tubo(PR(rod), PR(tobillo), (moderno ? 21 : 17) * KG * escalaEn(rod), (moderno ? 18 : 12) * KG * escalaEn(tobillo)));
@@ -619,7 +628,11 @@
       // al agacharse, el bajo de la falda no se hunde en el suelo: se queda apoyado y se abre (la tela se arruga contra el suelo)
       const suelo = (lv) => { const tope = -10 - lv.y, hund = bob - tope; if (!(lv.bajo || lv.y > -130) || hund <= 0) return { y: bob, lv };
         const k = cl(hund / 70); return { y: tope, lv: Object.assign({}, lv, { A: lv.A * (1 + 0.32 * k), B: lv.B * (1 + 0.3 * k) }) }; };
-      const anillos = NIV.map((lv0) => { const { y, lv } = suelo(lv0); return anillo(lv, angNiv(lv.k), { s: sway, y, f: lv.y > -192 ? lean(lv.y) * 0.15 : lean(lv.y) }, df); }), ext = anillos.map(extremos);   // por debajo de la cadera la tela no se inclina con el torso
+      // la tela de abajo se mece con RETRASO respecto al vaivén del cuerpo (va detrás, como la tela de verdad) y sube con las rodillas
+      const meceS = 4.5 * A * Math.sin(2 * Math.PI * p - 1.1), meceF = 3 * A * Math.sin(4 * Math.PI * p - 1.4);
+      const dyB = (s, lv) => (lv.bajo ? -lerp(bajoDy[-1], bajoDy[1], cl((s / lv.A + 1) / 2)) : lv.y > -150 ? -0.4 * lerp(bajoDy[-1], bajoDy[1], cl((s / lv.A + 1) / 2)) : 0);
+      const anillos = NIV.map((lv0) => { const { y, lv } = suelo(lv0), abajo = lv.bajo ? 1 : lv.y > -192 ? 0.35 : 0;
+        return anillo(lv, angNiv(lv.k), { s: sway + meceS * abajo, y, f: (lv.y > -192 ? lean(lv.y) * 0.15 : lean(lv.y)) + meceF * abajo }, df, dyB); }), ext = anillos.map(extremos);   // por debajo de la cadera la tela no se inclina con el torso
       const izq = anillos.map((r, i) => r[ext[i][0]].q), der = anillos.map((r, i) => r[ext[i][1]].q);
       const nB = anillos.length - 1, arco = arcoDelantero(anillos[nB], ext[nB][0], ext[nB][1]);
       // contrapicado: el borde de la silueta es el arco de ATRÁS del bajo y se ve el hueco de dentro con las piernas
@@ -1025,6 +1038,6 @@
   const transformCamara = (e, temblor = [0, 0], giroG = 0) =>
     `translate(${f1(1080 * (e.fx ?? 0.5) + temblor[0])} ${f1(1920 * e.fy + temblor[1])}) rotate(${f1(giroG)}) scale(${(e.zoom).toFixed(4)}) translate(${f1(-e.x)} ${f1(-e.y)})`;
 
-  window.Titere25D = { opciones: (o) => Object.assign(OPC, o), crear, idsUnicos, morfo, giro, pisada, desplSuelo, velocidad, EMOCIONES, MANOS, W, PR, camara, PLANOS, encuadre, mezclaEncuadre, transformCamara, LS, ST, COLORES,
+  window.Titere25D = { opciones: (o) => Object.assign(OPC, o), crear, idsUnicos, morfo, curvaInclina, giro, pisada, desplSuelo, velocidad, EMOCIONES, MANOS, W, PR, camara, PLANOS, encuadre, mezclaEncuadre, transformCamara, LS, ST, COLORES,
     escalaEn, horizonte, get TILT() { return TILT; }, get PERS() { return PERS; } };
 })();
