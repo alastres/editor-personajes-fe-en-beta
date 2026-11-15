@@ -360,7 +360,16 @@ Por hacer:
     - `hueso.habla` (mandíbula).
     - Pesos limitados con `capa.huesos` o `data-huesos`.
     - Variantes con `capa.grupo`, que también salen en la fila de Variantes del editor.
-  - [ ] Pendiente: el giro de espaldas solo refleja la tarjeta (la cara sigue delante); una vista de espaldas o de 3/4 propia como variante.
+  - [x] **Vistas** (15 nov 2026, como Cartoon Animator 360).
+    - `libre.vistas = [{ giro, huesos, capas }]`, con los mismos nombres de hueso en todas: una pose, una acción o una forma clave vale en cualquier vista.
+    - La vista sale del giro del cuerpo y cambia por corte.
+    - La cabeza elige su propia vista con `cabeza`: las capas con `parte: "cabeza"` se dibujan sobre el cuello de la vista del cuerpo.
+    - Si solo hay giros positivos, los negativos se reflejan.
+  - [x] **Eliab y la oveja en 8 vistas** (0, ±45, ±90, ±135, 180), sacadas de un modelo 3D sencillo en `pastor-vistas.js` y `oveja-vistas.js`.
+  - [x] Respiración automática (`libre.respira`).
+  - [x] Acciones nuevas de Eliab: andar, correr, girarse (cabeza primero), orar y pensar.
+  - [ ] Pendiente: los giros de hueso son en el plano de la pantalla, así que andar o pacer de frente se ven raros (mejor de perfil o de 3/4). Haría falta una corrección por vista.
+  - [ ] Pendiente: mirando a la izquierda, «mirar a la cámara» necesita la cabeza al revés; acciones que se reflejen solas según hacia dónde mira.
 - [x] **Formas líquidas** (como las *liquid shapes* de Moho, hecho el 15 nov 2026): unir, restar e intersecar formas sin perderlas.
   - Cada una sigue siendo una forma con sus puntos, que se anima y se dobla con los huesos.
   - Se combinan al dibujar, con máscaras y recortes SVG, y el contorno de la unión se saca con el truco de pintar los trazos debajo de los rellenos.

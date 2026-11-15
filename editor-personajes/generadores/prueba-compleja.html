@@ -17,16 +17,29 @@
 // /generadores/prueba-compleja.html?id=eliab-pastor : reposo, acciones a varios tiempos, cada forma clave en grande y los diales
 (async function () {
   const NS = "http://www.w3.org/2000/svg", q = new URLSearchParams(location.search), id = q.get("id") || "eliab-pastor";
-  const j = await (await fetch("/api/personajes/" + id)).json();
+  const j = await (await fetch("/api/personajes/" + id, { cache: "no-store" })).json();
   const caja = (t, vb, w, h) => { const f = document.createElement("figure"), s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", vb); s.setAttribute("width", w); s.setAttribute("height", h);
     const c = document.createElement("figcaption"); c.textContent = t; f.append(s, c); return { f, s }; };
   const fila = (titulo) => { const h = document.createElement("h2"); h.textContent = titulo; const d = document.createElement("div"); d.className = "fila"; document.body.append(h, d); return d; };
   const libre = j.tipo === "libre", VB = id.startsWith("oveja") ? "-140 -300 330 310" : "-230 -760 460 780", W = id.startsWith("oveja") ? 260 : 230, Hh = id.startsWith("oveja") ? 244 : 390;
   const dibuja = (cont, t, e, vb = VB, w = W, h = Hh) => { const { f, s } = caja(t, vb, w, h); cont.append(f); const m = Personajes.crear(s, j); m.dibujar(Object.assign({ t: 0 }, e)); return m; };
-  const desdePose = (p) => Personajes.pose ? Personajes.pose(p, {}) : p;
+  const desdePose = (p) => Personajes.pose ? Personajes.pose(p, { giro: j.libre?.giro || 0 }) : p;
   let F = fila("Reposo y variantes");
   dibuja(F, "reposo", {}); dibuja(F, "con cayado", { variantes: { cayado: "con-cayado" } });
   dibuja(F, "girado 180° (espaldas)", { torso: Math.PI });
+  const rad = (g) => (g * Math.PI) / 180;
+  F = fila("Vistas: giro del cuerpo");
+  for (const g of [0, 22, 45, 67, 90, 112, 135, 157, 180, -135, -90, -45]) dibuja(F, "giro " + g + "°", { torso: rad(g) });
+  F = fila("Vistas: con cayado y saludando");
+  const sal = (j.acciones || []).find((a) => a.id === "saludo");
+  for (const g of [0, 45, 90, 135, 180, -90]) dibuja(F, "giro " + g + "°", Object.assign(sal ? desdePose(Personajes.accionPose(sal, 0.5)) : {}, { torso: rad(g), variantes: { cayado: "con-cayado" } }));
+  F = fila("Cabeza aparte del cuerpo");
+  for (const [g, h] of [[0, 45], [0, -90], [45, 0], [90, 45], [90, 0], [-45, 45], [180, 90], [45, -45]]) dibuja(F, `cuerpo ${g}° · cabeza ${h}°`, { torso: rad(g), cabeza: rad(h), cara: { alegre: 0.6 } });
+  // acciones en otra vista (la pose es la misma): ?giro=90 en la URL
+  const GIRO = +(q.get("giro") || 0);
+  for (const id2 of ["andar", "correr", "orar", "pensar"]) { const a = (j.acciones || []).find((x) => x.id === id2); if (!a) continue; const D = a.duracion || 1;
+    for (const g of id2 === "andar" || id2 === "correr" ? [90, 45] : [45, 90]) { F = fila(`De ${g}° · ${a.nombre}`);
+      for (let i = 0; i < 6; i++) { const t = (D * i) / 6; dibuja(F, t.toFixed(2) + " s", Object.assign(desdePose(Personajes.accionPose(a, t)), { torso: rad(g), cabeza: rad(g) })); } } }
   for (const a of j.acciones || []) { F = fila("Acción · " + a.nombre); const D = a.duracion || 1;
     for (let i = 0; i < 6; i++) { const t = (D * i) / 5; dibuja(F, t.toFixed(2) + " s", desdePose(Personajes.accionPose(a, t))); } }
   // diales y huesos con smart

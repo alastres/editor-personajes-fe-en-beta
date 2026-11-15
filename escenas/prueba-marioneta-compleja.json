@@ -1,7 +1,7 @@
 {
   "id": "prueba-marioneta-compleja",
   "nombre": "Prueba: marioneta compleja (Eliab y la oveja)",
-  "duracion": 6,
+  "duracion": 8,
   "fondo": {
     "tipo": "alba"
   },
@@ -21,6 +21,18 @@
       "recorrido": [
         {
           "t": 0,
+          "x": -760,
+          "p": 0.1,
+          "giro": 90
+        },
+        {
+          "t": 2.4,
+          "x": -170,
+          "p": 0.1,
+          "giro": 90
+        },
+        {
+          "t": 2.9,
           "x": -170,
           "p": 0.1,
           "giro": 0
@@ -28,14 +40,19 @@
       ],
       "bloques": [
         {
-          "t": 0.2,
-          "accion": "saludo",
-          "dur": 2.2
+          "t": 0,
+          "accion": "andar",
+          "dur": 2.4
         },
         {
-          "t": 2.5,
+          "t": 3.0,
+          "accion": "saludo",
+          "dur": 2.0
+        },
+        {
+          "t": 5.1,
           "accion": "contar",
-          "dur": 3.5
+          "dur": 2.9
         }
       ]
     },
@@ -48,13 +65,13 @@
           "t": 0,
           "x": 760,
           "p": 0.2,
-          "giro": 180
+          "giro": -90
         },
         {
           "t": 3,
           "x": 190,
           "p": 0.2,
-          "giro": 180
+          "giro": -90
         }
       ],
       "bloques": [
@@ -67,6 +84,11 @@
           "t": 3.3,
           "accion": "balar",
           "dur": 1.8
+        },
+        {
+          "t": 5.4,
+          "accion": "mirar",
+          "dur": 2
         }
       ]
     }
@@ -75,7 +97,7 @@
   "audios": [
     {
       "archivo": "estilo-biblia/assets/voz/narracion.wav",
-      "t": 0,
+      "t": 3.0,
       "dur": 6,
       "volumen": 1,
       "habla": "eliab",

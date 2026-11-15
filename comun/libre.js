@@ -13,7 +13,7 @@
   const el = (t, at = {}, p) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); if (p) p.appendChild(e); return e; };
   const BASE = { huesos: [{ nombre: "cuerpo", padre: null, o: [0, -120], e: [0, -300] }], capas: [] };
 
-  function crear(padre, j, extra = {}) {
+  function crearUno(padre, j, extra = {}) {
     const L = j.libre || BASE, huesos = (L.huesos || []).filter((h) => h && h.nombre && h.o && h.e);
     const raiz = el("g", { "data-libre": j.id || "" }, padre), sombra = el("ellipse", { cx: 0, cy: 2, rx: 90, ry: 13, fill: "#000", opacity: 0.25 }, raiz), cuerpo = el("g", {}, raiz);
     const sk = huesos.length ? Rig2D.esqueleto(huesos) : null, nombres = huesos.filter((h) => !h.dial).map((h) => h.nombre);   // los diales no mueven dibujo
@@ -93,6 +93,9 @@
     function dibujar(e = {}) {
       TT = e.t ?? (typeof performance !== "undefined" ? performance.now() / 1000 : 0); MUNDO = e.mundo || [0, 0];
       const pose = poseDe(e.huesos), AUTO = caraAuto(e);
+      // RESPIRAR (libre.respira = { hueso, grados, periodo, tambien: { otroHueso: factor } }): el pecho sube y baja solo, siempre
+      if (L.respira && sk) { const R = L.respira, k = ((R.grados ?? 1.2) * Math.sin((2 * Math.PI * TT) / (R.periodo || 3.4)) * Math.PI) / 180;
+        for (const [n, f] of Object.entries(Object.assign({ [R.hueso || "pecho"]: 1 }, R.tambien || {}))) if (sk.H[n]) pose[n] = (pose[n] || 0) + k * f; }
       for (const h of HABLA) pose[h.nombre] = (pose[h.nombre] || 0) + (Math.min(1.2, AUTO.abre || 0) * h.habla * Math.PI) / 180;
       // Smart Bones: con el giro de cada hueso con acción, giros de otros huesos (antes del IK) y desplazamientos de puntos
       const SM = SMART.length ? evalSmart(pose) : null; ultimoSmart = SM;
@@ -124,7 +127,7 @@
               M.m.fijar(P); } } }
         for (const { e: pe, m } of c.mallas) pe.setAttribute("d", m.d(T)); }
       // giro: de frente (−90…90) normal; de espaldas, reflejada. Cerca de 90° se estrecha un poco, como una tarjeta que da la vuelta
-      const g = e.torso || 0, cg = Math.cos(g), sx = Math.sign(cg || 1) * Math.min(1, Math.abs(cg) * 3 + 0.12);
+      const g = e.torso || 0, cg = Math.cos(g), sx = e.__espejo != null ? e.__espejo : Math.sign(cg || 1) * Math.min(1, Math.abs(cg) * 3 + 0.12);
       const EST = Math.max(-0.6, Math.min(0.8, e.estira || 0)), sy = 1 + EST, kx = 1 / Math.sqrt(sy);
       const subir = Math.max(0, e.altura || 0), TB = Math.max(0, Math.min(1, e.tumbado || 0));
       cuerpo.setAttribute("transform", `translate(0 ${f1(-subir)})${TB > 0.001 ? ` rotate(${f1(90 * TB * (e.tumbadoLado || 1))} 0 0)` : ""} scale(${(sx * kx).toFixed(4)} ${sy.toFixed(4)})`);
@@ -137,7 +140,58 @@
     const ikGrados = (hs, b, obj) => { const pose = poseDe(hs); if (!ik2(pose, b, obj)) return null; const a = sk.H[b].padre, g = (r) => +((r * 180) / Math.PI).toFixed(1); return { [a]: g(pose[a]), [b]: g(pose[b]) }; };
     // para el editor de Smart Bones: cada punto de cada trazado, posado (coordenadas del cuerpo) y con el giro que le dan sus huesos
     const editables = () => !T ? [] : capas.filter((c) => c.mallas?.length).flatMap((c) => c.mallas.map((M) => ({ capa: c.id, idx: M.idx, puntos: M.m.poses(T), anclas: M.anc, n: M.P0.length })));
-    return { g: raiz, dibujar, escala: [1, 1], puntos, libre: true, esqueleto: juntas, ikGrados, clavados, editables, smart: () => ultimoSmart, juntas: {}, partes: () => ({}), controles: () => ({}) };
+    if (extra.sinSombra) sombra.setAttribute("display", "none");
+    // para las VISTAS: la matriz (numérica) de un hueso posado, su origen en reposo y las capas que son de la cabeza (capa.parte = "cabeza")
+    const mat = (n) => { if (!T || !sk?.H[n]) return null; const t = T[n], c = Math.cos(t.th), s = Math.sin(t.th), r = Rig2D.rot(sk.H[n].o, t.th); return [c, s, -s, c, t.o2[0] - r[0], t.o2[1] - r[1]]; };
+    const cabezas = capas.map((c, i) => ({ g: c.g, def: (L.capas || [])[i] })).filter((x) => x.def?.parte === "cabeza");
+    return { mat, reposo: (n) => sk?.H[n]?.o, cabezas, g: raiz, dibujar, escala: [1, 1], puntos, libre: true, esqueleto: juntas, ikGrados, clavados, editables, smart: () => ultimoSmart, juntas: {}, partes: () => ({}), controles: () => ({}) };
   }
-  window.Libre = { crear, BASE };
+  // ---- VISTAS (como las de Cartoon Animator 360): libre.vistas = [{ giro: grados, huesos, capas }] además de la vista principal
+  //   (libre.huesos/capas, con libre.giro, 0 por defecto). Todas con LOS MISMOS NOMBRES de hueso, así una pose sirve en cualquier vista.
+  //   Se elige la vista más cercana al giro del cuerpo (e.torso) y, aparte, la de la cabeza (e.cabeza): las capas con parte = "cabeza"
+  //   de la vista de la cabeza se dibujan sobre el cuello de la vista del cuerpo. Si solo hay giros positivos, los negativos se reflejan.
+  //   Las vistas cambian por corte (sin morfar), como pide el estilo del canal.
+  const nrm = (a) => { a = ((a + 180) % 360 + 360) % 360 - 180; return a === -180 ? 180 : a; };
+  const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+  const inv = (M) => { const d = M[0] * M[3] - M[1] * M[2]; return [M[3] / d, -M[1] / d, -M[2] / d, M[0] / d, (M[2] * M[5] - M[3] * M[4]) / d, (M[1] * M[4] - M[0] * M[5]) / d]; };
+  function crear(padre, j, extra = {}) {
+    const L = j.libre || BASE; if (!L.vistas?.length) return crearUno(padre, j, extra);
+    const raiz = el("g", { "data-libre": j.id || "" }, padre), sombra = el("ellipse", { cx: 0, cy: 2, rx: 90, ry: 13, fill: "#000", opacity: 0.25 }, raiz), cuerpo = el("g", {}, raiz);
+    const V = [{ giro: L.giro || 0, huesos: L.huesos, capas: L.capas }, ...L.vistas].map((v) => {
+      const sub = crearUno(cuerpo, Object.assign({}, j, { libre: Object.assign({}, L, { huesos: v.huesos, capas: v.capas, vistas: null }) }), Object.assign({}, extra, { sinSombra: true }));
+      for (const c of sub.cabezas) { c.ph = document.createComment(""); c.g.after(c.ph); }   // su sitio, para devolver la cabeza prestada
+      sub.g.setAttribute("display", "none"); return { giro: nrm(v.giro || 0), sub }; });
+    const conNeg = V.some((v) => v.giro < -1);
+    const elegir = (a) => { a = nrm(a); const b = conNeg ? a : Math.abs(a); let mejor = 0, dm = 1e9;
+      V.forEach((v, i) => { const d = Math.abs(nrm(b - v.giro)); if (d < dm - 1e-6) { dm = d; mejor = i; } });
+      return { i: mejor, espejo: !conNeg && a < 0 && Math.abs(V[mejor].giro) % 180 > 1 ? -1 : 1 }; };
+    let clave = "", activa = V[0].sub, envol = null;
+    const devolver = () => { for (const v of V) for (const c of v.sub.cabezas) { if (c.ph.parentNode && c.g.parentNode !== c.ph.parentNode) c.ph.parentNode.insertBefore(c.g, c.ph); c.g.removeAttribute("display"); } envol?.remove(); envol = null; };
+    const grad = (r) => (r * 180) / Math.PI;
+    function dibujar(e = {}) {
+      const A = elegir(grad(e.torso || 0)), B = elegir(grad(e.cabeza ?? e.torso ?? 0)), sA = V[A.i].sub, sB = V[B.i].sub;
+      V.forEach((v, i) => (i === A.i ? v.sub.g.removeAttribute("display") : v.sub.g.setAttribute("display", "none")));
+      const sub = Object.assign({}, e, { torso: 0, estira: 0, altura: 0, tumbado: 0, __espejo: 1 });
+      sA.dibujar(sub); if (B.i !== A.i) sB.dibujar(sub);
+      const flip = A.espejo !== B.espejo, k = A.i + "|" + B.i + "|" + flip;
+      if (k !== clave) { devolver(); clave = k;
+        if (B.i !== A.i || flip) { const ancla = sA.cabezas.find((c) => c.def.id === "cabeza") || sA.cabezas[0];
+          if (ancla) { envol = el("g", { "data-cabeza-de": String(V[B.i].giro) }); ancla.g.before(envol);
+            if (B.i !== A.i) for (const c of sA.cabezas) c.g.setAttribute("display", "none");
+            for (const c of sB.cabezas) envol.appendChild(c.g); } } }
+      if (envol) { const MA = sA.mat("cabeza"), MB = sB.mat("cabeza"), oA = sA.reposo("cabeza"), oB = sB.reposo("cabeza");
+        if (MA && MB && oA && oB) { let W = inv(MB); if (flip) W = mul([-1, 0, 0, 1, 2 * oB[0], 0], W);
+          W = mul(MA, mul([1, 0, 0, 1, oA[0] - oB[0], oA[1] - oB[1]], W)); envol.setAttribute("transform", `matrix(${W.map((x) => x.toFixed(4)).join(",")})`); } }
+      activa = sA;
+      const EST = Math.max(-0.6, Math.min(0.8, e.estira || 0)), sy = 1 + EST, kx = 1 / Math.sqrt(sy), subir = Math.max(0, e.altura || 0), TB = Math.max(0, Math.min(1, e.tumbado || 0));
+      cuerpo.setAttribute("transform", `translate(0 ${f1(-subir)})${TB > 0.001 ? ` rotate(${f1(90 * TB * (e.tumbadoLado || 1))} 0 0)` : ""} scale(${(A.espejo * kx).toFixed(4)} ${sy.toFixed(4)})`);
+      sombra.setAttribute("rx", f1(90 * Math.max(0.4, 1 - subir / 600)));
+    }
+    dibujar({});
+    // el editor dibuja el esqueleto dentro de m.g.lastChild (el cuerpo): las coordenadas de la vista activa son las del cuerpo
+    return { g: raiz, dibujar, escala: [1, 1], puntos: V[0].sub.puntos, libre: true, vistas: V.map((v) => v.giro),
+      esqueleto: () => activa.esqueleto(), ikGrados: (...a) => activa.ikGrados(...a), clavados: V[0].sub.clavados, editables: () => activa.editables(), smart: () => activa.smart(),
+      juntas: {}, partes: () => ({}), controles: () => ({}) };
+  }
+  window.Libre = { crear, crearUno, BASE };
 })();
