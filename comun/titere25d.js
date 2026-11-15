@@ -706,8 +706,11 @@
         const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
         // palmaIzq / palmaDer: hacia dónde mira la palma, en ejes del personaje [s, y, f] ([0, 0, 1] = hacia delante: saludar,
         // bendecir; [0, −1, 0] = arriba: ofrecer). Fija el pulgar para que esa sea la cara de la palma (si no, la postura del brazo decide).
-        const pdir = sg > 0 ? e.palmaIzq : e.palmaDer;
-        if (pdir) { const nW = W(pdir[0], pdir[1], pdir[2], ang), n0 = sub(nW, mul(fd, dot(nW, fd))); if (len(n0) > 0.1) t0 = nrm(mul(cruz(nrm(n0), fd), -sg)); }
+        // palmaKIzq / palmaKDer (0…1): cuánto manda esa dirección frente a la que decide el brazo; así la palma GIRA de una clave a otra
+        // en vez de saltar (comun/personajes.js mezcla las palmas como vectores, 15 nov 2026)
+        const pdir = sg > 0 ? e.palmaIzq : e.palmaDer, pk = Math.max(0, Math.min(1, (sg > 0 ? e.palmaKIzq : e.palmaKDer) ?? 1));
+        if (pdir && pk > 0.001) { const nW = W(pdir[0], pdir[1], pdir[2], ang), n0 = sub(nW, mul(fd, dot(nW, fd)));
+          if (len(n0) > 0.1) { const tF = nrm(mul(cruz(nrm(n0), fd), -sg)), tM = add(mul(t0, 1 - pk), mul(tF, pk)); t0 = pk >= 0.999 || len(tM) < 0.15 ? tF : nrm(tM); } }
         const gM = (sg > 0 ? e.giroManoIzq : e.giroManoDer) || 0, dP3 = add(mul(t0, Math.cos(gM)), mul(cruz(fd, t0), Math.sin(gM)));
         const dP = n2(dP3[0], dP3[1] + TILT * dP3[2]), nPal = mul(cruz(fd, dP3), -sg), vista = dot(nPal, nrm([0, -TILT, 1]));
         // tres casos claros, sin medias tintas: PALMA (vista > 0,12), DORSO (vista < −0,12) o DE CANTO (en medio: ni palma ni uñas,
@@ -725,8 +728,12 @@
         let pv = [-dh[1], dh[0]]; const sgv = pv[0] * dP[0] + pv[1] * dP[1]; // lado del pulgar por la QUIRALIDAD: mano izquierda con la palma a la vista → pulgar a −pv; dorso → +pv; la derecha al revés.
         // Antes se decidía por la proyección del pulgar, que con el puño en alto y el torso girado casi coincide con el antebrazo
         // y salía al azar: el puño derecho se dibujaba como uno izquierdo
-        const quiral = (vista >= 0 ? -1 : 1) * sg;
-        if (Math.abs(vista) > 0.05 ? quiral < 0 : Math.abs(sgv) > 0.15 ? sgv < 0 : sg > 0) pv = [-pv[0], -pv[1]];
+        // CONTINUO (15 nov 2026): antes el pulgar saltaba de un lado de la mano al otro al pasar la palma por el canto. Ahora el eje
+        // del pulgar se escala con un factor que pasa por casi 0 (la mano se ve de canto, estrecha) en vez de cambiar de signo de golpe.
+        // Lejos del canto da lo mismo que antes (±1).
+        const cl01 = (x) => Math.max(0, Math.min(1, x)), s0 = lerp(-sg, Math.sign(sgv) || -sg, cl01((Math.abs(sgv) - 0.05) / 0.1));
+        const mQ = lerp(s0, -sg * Math.sign(vista || 1e-9), cl01((Math.abs(vista) - 0.05) / 0.2)), mQs = Math.sign(mQ || 1) * Math.max(0.12, Math.abs(mQ));
+        pv = [pv[0] * mQs, pv[1] * mQs];
         const L2 = (u, v) => [qw[0] + (dh[0] * u * fu + pv[0] * v * fv) * esc, qw[1] + (dh[1] * u * fu + pv[1] * v * fv) * esc];
         let dDedos = ""; const puntas = []; let dMano = ovalo(L2(12, 0), n2(dh[0] * fu + 1e-6, dh[1] * fu), 12.5 * esc * (0.55 + 0.45 * fu), 13 * esc);
         const LD = [14.5, 16, 15, 12], VD = [9, 3, -3, -9];

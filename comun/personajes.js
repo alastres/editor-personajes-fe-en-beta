@@ -38,8 +38,16 @@
   const rad = (g) => (g * Math.PI) / 180, lerp = (a, b, k) => a + (b - a) * k;
   const esObj = (x) => x && typeof x === "object" && !Array.isArray(x);
   // mezcla de dos poses (k = 0 → a, 1 → b): números lineales, pesos por claves, textos a saltos
+  // PALMAS (15 nov 2026): pIzq / pDer se mezclan como vectores, así la mano gira entre dos claves en vez de saltar a mitad de camino.
+  // Valor: un nombre ("adelante"), o en mitad de una mezcla { v: [s, y, f], k: peso frente a «auto» (lo que decide el brazo) }.
+  const palmaDe = (x) => (x && typeof x === "object" && !Array.isArray(x) && x.v ? x : Array.isArray(x) ? { v: x, k: 1 } : PALMAS[x] ? { v: PALMAS[x], k: 1 } : null);
+  function mezclaPalma(x, y, k) { if (k <= 0.001) return x ?? y; if (k >= 0.999) return y ?? x; if (x === y) return x;
+    const A = palmaDe(x), B = palmaDe(y); if (!A && !B) return k < 0.5 ? x ?? y : y ?? x;
+    let v; if (A && B) { v = A.v.map((c, i) => lerp(c, B.v[i], k)); const L = Math.hypot(...v); v = L < 0.2 ? (k < 0.5 ? A.v : B.v) : v.map((c) => c / L); } else v = (A || B).v;
+    return { v, k: lerp(A ? A.k : 0, B ? B.k : 0, k) }; }
   function mezclar(a, b, k) { const o = {};
     for (const key of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) { const x = a?.[key], y = b?.[key];
+      if (key === "pIzq" || key === "pDer") { o[key] = mezclaPalma(x, y, k); continue; }
       if (typeof x === "number" || typeof y === "number") o[key] = lerp(x ?? POSE0[key] ?? 0, y ?? POSE0[key] ?? 0, k);
       else if (esObj(x) || esObj(y)) { const r = {}; for (const kk of new Set([...Object.keys(x || {}), ...Object.keys(y || {})])) r[kk] = lerp(x?.[kk] || 0, y?.[kk] || 0, k); o[key] = r; }
       else o[key] = k < 0.5 ? x ?? y : y ?? x; }
@@ -92,7 +100,7 @@
     for (const L of ["Izq", "Der"]) if (p["pie" + L + "Lado"] || p["pie" + L + "Alto"] || p["pie" + L + "Frente"]) e["paso" + L] = { lado: p["pie" + L + "Lado"], alto: p["pie" + L + "Alto"], frente: p["pie" + L + "Frente"] };
     for (const L of ["Izq", "Der"]) { const k = p["b" + L + "K"];
       if (k > 0.001) e["brazo" + L] = { lado: p["b" + L + "Lado"], frente: p["b" + L + "Frente"], codo: p["b" + L + "Codo"], hacia: [p["b" + L + "Hacia"], -1, 0.3], k: Math.min(1, k) };
-      e["mano" + L] = p["m" + L]; const pl = PALMAS[p["p" + L]]; if (pl) e["palma" + L] = pl; }
+      e["mano" + L] = p["m" + L]; const pl = palmaDe(p["p" + L]); if (pl) { e["palma" + L] = pl.v; e["palmaK" + L] = pl.k; } }
     return Object.assign(e, base.extra || {}); }
   // en un vídeo: Personajes.accion(PERSONAJES.pedro, "saludo", t, { giro: 20 }) → objeto para pedro.dibujar(); controles: { encoger: 0.6 }
   // acciones: primero las del personaje y después la biblioteca común (window.ACCIONES, de shorts-flow/acciones/)
