@@ -20,6 +20,14 @@
     for (let i = Math.max(0, lo - 1); i <= Math.min(L.length - 1, lo + 1); i++) v = Math.min(v, forma(t - L[i]));
     return v; }
   const NS = "http://www.w3.org/2000/svg";
+  // acentos de una voz (segundos desde su inicio): subidas bruscas de la envolvente tras un tramo más bajo, o el arranque de las palabras
+  // largas si hay transcripción; nunca dos a menos de 0,38 s. Se guardan por envolvente / lista de palabras.
+  const _acentos = new WeakMap();
+  function acentosDe(au) { const src = au.palabras?.length ? au.palabras : au.envolvente; if (!src) return []; let L = _acentos.get(src); if (L) return L; L = [];
+    if (au.palabras?.length) { for (const w of au.palabras) if (w && String(w.word || "").replace(/[^\p{L}]/gu, "").length >= 5 && (!L.length || w.start - L[L.length - 1] >= 0.38)) L.push(w.start); }
+    else { const env = au.envolvente; for (let i = 4; i < env.length; i++) { const antes = Math.min(env[i - 4], env[i - 3], env[i - 2]);
+        if (env[i] >= 0.5 && env[i] - antes >= 0.3 && (!L.length || i / 30 - L[L.length - 1] >= 0.38)) L.push(i / 30); } }
+    _acentos.set(src, L); return L; }
   // formato del vídeo: vertical 9:16 (shorts, por defecto) u horizontal 16:9 (vídeos largos)
   let ANCHO = 1080, ALTO = 1920; const formato = (f) => { [ANCHO, ALTO] = f === "16:9" ? [1920, 1080] : [1080, 1920]; return [ANCHO, ALTO]; };
   const el = (tag, at = {}, padre) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (padre) padre.appendChild(e); return e; };
@@ -525,6 +533,13 @@
         // con palabras (transcripción) la boca forma cada fonema (visemas) y la envolvente da la fuerza; sin ellas, solo abre y cierra
         for (const au of [...(esc.audios || []), ...vozFuera]) { if (au.habla !== a.id || (!au.envolvente && !au.palabras)) continue; const u = t - (au.t || 0), i = Math.floor(u * 30);
           const env = au.envolvente, v = env && i >= 0 && i < env.length ? (env[i] + (env[i + 1] ?? 0) * 0.5 + (env[i - 1] ?? 0) * 0.5) / 2 : null;
+          // GESTOS CON LA VOZ (16 nov 2026): en cada acento (la voz sube de golpe tras una bajada, o empieza una palabra larga) la cabeza
+          // cabecea, se ladea a un lado y al otro, el cuerpo se inclina un poco y los hombros marcan el golpe. Como la gente al hablar.
+          // a.gestos = false lo quita (p. ej. un narrador que solo debe mover la boca).
+          if (a.gestos !== false && u > -0.2) { const ac = acentosDe(au); let k = 0, nA = 0;
+            for (let q = ac.length - 1; q >= 0; q--) { const d = u - ac[q]; if (d < 0) continue; if (d > 0.6) break; const sA = d < 0.07 ? d / 0.07 : Math.exp(-(d - 0.07) / 0.17); if (sA > k) { k = sA; nA = q; } }
+            if (k > 0.01) { const lado = nA % 2 ? 1 : -1, fuerte = 0.7 + 0.3 * ((nA * 7) % 3) / 2;
+              e.miraY = (e.miraY || 0) + 0.22 * k * fuerte; e.ladeo = (e.ladeo || 0) + 2.2 * k * lado * fuerte; e.inclina = (e.inclina || 0) + 0.014 * k * fuerte; e.hombros = (e.hombros || 0) + 2.5 * k * fuerte; } }
           const vis = Personajes.visemaEn(au.palabras, u);
           if (vis) { const f = v == null ? 1.1 : 0.7 + 0.55 * cl(v * 1.5); e.visema = { abre: Math.min(1.2, vis.abre * f * 1.2), ancho: vis.ancho, dientes: vis.dientes }; break; }
           if (v != null && !au.palabras) { e.boca = cl(v * 1.15); e.bocaAncho = Math.sin(u * 11.3) * Math.sin(u * 4.1); } }
