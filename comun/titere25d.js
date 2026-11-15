@@ -583,7 +583,7 @@
       // CARRERA CON FUERZA (16 nov 2026): la cadera gira mucho y los hombros al revés; al pisar el cuerpo AMORTIGUA (se aplasta y baja),
       // al despegar IMPULSA (se estira y se lanza hacia delante). fC = 0 es el instante de máximo apoyo de cada pisada.
       const fC = 4 * Math.PI * (p - 0.18), fuerza = R * A, estR = fuerza * 0.02 * Math.max(0, Math.sin(fC)), inclR = fuerza * 0.035 * Math.max(0, Math.sin(fC + 0.6));   // amortigua con las rodillas y la cadera (bob), no aplastando el cuerpo entero
-      const tau = A * rad(lerp(8, 22, R)) * Math.cos(2 * Math.PI * p), tauS = -A * rad(lerp(7, 14, R)) * Math.cos(2 * Math.PI * p - 0.25);
+      const tau = A * rad(lerp(8, 22, R)) * Math.cos(2 * Math.PI * p), tauS = -A * rad(lerp(7, 28, R)) * Math.cos(2 * Math.PI * p - 0.25);   // corriendo, el pecho gira mucho contra la cadera: equilibrio (16 nov 2026)
       const incl = A * lerp(0.07, 0.24, R) + 0.22 * AG + (e.inclina || 0) + inclR;
       const aCad = (aPie[1] + aPie[-1]) / 2, lean = curvaInclina(incl);
       const subir = ALT + vuelo;          // todo el cuerpo despega; la sombra se queda en el suelo y encoge

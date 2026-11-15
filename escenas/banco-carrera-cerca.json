@@ -1,7 +1,7 @@
 {
   "id": "banco-carrera-cerca",
   "nombre": "Banco: carrera de cerca (cámara que sigue)",
-  "duracion": 3,
+  "duracion": 6,
   "fondo": {
     "tipo": "alba"
   },
@@ -16,6 +16,19 @@
     {
       "t": 3,
       "x": 1200,
+      "y": -330,
+      "zoom": 1.7
+    },
+    {
+      "t": 3.0001,
+      "x": 1200,
+      "y": -330,
+      "zoom": 1.7,
+      "curva": "lineal"
+    },
+    {
+      "t": 6,
+      "x": -1200,
       "y": -330,
       "zoom": 1.7
     }
@@ -38,6 +51,19 @@
           "x": 1200,
           "p": 0.1,
           "giro": 80
+        },
+        {
+          "t": 3.0001,
+          "x": 1200,
+          "p": 0.1,
+          "giro": -40,
+          "curva": "lineal"
+        },
+        {
+          "t": 6,
+          "x": -1200,
+          "p": 0.1,
+          "giro": -40
         }
       ]
     }
