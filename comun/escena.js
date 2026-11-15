@@ -506,7 +506,10 @@
         const e = Personajes.pose(pp, base);
         // la cabeza se adelanta al cuerpo al girar y los pies van detrás; girando parado da pasitos
         if (G) { const rd = Math.PI / 180, lim = (x, m) => Math.max(-m, Math.min(m, x));
-          if (G.cabeza) { const dc = lim(G.cabeza, 65) * rd; e.cabeza += dc; e.ojos += dc; }
+          if (G.cabeza) { const dc = lim(G.cabeza, 65) * rd; e.cabeza += dc; e.ojos += G.ojos != null ? lim(G.ojos, 85) * rd : dc; }
+          // al pararse, el tronco se pasa un poco y vuelve; mientras gira parado, baja un poco (cambia el peso de pie)
+          if (G.sobre) { e.torso += G.sobre * rd; e.brazos = (e.brazos ?? e.torso) + G.sobre * rd; }
+          if (G.pasos > 0.05) e.agacha = (e.agacha || 0) + 0.07 * G.pasos;
           if (G.pies) { e.pieIzq = e.torso + lim(G.pies, 70) * rd; e.pieDer = e.pieIzq; }
           if (G.pasos > 0.05) { const w = 2 * Math.PI * t * 3; e.alzaIzq = 16 * G.pasos * Math.max(0, Math.sin(w)); e.alzaDer = 16 * G.pasos * Math.max(0, Math.sin(w + Math.PI)); } }
         // mirar a un punto: la cabeza (±65°) y los ojos (±85°) giran hacia el objetivo; también arriba o abajo
@@ -534,7 +537,9 @@
           const inc = Math.max(-0.13, Math.min(0.13, -7e-4 * th * (a.peso ?? 1))); e.inclina = (e.inclina || 0) + inc; e.miraY = (e.miraY || 0) - inc * 1.2; }
         // PARPADEO NATURAL (15 nov 2026): a intervalos irregulares (2–5 s, a veces doble) y además al empezar cada acción (cambio de idea)
         // y en los instantes que pida la acción (ac.parpadeos, en segundos desde su inicio). Antes era un reloj fijo cada 3,4 s.
-        { const extra = []; for (const b of a.bloques || []) { if (b.t > 0.05) extra.push(b.t + 0.04); const ac = Personajes.buscarAccion(A.j, b.accion); for (const p of ac?.parpadeos || []) extra.push(b.t + p - (b.desde || 0)); }
+        { const extra = []; const rk = [...(a.recorrido || [])].sort((x, y) => x.t - y.t);   // parpadeo al empezar a girar (más de 30°)
+          for (let i = 0; i < rk.length - 1; i++) if (rk[i].t > 0.05 && Math.abs(((rk[i + 1].giro ?? 0) - (rk[i].giro ?? 0) + 540) % 360 - 180) > 30) extra.push(rk[i].t + 0.03);
+          for (const b of a.bloques || []) { if (b.t > 0.05) extra.push(b.t + 0.04); const ac = Personajes.buscarAccion(A.j, b.accion); for (const p of ac?.parpadeos || []) extra.push(b.t + p - (b.desde || 0)); }
           e.parpadeo = parpadeoEn(t, a.id, extra); }
         // hablar: si un audio de la escena es de este actor, su boca sigue la envolvente (30 valores por segundo, 0…1)
         const vozFuera = op.voz && (op.voz.envolvente || op.voz.palabras) && (op.voz.habla === a.id || (op.voz.habla === "auto" && A === actores.find((x) => x.m))) ? [{ habla: a.id, envolvente: op.voz.envolvente, palabras: op.voz.palabras, t: -(op.voz.desfase || 0) }] : [];

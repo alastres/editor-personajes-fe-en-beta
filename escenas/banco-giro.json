@@ -1,0 +1,57 @@
+{
+  "id": "banco-giro",
+  "nombre": "Banco: girarse (cuerpo entero)",
+  "duracion": 6,
+  "fondo": {
+    "tipo": "alba"
+  },
+  "camara": [
+    {
+      "t": 0,
+      "x": 0,
+      "y": -360,
+      "zoom": 1.6
+    }
+  ],
+  "actores": [
+    {
+      "id": "pedro",
+      "personaje": "pedro",
+      "escala": 1,
+      "recorrido": [
+        {
+          "t": 0,
+          "x": 0,
+          "p": 0.1,
+          "giro": 70
+        },
+        {
+          "t": 1.0,
+          "x": 0,
+          "p": 0.1,
+          "giro": 70
+        },
+        {
+          "t": 2.0,
+          "x": 0,
+          "p": 0.1,
+          "giro": -70
+        },
+        {
+          "t": 3.5,
+          "x": 0,
+          "p": 0.1,
+          "giro": -70
+        },
+        {
+          "t": 4.3,
+          "x": 0,
+          "p": 0.1,
+          "giro": 0
+        }
+      ]
+    }
+  ],
+  "textos": [],
+  "audios": []
+}

@@ -54,7 +54,13 @@
     const cab = giroCuerpo(ks, t + lc), pies = giroCuerpo(ks, t - lp);
     const vel = Math.abs(delta(giroCuerpo(ks, t - 0.05), giroCuerpo(ks, t + 0.05))) / 0.1;      // grados por segundo
     const pasos = quieto && (A.giroPasitos ?? true) ? Math.min(1, vel / 120) : 0;
-    return { giro: g, cabeza: delta(g, cab), pies: delta(g, pies), pasos }; }
+    // GIRO CON PESO (16 nov 2026): los ojos van 0,3 s por delante (antes que la cabeza); al pararse, el tronco se pasa unos grados y vuelve
+    // (péndulo sin estado sobre los cambios de velocidad de giro, como el tronco al frenar en escena.js)
+    const ojos = giroCuerpo(ks, t + Math.max(lc, 0.3)); let ov = 0; const W = 2 * Math.PI * 2, Z = 0.45, dt = 1 / 30;
+    let wPrev = delta(giroCuerpo(ks, t - 0.7 - dt), giroCuerpo(ks, t - 0.7)) / dt;
+    for (let n = 20; n >= 0; n--) { const tau = n * dt, w = delta(giroCuerpo(ks, t - tau - dt), giroCuerpo(ks, t - tau)) / dt, dw = w - wPrev; wPrev = w; if (dw) ov -= dw * Math.exp(-Z * W * tau) * Math.sin(W * tau); }
+    ov = Math.max(-9, Math.min(9, ov * 0.05));
+    return { giro: g, cabeza: delta(g, cab), ojos: delta(g, ojos), pies: delta(g, pies), pasos, sobre: ov }; }
 
   // MIRA HACIA DONDE ANDA (a.orientar): en cada tramo en que se desplaza, gira al empezar hacia su rumbo (0 de frente, 90 hacia la
   // derecha, −90 hacia la izquierda, 180 de espaldas) y lo mantiene al pararse; una clave con giroFijo (el usuario le dijo hacia dónde
