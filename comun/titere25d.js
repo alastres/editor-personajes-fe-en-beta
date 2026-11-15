@@ -93,7 +93,10 @@
     q = ((q % 1) + 1) % 1; let f, alza = 0, cab = 0;
     if (q < ST) { const u = q / ST; f = A * LS * (1 - 2 * u);
       cab = -A * rad(14) * (1 - rampa(u, 0, 0.2)) + A * rad(30) * rampa(u, 0.62, 1); }      // apoya el talón; al final despega el talón
-    else { const u = (q - ST) / (1 - ST); f = A * LS * (-1 + 2 * suave(u)); alza = A * lerp(26, 80, R) * Math.sin(Math.PI * Math.pow(u, 0.85));   // corriendo, la rodilla sube más (16 nov 2026)
+    else { const u = (q - ST) / (1 - ST);
+      // corriendo (16 nov 2026): primero el talón sube por DETRÁS (el pie tarda en adelantarse) y luego la rodilla tira hacia delante y arriba
+      const uF = lerp(u, Math.pow(u, 1.6), R), uA = lerp(u, Math.pow(u, 0.65), R);
+      f = A * LS * (-1 + 2 * suave(uF)); alza = A * lerp(26, 84, R) * Math.sin(Math.PI * uA);
       cab = A * rad(30) * (1 - rampa(u, 0, 0.45)) - A * rad(14) * rampa(u, 0.55, 1); }
     return { f, alza, cab };
   }
@@ -568,14 +571,14 @@
       const oculto = new Set(); for (const P of PIEZAS) if (activa(P.pz, e.variantes)) (P.pz.oculta || []).forEach((k) => oculto.add(k)); OCULTO = oculto;
       const R = e.correr || 0, AG = e.agacha || 0, REC = e.recoge || 0, ALT = e.altura || 0;
       // vaivén: andando baja al apoyar; corriendo baja a mitad del apoyo y sube en el vuelo; agacharse baja la cadera (las rodillas se doblan solas por IK)
-      const bobW = 6 * A * Math.cos(4 * Math.PI * p), bobR = 20 * A * Math.cos(4 * Math.PI * (p - 0.18));
+      const bobW = 6 * A * Math.cos(4 * Math.PI * p), bobR = 12 * A * Math.cos(4 * Math.PI * (p - 0.18));
       const bob = lerp(bobW, bobR, R) + 5 * (alzaGiro[1] + alzaGiro[-1]) / 18 + 62 * AG, sway = lerp(5, 3, R) * A * Math.sin(2 * Math.PI * p);
       const vuelo = R * A * 18 * Math.max(0, -Math.cos(4 * Math.PI * (p - 0.18)));
       // CARRERA CON FUERZA (16 nov 2026): la cadera gira mucho y los hombros al revés; al pisar el cuerpo AMORTIGUA (se aplasta y baja),
       // al despegar IMPULSA (se estira y se lanza hacia delante). fC = 0 es el instante de máximo apoyo de cada pisada.
-      const fC = 4 * Math.PI * (p - 0.18), fuerza = R * A, estR = fuerza * (-0.075 * Math.max(0, Math.cos(fC)) + 0.05 * Math.max(0, Math.sin(fC))), inclR = fuerza * 0.08 * Math.max(0, Math.sin(fC + 0.6));
-      const tau = A * rad(lerp(8, 22, R)) * Math.cos(2 * Math.PI * p), tauS = -A * rad(lerp(7, 17, R)) * Math.cos(2 * Math.PI * p - 0.25);
-      const incl = A * lerp(0.07, 0.26, R) + 0.22 * AG + (e.inclina || 0) + inclR;
+      const fC = 4 * Math.PI * (p - 0.18), fuerza = R * A, estR = fuerza * 0.02 * Math.max(0, Math.sin(fC)), inclR = fuerza * 0.035 * Math.max(0, Math.sin(fC + 0.6));   // amortigua con las rodillas y la cadera (bob), no aplastando el cuerpo entero
+      const tau = A * rad(lerp(8, 22, R)) * Math.cos(2 * Math.PI * p), tauS = -A * rad(lerp(7, 14, R)) * Math.cos(2 * Math.PI * p - 0.25);
+      const incl = A * lerp(0.07, 0.24, R) + 0.22 * AG + (e.inclina || 0) + inclR;
       const aCad = (aPie[1] + aPie[-1]) / 2, lean = curvaInclina(incl);
       const subir = ALT + vuelo;          // todo el cuerpo despega; la sombra se queda en el suelo y encoge
       // tumbado (0…1): el cuerpo gira sobre los pies hasta quedar en el suelo, boca arriba (tumbadoLado: 1 la cabeza a la derecha, −1 a la izquierda)
