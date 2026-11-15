@@ -32,7 +32,7 @@
         "agacha": 1.28,
         "pieDerFrente": 70,
         "pieIzqFrente": -85,
-        "inclina": 0.16,
+        "inclina": -0.04,
         "miraY": 0.15
       },
       "curva": "frena"
@@ -43,7 +43,7 @@
         "agacha": 1.2,
         "pieDerFrente": 70,
         "pieIzqFrente": -85,
-        "inclina": 0.1,
+        "inclina": -0.12,
         "miraY": 0.15
       },
       "curva": "suave"
@@ -54,7 +54,7 @@
         "agacha": 1.2,
         "pieDerFrente": 70,
         "pieIzqFrente": -85,
-        "inclina": 0.112,
+        "inclina": -0.108,
         "miraY": 0.15,
         "ladeo": 1.4
       }
@@ -65,7 +65,7 @@
         "agacha": 1.2,
         "pieDerFrente": 70,
         "pieIzqFrente": -85,
-        "inclina": 0.092,
+        "inclina": -0.128,
         "miraY": 0.15,
         "ladeo": -1.1
       }
@@ -76,7 +76,7 @@
         "agacha": 1.2,
         "pieDerFrente": 70,
         "pieIzqFrente": -85,
-        "inclina": 0.116,
+        "inclina": -0.104,
         "miraY": 0.15,
         "ladeo": 1.7
       }
@@ -87,7 +87,7 @@
         "agacha": 1.2,
         "pieDerFrente": 70,
         "pieIzqFrente": -85,
-        "inclina": 0.096,
+        "inclina": -0.124,
         "miraY": 0.15,
         "ladeo": -0.8
       }
@@ -98,7 +98,7 @@
         "agacha": 1.2,
         "pieDerFrente": 70,
         "pieIzqFrente": -85,
-        "inclina": 0.1,
+        "inclina": -0.12,
         "miraY": 0.15
       }
     }

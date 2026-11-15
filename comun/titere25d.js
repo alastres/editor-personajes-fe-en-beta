@@ -194,7 +194,9 @@
   // Devuelve el desplazamiento hacia delante (f) a cada altura y. La usan el títere y la IK de manos (comun/personajes.js, manoFK).
   function curvaInclina(incl) { const c = 28 * incl;
     // por encima de los hombros (h > 226) el cuello y la cabeza siguen recto, sin curvarse más (si no, la cabeza se separaba del cuello)
-    return (y) => { const h = -192 - y; if (h >= 0) { const hc = Math.min(h, 226); return incl * (hc * (0.15 + 0.85 * Math.pow(hc / 226, 1.4)) + Math.max(0, h - 226)) - c; } return -c * Math.max(0, 1 + h / 192); }; }
+    // curva suave (16 nov 2026): parábola con pendiente 0,6 abajo y 1,4 en los hombros (antes 2,2: el cuello se doblaba de golpe y el escote
+    // se ladeaba más de 40°, una «rampa» de piel detrás de la cabeza)
+    return (y) => { const h = -192 - y; if (h >= 0) { const hc = Math.min(h, 226); return incl * (0.6 * hc + 0.4 * hc * hc / 226 + Math.max(0, h - 226)) - c; } return -c * Math.max(0, 1 + h / 192); }; }
   function morfo(raiz, claves) {
     const base = [...raiz.querySelectorAll("path")].map((e) => ({ e, d: e.getAttribute("d") || "", ...trozosD(e.getAttribute("d")) }));
     const K = (claves || []).map((c) => { const doc = new DOMParser().parseFromString(`<svg xmlns="${NS}">${c.svg || ""}</svg>`, "image/svg+xml"), ps = [...doc.querySelectorAll("path")];
@@ -647,7 +649,7 @@
       const meceS = 4.5 * A * Math.sin(2 * Math.PI * p - 1.1), meceF = 3 * A * Math.sin(4 * Math.PI * p - 1.4);
       const dyB = (s, lv) => (lv.bajo ? -lerp(bajoDy[-1], bajoDy[1], cl((s / lv.A + 1) / 2)) : lv.y > -150 ? -0.4 * lerp(bajoDy[-1], bajoDy[1], cl((s / lv.A + 1) / 2)) : 0);
       const anillos = NIV.map((lv0) => { const { y, lv } = suelo(lv0), abajo = lv.bajo ? 1 : lv.y > -192 ? 0.35 : 0;
-        const ladeo = lv.y < -192 ? Math.atan((lean(lv.y - 8) - lean(lv.y + 8)) / 16) * 0.9 : 0;   // la pendiente de la espalda a esa altura
+        const ladeo = lv.y < -192 ? Math.max(-0.35, Math.min(0.35, Math.atan((lean(lv.y - 8) - lean(lv.y + 8)) / 16) * 0.9)) : 0;   // la pendiente de la espalda a esa altura (como mucho 20°)
         return anillo(lv, angNiv(lv.k), { s: sway + meceS * abajo, y, f: (lv.y > -192 ? lean(lv.y) * 0.15 : lean(lv.y)) + meceF * abajo, ladeo }, df, dyB); }), ext = anillos.map(extremos);   // por debajo de la cadera la tela no se inclina con el torso
       const izq = anillos.map((r, i) => r[ext[i][0]].q), der = anillos.map((r, i) => r[ext[i][1]].q);
       const nB = anillos.length - 1, arco = arcoDelantero(anillos[nB], ext[nB][0], ext[nB][1]);
@@ -674,7 +676,7 @@
       // cuello corto y ancho, casi tapado por el escote (la cabeza se apoya baja)
       cuello.setAttribute("d", `M${P2(W(sway, -410 + bob, lean(-410) - 4, aT))} L ${P2(W(sway, -436 + bob, lean(-436), aT))}`);
       // el escote y su sombra se ladean con la espalda como los anillos (sin esto, al inclinarse asomaba una joroba de piel en la nuca)
-      const ladeoE = Math.atan((lean(-422) - lean(-406)) / 16) * 0.9;
+      const ladeoE = Math.max(-0.26, Math.min(0.26, Math.atan((lean(-422) - lean(-406)) / 16) * 0.6));   // el escote se ladea menos (como mucho 15°)
       const anilloD = (lv, dy) => "M" + anillo(lv, aT - tauS, { s: sway, y: bob + dy, f: lean(lv.y) + 4, ladeo: ladeoE }, () => 0).map((q) => `${f1(q.q[0])} ${f1(q.q[1])}`).join(" L ") + " Z";
       // sombra = misma forma algo más abajo: media luna por delante, sin «collar» detrás
       escoteS.setAttribute("d", anilloD({ y: -414, A: 35, B: 23 }, 5));

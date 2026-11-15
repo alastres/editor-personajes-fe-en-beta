@@ -152,32 +152,33 @@ A.abrazar = { id: "abrazar", nombre: "Abrazar (cuerpo; brazos con agarra)", dura
 
 // ======================= TANDA 5 (16 nov 2026): sentarse, levantarse y arrodillarse con mecánica de cuerpo =======================
 // Mirar dónde se sienta, contrapeso hacia delante al bajar (si no, se caería de espaldas), un pequeño hundimiento al tocar y asentarse.
-{ const sentado = Object.assign({ agacha: 1.25, pieIzqFrente: 75, pieDerFrente: 75, inclina: 0.06, miraY: 0.05 },
+{ // el títere ya inclina 0,22 × agacha (pensado para ponerse en cuclillas): sentado y de rodillas se compensa para que la espalda vaya casi recta
+  const sentado = Object.assign({ agacha: 1.25, pieIzqFrente: 75, pieDerFrente: 75, inclina: -0.18, miraY: 0.05 },
     brazos("Der", 0.22, 0.5, 0.7, -0.2, { relajada: 1 }, null), brazos("Izq", 0.22, 0.5, 0.7, -0.2, { relajada: 1 }, null));   // manos sobre las rodillas
   A.sentarse = { id: "sentarse", nombre: "Sentarse (en una piedra o banco)", duracion: 8, bucle: false, retraso: 0.25, locomocion: { amp: 0 }, parpadeos: [0.15],
     notas: "mira atrás y abajo (0,25) · baja con contrapeso (0,6) · toca y se hunde (0,95) · se asienta (1,3) · espera viva",
     claves: [k(0, {}), k(0.25, { miraY: 0.35, cabeza: -12, agacha: 0.05 }, "suave"),
-      k(0.6, Object.assign({ agacha: 0.7, inclina: 0.2, pieIzqFrente: 40, pieDerFrente: 40, miraY: 0.2 }, brazos("Der", 0.3, 0.35, 0.5, -0.2, { relajada: 1 }, null), brazos("Izq", 0.3, 0.35, 0.5, -0.2, { relajada: 1 }, null)), "acelera"),
-      k(0.95, Object.assign({}, sentado, { agacha: 1.32, inclina: 0.12 }), "frena"), k(1.3, sentado, "suave"), ...esperaViva(1.3, 8, sentado, 0.9)] };
+      k(0.6, Object.assign({ agacha: 0.7, inclina: 0.08, pieIzqFrente: 40, pieDerFrente: 40, miraY: 0.2 }, brazos("Der", 0.3, 0.35, 0.5, -0.2, { relajada: 1 }, null), brazos("Izq", 0.3, 0.35, 0.5, -0.2, { relajada: 1 }, null)), "acelera"),
+      k(0.95, Object.assign({}, sentado, { agacha: 1.32, inclina: -0.1 }), "frena"), k(1.3, sentado, "suave"), ...esperaViva(1.3, 8, sentado, 0.9)] };
   // LEVANTARSE: desde sentado, se inclina mucho hacia delante (anticipación), empuja, sube y se estira un poco al llegar
   A.levantarse = { id: "levantarse", nombre: "Levantarse (de sentado)", duracion: 1.8, bucle: false, retraso: 0.25, locomocion: { amp: 0 }, parpadeos: [0.05],
     notas: "se inclina adelante (0,3) · empuja (0,7) · de pie con un leve estirón (1,0) · se asienta",
-    claves: [k(0, sentado), k(0.3, Object.assign({}, sentado, { inclina: 0.26, agacha: 1.2, miraY: 0.15, pieIzqFrente: 55, pieDerFrente: 55 }, brazos("Der", 0.2, 0.55, 0.5, -0.2, { relajada: 1 }, null), brazos("Izq", 0.2, 0.55, 0.5, -0.2, { relajada: 1 }, null)), "acelera"),
+    claves: [k(0, sentado), k(0.3, Object.assign({}, sentado, { inclina: 0.05, agacha: 1.2, miraY: 0.15, pieIzqFrente: 55, pieDerFrente: 55 }, brazos("Der", 0.2, 0.55, 0.5, -0.2, { relajada: 1 }, null), brazos("Izq", 0.2, 0.55, 0.5, -0.2, { relajada: 1 }, null)), "acelera"),
       k(0.7, { agacha: 0.45, inclina: 0.15, pieIzqFrente: 15, pieDerFrente: 15, miraY: 0 }, "suave"), k(1.0, { agacha: 0, inclina: -0.02, estira: 0.02, miraY: -0.05 }, "frena"), k(1.4, { inclina: 0, estira: 0 }), k(1.8, {})] }; }
 // ARRODILLARSE (orar): un pie atrás, primera rodilla, segunda rodilla, se asienta, inclina la cabeza y junta las manos; los ojos se cierran
-{ const orando = Object.assign({ agacha: 1.55, pieIzqFrente: -90, pieDerFrente: -90, miraY: 0.45, inclina: 0.04, formas: {} },
+{ const orando = Object.assign({ agacha: 1.55, pieIzqFrente: -90, pieDerFrente: -90, miraY: 0.45, inclina: -0.25, formas: {} },
     brazos("Der", 0.15, 0.9, 1.9, 0, { abierta: 1 }, null), brazos("Izq", 0.15, 0.9, 1.9, 0, { abierta: 1 }, null));
   A.arrodillarse = { id: "arrodillarse", nombre: "Arrodillarse (orar)", duracion: 8, bucle: false, retraso: 0.3, locomocion: { amp: 0 }, parpadeos: [1.5],
     notas: "pie atrás (0,3) · primera rodilla (0,75) · segunda (1,15) · se asienta (1,4) · manos juntas y cabeza baja",
     claves: [k(0, {}), k(0.3, { agacha: 0.35, pieDerFrente: -45, inclina: 0.08, miraY: 0.25 }, "suave"),
-      k(0.75, { agacha: 1.1, pieDerFrente: -90, pieIzqFrente: 35, inclina: 0.1, miraY: 0.3 }, "frena"),
-      k(1.15, Object.assign({}, orando, { agacha: 1.62, inclina: 0.07, miraY: 0.35 }, brazos("Der", 0.2, 0.6, 1.4, 0, { relajada: 0.5, abierta: 0.5 }, null), brazos("Izq", 0.2, 0.6, 1.4, 0, { relajada: 0.5, abierta: 0.5 }, null)), "frena"),
+      k(0.75, { agacha: 1.1, pieDerFrente: -90, pieIzqFrente: 35, inclina: -0.1, miraY: 0.3 }, "frena"),
+      k(1.15, Object.assign({}, orando, { agacha: 1.62, inclina: -0.2, miraY: 0.35 }, brazos("Der", 0.2, 0.6, 1.4, 0, { relajada: 0.5, abierta: 0.5 }, null), brazos("Izq", 0.2, 0.6, 1.4, 0, { relajada: 0.5, abierta: 0.5 }, null)), "frena"),
       k(1.5, orando, "suave"), ...esperaViva(1.5, 8, orando, 1.2)] }; }
 // RODILLA EN TIERRA: un pie atrás y baja una sola rodilla, con el contrapeso del cuerpo; la otra pierna queda en ángulo delante
-{ const abajo = { agacha: 1.2, pieDerFrente: 70, pieIzqFrente: -85, inclina: 0.1, miraY: 0.15 };
+{ const abajo = { agacha: 1.2, pieDerFrente: 70, pieIzqFrente: -85, inclina: -0.12, miraY: 0.15 };
   A["rodilla-en-tierra"] = { id: "rodilla-en-tierra", nombre: "Rodilla en tierra", duracion: 8, bucle: false, retraso: 0.25, locomocion: { amp: 0 }, parpadeos: [0.1],
     notas: "pie atrás (0,3) · baja con contrapeso (0,8) · se hunde y asienta (1,1)",
-    claves: [k(0, {}), k(0.3, { agacha: 0.3, pieIzqFrente: -40, pieDerFrente: 20, inclina: 0.06 }, "suave"), k(0.8, Object.assign({}, abajo, { agacha: 1.28, inclina: 0.16 }), "frena"),
+    claves: [k(0, {}), k(0.3, { agacha: 0.3, pieIzqFrente: -40, pieDerFrente: 20, inclina: 0.06 }, "suave"), k(0.8, Object.assign({}, abajo, { agacha: 1.28, inclina: -0.04 }), "frena"),
       k(1.1, abajo, "suave"), ...esperaViva(1.1, 8, abajo, 0.9)] }; }
 // AGACHARSE: mira al suelo, baja con las rodillas abiertas y el cuerpo adelante, las manos van hacia las rodillas
 { const abajo = Object.assign({ agacha: 1.4, pieIzqLado: 25, pieDerLado: 25, inclina: 0.18, miraY: 0.4 }, brazos("Der", 0.3, 0.55, 0.7, -0.2, { relajada: 1 }, null), brazos("Izq", 0.3, 0.55, 0.7, -0.2, { relajada: 1 }, null));
