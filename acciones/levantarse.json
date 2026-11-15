@@ -1,0 +1,101 @@
+{
+  "id": "levantarse",
+  "nombre": "Levantarse (de sentado)",
+  "duracion": 1.8,
+  "bucle": false,
+  "retraso": 0.25,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    0.05
+  ],
+  "notas": "se inclina adelante (0,3) · empuja (0,7) · de pie con un leve estirón (1,0) · se asienta",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "agacha": 1.25,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "inclina": 0.06,
+        "miraY": 0.05,
+        "bDerK": 1,
+        "bDerLado": 0.22,
+        "bDerFrente": 0.5,
+        "bDerCodo": 0.7,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.22,
+        "bIzqFrente": 0.5,
+        "bIzqCodo": 0.7,
+        "bIzqHacia": -0.2,
+        "mIzq": {
+          "relajada": 1
+        }
+      }
+    },
+    {
+      "t": 0.3,
+      "pose": {
+        "agacha": 1.2,
+        "pieIzqFrente": 55,
+        "pieDerFrente": 55,
+        "inclina": 0.26,
+        "miraY": 0.15,
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.55,
+        "bDerCodo": 0.5,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.2,
+        "bIzqFrente": 0.55,
+        "bIzqCodo": 0.5,
+        "bIzqHacia": -0.2,
+        "mIzq": {
+          "relajada": 1
+        }
+      },
+      "curva": "acelera"
+    },
+    {
+      "t": 0.7,
+      "pose": {
+        "agacha": 0.45,
+        "inclina": 0.15,
+        "pieIzqFrente": 15,
+        "pieDerFrente": 15,
+        "miraY": 0
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 1,
+      "pose": {
+        "agacha": 0,
+        "inclina": -0.02,
+        "estira": 0.02,
+        "miraY": -0.05
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 1.4,
+      "pose": {
+        "inclina": 0,
+        "estira": 0
+      }
+    },
+    {
+      "t": 1.8,
+      "pose": {}
+    }
+  ]
+}

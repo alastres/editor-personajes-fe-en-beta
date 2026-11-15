@@ -1,0 +1,76 @@
+{
+  "id": "banco-sentarse",
+  "nombre": "Banco: sentarse, levantarse y arrodillarse",
+  "duracion": 12,
+  "fondo": {
+    "tipo": "alba"
+  },
+  "camara": [
+    {
+      "t": 0,
+      "x": 0,
+      "y": -330,
+      "zoom": 1.7
+    }
+  ],
+  "actores": [
+    {
+      "id": "pedro",
+      "personaje": "pedro",
+      "escala": 1,
+      "recorrido": [
+        {
+          "t": 0,
+          "x": 0,
+          "p": 0.1,
+          "giro": 70
+        },
+        {
+          "t": 4.8,
+          "x": 0,
+          "p": 0.1,
+          "giro": 70
+        },
+        {
+          "t": 5.3,
+          "x": 110,
+          "p": 0.1,
+          "giro": 70
+        }
+      ],
+      "bloques": [
+        {
+          "t": 0.4,
+          "accion": "sentarse",
+          "dur": 2.6
+        },
+        {
+          "t": 3.0,
+          "accion": "levantarse",
+          "dur": 1.8
+        },
+        {
+          "t": 5.4,
+          "accion": "arrodillarse",
+          "dur": 3.6
+        },
+        {
+          "t": 9.6,
+          "accion": "agacharse",
+          "dur": 2.4
+        }
+      ]
+    }
+  ],
+  "objetos": [
+    {
+      "id": "piedra",
+      "tipo": "roca",
+      "x": -62,
+      "p": 0.12,
+      "escala": 0.5
+    }
+  ],
+  "textos": [],
+  "audios": []
+}

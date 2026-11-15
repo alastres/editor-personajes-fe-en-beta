@@ -1,26 +1,106 @@
 {
   "id": "rodilla-en-tierra",
   "nombre": "Rodilla en tierra",
-  "duracion": 1.2,
+  "duracion": 8,
   "bucle": false,
+  "retraso": 0.25,
   "locomocion": {
     "amp": 0
   },
-  "origen": "editor (rig de piernas)",
+  "parpadeos": [
+    0.1
+  ],
+  "notas": "pie atrás (0,3) · baja con contrapeso (0,8) · se hunde y asienta (1,1)",
   "claves": [
     {
       "t": 0,
       "pose": {}
     },
     {
-      "t": 0.7,
+      "t": 0.3,
+      "pose": {
+        "agacha": 0.3,
+        "pieIzqFrente": -40,
+        "pieDerFrente": 20,
+        "inclina": 0.06
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.8,
+      "pose": {
+        "agacha": 1.28,
+        "pieDerFrente": 70,
+        "pieIzqFrente": -85,
+        "inclina": 0.16,
+        "miraY": 0.15
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 1.1,
       "pose": {
         "agacha": 1.2,
         "pieDerFrente": 70,
         "pieIzqFrente": -85,
-        "inclina": 0.1
+        "inclina": 0.1,
+        "miraY": 0.15
       },
       "curva": "suave"
+    },
+    {
+      "t": 2.45,
+      "pose": {
+        "agacha": 1.2,
+        "pieDerFrente": 70,
+        "pieIzqFrente": -85,
+        "inclina": 0.112,
+        "miraY": 0.15,
+        "ladeo": 1.4
+      }
+    },
+    {
+      "t": 3.89,
+      "pose": {
+        "agacha": 1.2,
+        "pieDerFrente": 70,
+        "pieIzqFrente": -85,
+        "inclina": 0.092,
+        "miraY": 0.15,
+        "ladeo": -1.1
+      }
+    },
+    {
+      "t": 5.42,
+      "pose": {
+        "agacha": 1.2,
+        "pieDerFrente": 70,
+        "pieIzqFrente": -85,
+        "inclina": 0.116,
+        "miraY": 0.15,
+        "ladeo": 1.7
+      }
+    },
+    {
+      "t": 6.860000000000001,
+      "pose": {
+        "agacha": 1.2,
+        "pieDerFrente": 70,
+        "pieIzqFrente": -85,
+        "inclina": 0.096,
+        "miraY": 0.15,
+        "ladeo": -0.8
+      }
+    },
+    {
+      "t": 8,
+      "pose": {
+        "agacha": 1.2,
+        "pieDerFrente": 70,
+        "pieIzqFrente": -85,
+        "inclina": 0.1,
+        "miraY": 0.15
+      }
     }
   ]
 }
