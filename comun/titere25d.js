@@ -93,7 +93,7 @@
     q = ((q % 1) + 1) % 1; let f, alza = 0, cab = 0;
     if (q < ST) { const u = q / ST; f = A * LS * (1 - 2 * u);
       cab = -A * rad(14) * (1 - rampa(u, 0, 0.2)) + A * rad(30) * rampa(u, 0.62, 1); }      // apoya el talón; al final despega el talón
-    else { const u = (q - ST) / (1 - ST); f = A * LS * (-1 + 2 * suave(u)); alza = A * lerp(26, 62, R) * Math.sin(Math.PI * u);
+    else { const u = (q - ST) / (1 - ST); f = A * LS * (-1 + 2 * suave(u)); alza = A * lerp(26, 80, R) * Math.sin(Math.PI * Math.pow(u, 0.85));   // corriendo, la rodilla sube más (16 nov 2026)
       cab = A * rad(30) * (1 - rampa(u, 0, 0.45)) - A * rad(14) * rampa(u, 0.55, 1); }
     return { f, alza, cab };
   }
@@ -568,17 +568,20 @@
       const oculto = new Set(); for (const P of PIEZAS) if (activa(P.pz, e.variantes)) (P.pz.oculta || []).forEach((k) => oculto.add(k)); OCULTO = oculto;
       const R = e.correr || 0, AG = e.agacha || 0, REC = e.recoge || 0, ALT = e.altura || 0;
       // vaivén: andando baja al apoyar; corriendo baja a mitad del apoyo y sube en el vuelo; agacharse baja la cadera (las rodillas se doblan solas por IK)
-      const bobW = 6 * A * Math.cos(4 * Math.PI * p), bobR = 15 * A * Math.cos(4 * Math.PI * (p - 0.18));
+      const bobW = 6 * A * Math.cos(4 * Math.PI * p), bobR = 20 * A * Math.cos(4 * Math.PI * (p - 0.18));
       const bob = lerp(bobW, bobR, R) + 5 * (alzaGiro[1] + alzaGiro[-1]) / 18 + 62 * AG, sway = lerp(5, 3, R) * A * Math.sin(2 * Math.PI * p);
-      const vuelo = R * A * 12 * Math.max(0, -Math.cos(4 * Math.PI * (p - 0.18)));
-      const tau = A * rad(lerp(8, 13, R)) * Math.cos(2 * Math.PI * p), tauS = -A * rad(lerp(7, 11, R)) * Math.cos(2 * Math.PI * p - 0.25);
-      const incl = A * lerp(0.07, 0.2, R) + 0.22 * AG + (e.inclina || 0);
+      const vuelo = R * A * 18 * Math.max(0, -Math.cos(4 * Math.PI * (p - 0.18)));
+      // CARRERA CON FUERZA (16 nov 2026): la cadera gira mucho y los hombros al revés; al pisar el cuerpo AMORTIGUA (se aplasta y baja),
+      // al despegar IMPULSA (se estira y se lanza hacia delante). fC = 0 es el instante de máximo apoyo de cada pisada.
+      const fC = 4 * Math.PI * (p - 0.18), fuerza = R * A, estR = fuerza * (-0.075 * Math.max(0, Math.cos(fC)) + 0.05 * Math.max(0, Math.sin(fC))), inclR = fuerza * 0.08 * Math.max(0, Math.sin(fC + 0.6));
+      const tau = A * rad(lerp(8, 22, R)) * Math.cos(2 * Math.PI * p), tauS = -A * rad(lerp(7, 17, R)) * Math.cos(2 * Math.PI * p - 0.25);
+      const incl = A * lerp(0.07, 0.26, R) + 0.22 * AG + (e.inclina || 0) + inclR;
       const aCad = (aPie[1] + aPie[-1]) / 2, lean = curvaInclina(incl);
       const subir = ALT + vuelo;          // todo el cuerpo despega; la sombra se queda en el suelo y encoge
       // tumbado (0…1): el cuerpo gira sobre los pies hasta quedar en el suelo, boca arriba (tumbadoLado: 1 la cabeza a la derecha, −1 a la izquierda)
       const TB = cl(e.tumbado || 0), tbL = e.tumbadoLado || 1;
       // ELÁSTICO (squash & stretch): estira > 0 alarga y estrecha, < 0 aplasta y ensancha, desde los pies y conservando el volumen
-      const EST = Math.max(-0.6, Math.min(0.8, e.estira || 0)), sy = 1 + EST, sx = 1 / Math.sqrt(sy);
+      const EST = Math.max(-0.6, Math.min(0.8, (e.estira || 0) + estR)), sy = 1 + EST, sx = 1 / Math.sqrt(sy);
       cuerpo.setAttribute("transform", `translate(0 ${f1(-subir * KBY - 66 * TB)})${TB > 0.001 ? ` rotate(${f1(90 * TB * tbL)} 0 0)` : ""}${Math.abs(EST) > 0.001 ? ` scale(${sx.toFixed(4)} ${sy.toFixed(4)})` : ""}`);
       sombra.setAttribute("opacity", (0.45 * (1 - cl(subir / 500) * 0.6) * (1 - 0.55 * cl((TILT - 0.35) / 0.3))).toFixed(2));   // desde muy arriba la sombra parecía un agujero
       const kP = escalaEn([0, 0, 0]), qS = PR([0, 0, 0]);
@@ -678,7 +681,7 @@
       // brazos: braceo opuesto a las piernas; el hombro en el borde; cuelgan por fuera; delante o detrás según la profundidad
       for (const B of brazos) {
         // desde abajo (contrapicado) la perspectiva acerca la mano a la cara: al correr se dobla menos el codo y se bracea algo menos
-        const bajo = cl(-TILT / 0.35), sg = B.sg, ang = aA - tauS, ampB = rad(lerp(24, 38, R)) * (1 - 0.3 * bajo * R), sig = -sg * A * ampB * Math.cos(2 * Math.PI * (p - 0.04));
+        const bajo = cl(-TILT / 0.35), sg = B.sg, ang = aA - tauS, ampB = rad(lerp(24, 50, R)) * (1 - 0.3 * bajo * R), sig = -sg * A * ampB * Math.cos(2 * Math.PI * (p - 0.04));
         const codoB = rad(14) + A * rad(16) * cl(sig / ampB) + R * A * rad(56) * (1 - 0.7 * bajo) +   /* corriendo, codo a ~85°: con 100° las manos subían a la cara */ AG * rad(30);
         const hom = W(sg * 76 + sway, -392 + bob - (e.hombros || 0), lean(-392), ang);
         // pose libre: { lado (abre hacia fuera, rad), frente (adelante, rad), codo (rad), hacia: [s,y,f] hacia dónde dobla, k: mezcla con el braceo }

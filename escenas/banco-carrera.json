@@ -1,0 +1,51 @@
+{
+  "id": "banco-carrera",
+  "nombre": "Banco: carrera con fuerza (Pedro)",
+  "duracion": 7.5,
+  "fondo": {
+    "tipo": "alba"
+  },
+  "camara": [
+    {
+      "t": 0,
+      "x": 0,
+      "y": -360,
+      "zoom": 1.0
+    }
+  ],
+  "actores": [
+    {
+      "id": "pedro",
+      "personaje": "pedro",
+      "escala": 1,
+      "recorrido": [
+        {
+          "t": 0,
+          "x": -1100,
+          "p": 0.1,
+          "giro": 80
+        },
+        {
+          "t": 3.0,
+          "x": 1100,
+          "p": 0.1,
+          "giro": 80
+        },
+        {
+          "t": 3.6,
+          "x": 1100,
+          "p": 0.3,
+          "giro": -35
+        },
+        {
+          "t": 6.8,
+          "x": -1100,
+          "p": 0.3,
+          "giro": -35
+        }
+      ]
+    }
+  ],
+  "textos": [],
+  "audios": []
+}
