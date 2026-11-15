@@ -1,0 +1,231 @@
+{
+  "id": "risa",
+  "nombre": "Risa (ja, ja, ja)",
+  "duracion": 3.2,
+  "bucle": false,
+  "retraso": 0.3,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    0.05
+  ],
+  "notas": "anticipación · tres botes de hombros (0,35–1,6 s) · se calma con una sonrisa",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {}
+    },
+    {
+      "t": 0.12,
+      "pose": {
+        "agacha": 0.04,
+        "cara": {
+          "alegre": 0.8
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.35,
+      "pose": {
+        "cara": {
+          "risa": 1
+        },
+        "inclina": -0.04,
+        "miraY": -0.25,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.42,
+        "bDerCodo": 1.7,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 0.8
+        },
+        "pDer": "cuerpo",
+        "hombros": 9,
+        "estira": 0.025,
+        "ladeo": 3
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.55,
+      "pose": {
+        "cara": {
+          "risa": 1
+        },
+        "inclina": -0.04,
+        "miraY": -0.25,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.42,
+        "bDerCodo": 1.7,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 0.8
+        },
+        "pDer": "cuerpo",
+        "hombros": 2,
+        "estira": 0,
+        "ladeo": 1
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.75,
+      "pose": {
+        "cara": {
+          "risa": 1
+        },
+        "inclina": -0.04,
+        "miraY": -0.25,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.42,
+        "bDerCodo": 1.7,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 0.8
+        },
+        "pDer": "cuerpo",
+        "hombros": 9,
+        "estira": 0.025,
+        "ladeo": 3
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.95,
+      "pose": {
+        "cara": {
+          "risa": 1
+        },
+        "inclina": -0.04,
+        "miraY": -0.25,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.42,
+        "bDerCodo": 1.7,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 0.8
+        },
+        "pDer": "cuerpo",
+        "hombros": 2,
+        "estira": 0,
+        "ladeo": 1
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 1.15,
+      "pose": {
+        "cara": {
+          "risa": 1
+        },
+        "inclina": -0.04,
+        "miraY": -0.25,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.42,
+        "bDerCodo": 1.7,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 0.8
+        },
+        "pDer": "cuerpo",
+        "hombros": 9,
+        "estira": 0.025,
+        "ladeo": 3
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 1.35,
+      "pose": {
+        "cara": {
+          "risa": 1
+        },
+        "inclina": -0.04,
+        "miraY": -0.25,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.42,
+        "bDerCodo": 1.7,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 0.8
+        },
+        "pDer": "cuerpo",
+        "hombros": 2,
+        "estira": 0,
+        "ladeo": 1
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 1.6,
+      "pose": {
+        "cara": {
+          "risa": 1
+        },
+        "inclina": -0.04,
+        "miraY": -0.25,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.42,
+        "bDerCodo": 1.7,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 0.8
+        },
+        "pDer": "cuerpo",
+        "hombros": 9,
+        "estira": 0.025,
+        "ladeo": 3
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 2.2,
+      "pose": {
+        "cara": {
+          "alegre": 1,
+          "risa": 0.3
+        },
+        "inclina": -0.01,
+        "miraY": -0.05,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.42,
+        "bDerCodo": 1.7,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 0.8
+        },
+        "pDer": "cuerpo",
+        "hombros": 3
+      }
+    },
+    {
+      "t": 3.2,
+      "pose": {
+        "cara": {
+          "alegre": 0.9
+        },
+        "hombros": 2,
+        "ladeo": 2,
+        "miraY": -0.05
+      }
+    }
+  ]
+}

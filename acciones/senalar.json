@@ -1,0 +1,154 @@
+{
+  "id": "senalar",
+  "nombre": "Señalar (¡mirad allí!)",
+  "duracion": 4,
+  "bucle": false,
+  "retraso": 0.25,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    0.05,
+    1.7
+  ],
+  "notas": "mirada primero (0,15 s) · brazo se recoge (0,3) · sale con rebote (0,5) · mira a la cámara (1,7 s) sin bajar el brazo",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {}
+    },
+    {
+      "t": 0.15,
+      "pose": {
+        "cabeza": 18,
+        "miraY": -0.05,
+        "cara": {
+          "sorpresa": 0.3
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.3,
+      "pose": {
+        "cabeza": 20,
+        "bIzqK": 1,
+        "bIzqLado": 0.4,
+        "bIzqFrente": 0.3,
+        "bIzqCodo": 2.2,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "puno": 0.6,
+          "senala": 0.4
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.5,
+      "pose": {
+        "cabeza": 22,
+        "miraY": -0.05,
+        "inclina": 0.02,
+        "cara": {
+          "sorpresa": 0.25,
+          "alegre": 0.2
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1,
+        "bIzqFrente": 0.8,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "senala": 1
+        },
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.7,
+      "pose": {
+        "cabeza": 22,
+        "miraY": -0.05,
+        "inclina": 0.02,
+        "cara": {
+          "sorpresa": 0.25,
+          "alegre": 0.2
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.95,
+        "bIzqFrente": 0.75,
+        "bIzqCodo": 0.15,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "senala": 1
+        },
+        "pIzq": "adelante"
+      }
+    },
+    {
+      "t": 1.5,
+      "pose": {
+        "cabeza": 20,
+        "miraY": -0.05,
+        "inclina": 0.02,
+        "cara": {
+          "sorpresa": 0.25,
+          "alegre": 0.2
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.95,
+        "bIzqFrente": 0.75,
+        "bIzqCodo": 0.15,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "senala": 1
+        },
+        "pIzq": "adelante"
+      }
+    },
+    {
+      "t": 1.8,
+      "pose": {
+        "cabeza": 0,
+        "miraY": -0.05,
+        "inclina": 0.02,
+        "cara": {
+          "alegre": 0.6
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.95,
+        "bIzqFrente": 0.75,
+        "bIzqCodo": 0.15,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "senala": 1
+        },
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 4,
+      "pose": {
+        "cabeza": -2,
+        "miraY": -0.05,
+        "inclina": 0.02,
+        "cara": {
+          "alegre": 0.6
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.95,
+        "bIzqFrente": 0.75,
+        "bIzqCodo": 0.15,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "senala": 1
+        },
+        "pIzq": "adelante",
+        "ladeo": 2
+      }
+    }
+  ]
+}

@@ -1,71 +1,226 @@
 {
   "id": "enfado",
-  "nombre": "Enfado (cara y cuerpo)",
+  "nombre": "Enfado contenido (puños y respiración)",
   "duracion": 8,
   "bucle": false,
   "locomocion": {
     "amp": 0
   },
-  "origen": "prueba ysi2 (director a mano)",
+  "parpadeos": [
+    0.1
+  ],
+  "notas": "ceño y puños en 0,4 s · respiración fuerte: los hombros suben y bajan cada 0,9 s",
   "claves": [
     {
       "t": 0,
       "pose": {}
     },
     {
-      "t": 0.5,
+      "t": 0.12,
       "pose": {
         "cara": {
-          "enfado": 1
+          "enfado": 0.4
         },
-        "inclina": 0.07,
-        "miraY": 0.1
+        "miraY": 0.05
       },
       "curva": "frena"
     },
     {
-      "t": 2.1,
+      "t": 0.4,
       "pose": {
         "cara": {
           "enfado": 1
         },
-        "inclina": 0.09,
-        "miraY": 0.1,
-        "ladeo": 2
+        "inclina": 0.08,
+        "hombros": 9,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.7,
+      "pose": {
+        "cara": {
+          "enfado": 1
+        },
+        "inclina": 0.06,
+        "hombros": 7,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        }
       }
     },
     {
-      "t": 3.7,
+      "t": 1.15,
       "pose": {
         "cara": {
           "enfado": 1
         },
-        "inclina": 0.058,
-        "miraY": 0.1,
-        "ladeo": -1.2
-      }
+        "inclina": 0.06,
+        "hombros": 11,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        },
+        "estira": 0.012
+      },
+      "curva": "suave"
     },
     {
-      "t": 5.3,
+      "t": 2.05,
       "pose": {
         "cara": {
           "enfado": 1
         },
-        "inclina": 0.086,
-        "miraY": 0.1,
-        "ladeo": 1.6
-      }
+        "inclina": 0.06,
+        "hombros": 7,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        },
+        "estira": 0
+      },
+      "curva": "suave"
     },
     {
-      "t": 6.9,
+      "t": 2.95,
       "pose": {
         "cara": {
           "enfado": 1
         },
-        "inclina": 0.062,
-        "miraY": 0.1,
-        "ladeo": -0.8
-      }
+        "inclina": 0.06,
+        "hombros": 11,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        },
+        "estira": 0.012
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 3.85,
+      "pose": {
+        "cara": {
+          "enfado": 1
+        },
+        "inclina": 0.06,
+        "hombros": 7,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        },
+        "estira": 0
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 4.75,
+      "pose": {
+        "cara": {
+          "enfado": 1
+        },
+        "inclina": 0.06,
+        "hombros": 11,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        },
+        "estira": 0.012
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 5.65,
+      "pose": {
+        "cara": {
+          "enfado": 1
+        },
+        "inclina": 0.06,
+        "hombros": 7,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        },
+        "estira": 0
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 6.55,
+      "pose": {
+        "cara": {
+          "enfado": 1
+        },
+        "inclina": 0.06,
+        "hombros": 11,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        },
+        "estira": 0.012
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 7.45,
+      "pose": {
+        "cara": {
+          "enfado": 1
+        },
+        "inclina": 0.06,
+        "hombros": 7,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        },
+        "estira": 0
+      },
+      "curva": "suave"
     },
     {
       "t": 8,
@@ -73,8 +228,16 @@
         "cara": {
           "enfado": 1
         },
-        "inclina": 0.07,
-        "miraY": 0.1
+        "inclina": 0.06,
+        "hombros": 7,
+        "miraY": 0.12,
+        "cabeza": -3,
+        "mDer": {
+          "puno": 1
+        },
+        "mIzq": {
+          "puno": 1
+        }
       }
     }
   ]

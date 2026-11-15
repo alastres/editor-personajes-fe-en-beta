@@ -1,72 +1,118 @@
 {
   "id": "alegre",
-  "nombre": "Alegre (cara)",
+  "nombre": "Alegre (sonrisa con bote)",
   "duracion": 8,
   "bucle": false,
   "locomocion": {
     "amp": 0
   },
-  "origen": "prueba ysi2 (director a mano)",
+  "parpadeos": [
+    0.08
+  ],
+  "notas": "la sonrisa sube con un bote (0,35 s) y se queda viva",
   "claves": [
     {
       "t": 0,
       "pose": {}
     },
     {
-      "t": 0.5,
+      "t": 0.12,
       "pose": {
+        "agacha": 0.03,
         "cara": {
-          "alegre": 0.8
+          "alegre": 0.3
         }
       },
       "curva": "frena"
     },
     {
-      "t": 2.1,
+      "t": 0.35,
+      "pose": {
+        "estira": 0.045,
+        "hombros": 5,
+        "ladeo": 3,
+        "miraY": -0.15,
+        "cara": {
+          "alegre": 1,
+          "risa": 0.15
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.65,
       "pose": {
         "cara": {
-          "alegre": 0.8
+          "alegre": 0.85
         },
-        "inclina": 0.02,
-        "ladeo": 2
+        "estira": 0.01,
+        "hombros": 2,
+        "ladeo": 2,
+        "miraY": -0.08
       }
     },
     {
-      "t": 3.7,
+      "t": 2.15,
       "pose": {
         "cara": {
-          "alegre": 0.8
+          "alegre": 0.85
         },
-        "inclina": -0.012,
-        "ladeo": -1.2
+        "estira": 0.01,
+        "hombros": 2,
+        "ladeo": 3.4,
+        "miraY": -0.08,
+        "inclina": 0.012
       }
     },
     {
-      "t": 5.3,
+      "t": 3.75,
       "pose": {
         "cara": {
-          "alegre": 0.8
+          "alegre": 0.85
         },
-        "inclina": 0.016,
-        "ladeo": 1.6
+        "estira": 0.01,
+        "hombros": 2,
+        "ladeo": 0.8999999999999999,
+        "miraY": -0.08,
+        "inclina": -0.008
       }
     },
     {
-      "t": 6.9,
+      "t": 5.45,
       "pose": {
         "cara": {
-          "alegre": 0.8
+          "alegre": 0.85
         },
-        "inclina": -0.008,
-        "ladeo": -0.8
+        "estira": 0.01,
+        "hombros": 2,
+        "ladeo": 3.7,
+        "miraY": -0.08,
+        "inclina": 0.016
+      }
+    },
+    {
+      "t": 7.050000000000001,
+      "pose": {
+        "cara": {
+          "alegre": 0.85
+        },
+        "estira": 0.01,
+        "hombros": 2,
+        "ladeo": 1.2,
+        "miraY": -0.08,
+        "inclina": -0.004
       }
     },
     {
       "t": 8,
       "pose": {
         "cara": {
-          "alegre": 0.8
-        }
+          "alegre": 0.85
+        },
+        "estira": 0.01,
+        "hombros": 2,
+        "ladeo": 2,
+        "miraY": -0.08
       }
     }
   ]

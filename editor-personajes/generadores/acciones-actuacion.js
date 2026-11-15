@@ -61,4 +61,53 @@ A.negar = { id: "negar", nombre: "Negar (no con la cabeza)", duracion: 1.6, bucl
       k(2.7, g(0.5, 0.78, 1.6, { abierta: 1 }, { ladeo: 0, miraY: -0.12, cara: { alegre: 0.3, sorpresa: 0.15 } }), "frena"), k(2.9, g(0.58, 0.48, 1.1, { abierta: 1 }, { ladeo: 2, miraY: 0.15, cabeza: 2, cara: { alegre: 0.4 } }), "suave"),
       k(3.2, g(0.52, 0.55, 1.25, { abierta: 0.8, relajada: 0.2 }, { ladeo: 1.5, cabeza: 1, cara: { alegre: 0.3 } })), k(4, g(0.45, 0.55, 1.35, { relajada: 0.4, abierta: 0.6 }, { ladeo: 1, cara: { alegre: 0.25 } }))] }; }
 
+// ======================= TANDA 2 (15 nov 2026): emociones fuertes con el cuerpo entero =======================
+// temblor: claves rápidas alrededor de una pose, cada vez más pequeñas (miedo, llanto contenido)
+function temblor(t0, t1, base, campo, amp, paso = 0.07) { const out = []; let i = 0; for (let t = t0; t < t1 - 1e-6; t += paso, i++) { const p = JSON.parse(JSON.stringify(base)), f = 1 - (t - t0) / (t1 - t0);
+    p[campo] = (p[campo] || 0) + (i % 2 ? amp : -amp) * (0.4 + 0.6 * f); out.push(k(+t.toFixed(3), p, "lineal")); } return out; }
+// ALEGRE: la sonrisa llega con un pequeño bote del cuerpo y los hombros; los ojos se entornan. Sin brazos (se combina con otros gestos)
+{ const b = { cara: { alegre: 0.85 }, estira: 0.01, hombros: 2, ladeo: 2, miraY: -0.08 };
+  A.alegre = { id: "alegre", nombre: "Alegre (sonrisa con bote)", duracion: 8, bucle: false, locomocion: { amp: 0 }, parpadeos: [0.08], notas: "la sonrisa sube con un bote (0,35 s) y se queda viva",
+    claves: [k(0, {}), k(0.12, { agacha: 0.03, cara: { alegre: 0.3 } }, "frena"), k(0.35, { estira: 0.045, hombros: 5, ladeo: 3, miraY: -0.15, cara: { alegre: 1, risa: 0.15 } }, "suave"), k(0.65, b), ...esperaViva(0.65, 8, b)] }; }
+// TRISTE: suspiro (los hombros suben y caen), se hunde, la cabeza baja despacio y la mirada se pierde
+{ const b = { cara: { triste: 1 }, miraY: 0.45, inclina: 0.09, hombros: -6, agacha: 0.03, ladeo: -2, cabeza: -6 };
+  A.triste = { id: "triste", nombre: "Triste (suspiro y hundirse)", duracion: 8, bucle: false, locomocion: { amp: 0 }, parpadeos: [0.9, 2.6], notas: "suspiro (sube 0,5 s, cae hasta 1,4 s) · cabeza baja · espera lenta",
+    claves: [k(0, {}), k(0.5, { hombros: 6, estira: 0.02, miraY: -0.05, cara: { triste: 0.5 } }, "suave"), k(1.4, b, "frena"), ...esperaViva(1.4, 8, b, 1.3)] }; }
+// ENFADO CONTENIDO: los puños se cierran, los hombros suben, se inclina hacia delante y respira fuerte (los hombros laten)
+{ const b = Object.assign({ cara: { enfado: 1 }, inclina: 0.06, hombros: 7, miraY: 0.12, cabeza: -3, mDer: { puno: 1 }, mIzq: { puno: 1 } });
+  A.enfado = { id: "enfado", nombre: "Enfado contenido (puños y respiración)", duracion: 8, bucle: false, locomocion: { amp: 0 }, parpadeos: [0.1],
+    notas: "ceño y puños en 0,4 s · respiración fuerte: los hombros suben y bajan cada 0,9 s",
+    claves: [k(0, {}), k(0.12, { cara: { enfado: 0.4 }, miraY: 0.05 }, "frena"), k(0.4, Object.assign({}, b, { inclina: 0.08, hombros: 9 }), "suave"), k(0.7, b),
+      ...[1.15, 2.05, 2.95, 3.85, 4.75, 5.65, 6.55, 7.45].map((t, i) => k(t, Object.assign({}, b, { hombros: i % 2 ? 7 : 11, estira: i % 2 ? 0 : 0.012 }), "suave")), k(8, b)] }; }
+// MIEDO: respingo hacia atrás con las manos delante para protegerse, hombros arriba y temblor que se apaga
+{ const b = Object.assign({ cara: { miedo: 1 }, inclina: -0.05, hombros: 9, agacha: 0.04, miraY: 0.05, cabeza: -8 },
+    brazos("Der", 0.35, 0.72, 2.0, 0.1, { abierta: 0.8, relajada: 0.2 }, "adelante"), brazos("Izq", 0.35, 0.6, 2.1, 0.1, { abierta: 0.7, relajada: 0.3 }, "adelante"));
+  A.miedo = { id: "miedo", nombre: "Miedo (retroceder y protegerse)", duracion: 8, bucle: false, retraso: 0.35, locomocion: { amp: 0 }, parpadeos: [0.06],
+    notas: "respingo atrás a 0,25 s con las manos de escudo · temblor 0,5–1,8 s · se queda encogido",
+    claves: [k(0, {}), k(0.08, { estira: 0.03, cara: { sorpresa: 0.6 } }, "frena"), k(0.25, Object.assign({}, b, { inclina: -0.08, hombros: 12 }), "suave"), k(0.5, b),
+      ...temblor(0.55, 1.8, b, "ladeo", 1.6), k(1.8, b), ...esperaViva(1.8, 8, b, 0.8)] }; }
+// RISA: la cabeza va atrás, los hombros botan tres veces (ja, ja, ja) y la mano va a la barriga; se calma
+{ const b = Object.assign({ cara: { risa: 1 }, inclina: -0.04, miraY: -0.25, cabeza: 4 }, brazos("Der", 0.2, 0.42, 1.7, 0.3, { abierta: 0.8 }, "cuerpo"));
+  const ja = (t, i) => k(t, Object.assign({}, b, { hombros: i % 2 ? 2 : 9, estira: i % 2 ? 0 : 0.025, ladeo: i % 2 ? 1 : 3 }), "suave");
+  A.risa = { id: "risa", nombre: "Risa (ja, ja, ja)", duracion: 3.2, bucle: false, retraso: 0.3, locomocion: { amp: 0 }, parpadeos: [0.05],
+    notas: "anticipación · tres botes de hombros (0,35–1,6 s) · se calma con una sonrisa",
+    claves: [k(0, {}), k(0.12, { agacha: 0.04, cara: { alegre: 0.8 } }, "frena"), ...[0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.6].map(ja),
+      k(2.2, Object.assign({}, b, { cara: { alegre: 1, risa: 0.3 }, inclina: -0.01, miraY: -0.05, hombros: 3 })), k(3.2, { cara: { alegre: 0.9 }, hombros: 2, ladeo: 2, miraY: -0.05 })] }; }
+// LLORAR: la cabeza cae, las manos suben a la cara y los hombros sollozan a golpes irregulares
+{ const b = Object.assign({ cara: { triste: 1 }, inclina: 0.1, miraY: 0.6, agacha: 0.05, hombros: -2, cabeza: -4 },
+    brazos("Der", 0.2, 1.8, 1.7, -0.5, { abierta: 1 }, "cuerpo"), brazos("Izq", -0.1, 1.8, 1.7, -0.8, { abierta: 1 }, "cuerpo"));   // manos sobre la cara (buscado con manoFK)
+  const sollozo = (t, f) => k(t, Object.assign({}, b, { hombros: 6 * f, estira: 0.015 * f, formas: {} }), "frena");
+  A.llorar = { id: "llorar", nombre: "Llorar (manos a la cara, sollozos)", duracion: 8, bucle: false, retraso: 0.45, locomocion: { amp: 0 }, parpadeos: [0.3],
+    notas: "la cabeza cae (0,6 s) · manos a la cara (1 s) · sollozos irregulares",
+    claves: [k(0, {}), k(0.6, { cara: { triste: 1 }, miraY: 0.5, inclina: 0.06, hombros: -3 }, "suave"), k(1.0, b),
+      ...[[1.5, 1], [1.75, 0], [2.0, 0.8], [2.25, 0], [3.1, 1], [3.35, 0], [3.55, 0.6], [3.8, 0], [4.9, 1], [5.15, 0], [6.4, 0.9], [6.65, 0]].map(([t, f]) => sollozo(t, f)), k(8, b)] }; }
+// SEÑALAR: los ojos y la cabeza van primero, el brazo se recoge un instante y sale disparado con rebote; luego mira a la cámara
+{ const apunta = Object.assign({ cabeza: 22, miraY: -0.05, inclina: 0.02, cara: { sorpresa: 0.25, alegre: 0.2 } }, brazos("Izq", 0.95, 0.75, 0.15, -0.3, { senala: 1 }, "adelante"));
+  A.senalar = { id: "senalar", nombre: "Señalar (¡mirad allí!)", duracion: 4, bucle: false, retraso: 0.25, locomocion: { amp: 0 }, parpadeos: [0.05, 1.7],
+    notas: "mirada primero (0,15 s) · brazo se recoge (0,3) · sale con rebote (0,5) · mira a la cámara (1,7 s) sin bajar el brazo",
+    claves: [k(0, {}), k(0.15, { cabeza: 18, miraY: -0.05, cara: { sorpresa: 0.3 } }, "frena"),
+      k(0.3, Object.assign({ cabeza: 20 }, brazos("Izq", 0.4, 0.3, 2.2, -0.3, { puno: 0.6, senala: 0.4 }, null)), "frena"),
+      k(0.5, Object.assign({}, apunta, brazos("Izq", 1.0, 0.8, 0.05, -0.3, { senala: 1 }, "adelante")), "suave"), k(0.7, apunta),
+      k(1.5, Object.assign({}, apunta, { cabeza: 20 })), k(1.8, Object.assign({}, apunta, { cabeza: 0, cara: { alegre: 0.6 } }), "suave"), k(4, Object.assign({}, apunta, { cabeza: -2, ladeo: 2, cara: { alegre: 0.6 } }))] }; }
+
 for (const a of Object.values(A)) { fs.writeFileSync(path.join(DIR, a.id + ".json"), JSON.stringify(a, null, 2) + "\n"); console.log("acción", a.id, a.claves.length, "claves"); }

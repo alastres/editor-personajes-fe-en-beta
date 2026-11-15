@@ -1,0 +1,70 @@
+{
+  "id": "banco-emociones",
+  "nombre": "Banco: emociones con el cuerpo (Pedro)",
+  "duracion": 19.5,
+  "fondo": {
+    "tipo": "alba"
+  },
+  "camara": [
+    {
+      "t": 0,
+      "x": 0,
+      "y": -400,
+      "zoom": 2.0
+    }
+  ],
+  "actores": [
+    {
+      "id": "pedro",
+      "personaje": "pedro",
+      "escala": 1,
+      "recorrido": [
+        {
+          "t": 0,
+          "x": -40,
+          "p": 0.1,
+          "giro": 20
+        }
+      ],
+      "bloques": [
+        {
+          "t": 0.5,
+          "accion": "alegre",
+          "dur": 2.0
+        },
+        {
+          "t": 2.7,
+          "accion": "triste",
+          "dur": 2.4
+        },
+        {
+          "t": 5.3,
+          "accion": "enfado",
+          "dur": 2.4
+        },
+        {
+          "t": 7.9,
+          "accion": "miedo",
+          "dur": 2.4
+        },
+        {
+          "t": 10.5,
+          "accion": "risa",
+          "dur": 2.6
+        },
+        {
+          "t": 13.3,
+          "accion": "llorar",
+          "dur": 3.0
+        },
+        {
+          "t": 16.5,
+          "accion": "senalar",
+          "dur": 2.8
+        }
+      ]
+    }
+  ],
+  "textos": [],
+  "audios": []
+}
