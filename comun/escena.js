@@ -548,10 +548,24 @@
             for (let q = ac.length - 1; q >= 0; q--) { const d = u - ac[q]; if (d < 0) continue; if (d > 0.6) break; const sA = d < 0.07 ? d / 0.07 : Math.exp(-(d - 0.07) / 0.17); if (sA > k) { k = sA; nA = q; } }
             if (k > 0.01) { const lado = nA % 2 ? 1 : -1, fuerte = 0.7 + 0.3 * ((nA * 7) % 3) / 2;
               e.miraY = (e.miraY || 0) + 0.22 * k * fuerte; e.ladeo = (e.ladeo || 0) + 2.2 * k * lado * fuerte; e.inclina = (e.inclina || 0) + 0.014 * k * fuerte; e.hombros = (e.hombros || 0) + 2.5 * k * fuerte;
-              if (nA % 3 !== 2) { e.cara = Object.assign({}, e.cara); e.cara.cejas = Math.max(e.cara.cejas || 0, 0.9 * k * fuerte); } } }   // cejas arriba en dos de cada tres acentos
+              if (nA % 3 !== 2) { e.cara = Object.assign({}, e.cara); e.cara.cejas = Math.max(e.cara.cejas || 0, 0.9 * k * fuerte); } }   // cejas arriba en dos de cada tres acentos
+            // LA MANO ACOMPAÑA LA FRASE (16 nov 2026): si no hay una acción que mueva los brazos y no anda, la mano del lado de la cámara
+            // sube abierta mientras hay acentos seguidos y baja en las pausas (sube en 0,25 s, aguanta 0,7 s tras el último acento, baja en 0,5 s)
+            if (!anda && !pp.bDerK && !pp.bIzqK) { let h = 0; for (const ta of ac) { const d = u - ta; if (d < -0.25) break; const sub = cl((d + 0.25) / 0.25), baja = d < 0.7 ? 1 : cl(1 - (d - 0.7) / 0.5); h = Math.max(h, Math.min(sub, baja)); }
+              if (h > 0.01) { const L = (q.giro ?? 20) >= 0 ? "Der" : "Izq", lat = Math.sin(u * 2.3) * 0.06, hs = h * h * (3 - 2 * h);
+                // parte del brazo en reposo de «VIDA» (mismas fórmulas) para que al bajar no salte
+                const ph0 = a.id.length * 1.7 + (a.id.charCodeAt(0) || 0) * 0.13, s2 = L === "Izq" ? 1 : -1;
+                const r0 = { lado: 0.16 + 0.03 * Math.sin(t * 0.8 + ph0 + s2), frente: 0.1 + 0.04 * Math.sin(t * 0.55 + ph0 * s2), codo: 0.42 + 0.06 * Math.sin(t * 0.7 + ph0) };
+                e["brazo" + L] = { lado: lerp(r0.lado, 0.38 + lat, hs), frente: lerp(r0.frente, 0.68 + 0.12 * k, hs), codo: lerp(r0.codo, 1.6 + 0.25 * k, hs), hacia: [-0.2 * hs, -1, 0.3], k: 1 };
+                e["mano" + L] = { abierta: 0.6 * hs, relajada: 1 - 0.6 * hs }; e["palma" + L] = [0, -0.75, 0.65]; e["palmaK" + L] = hs; } } }
           const vis = Personajes.visemaEn(au.palabras, u);
           if (vis) { const f = v == null ? 1.1 : 0.7 + 0.55 * cl(v * 1.5); e.visema = { abre: Math.min(1.2, vis.abre * f * 1.2), ancho: vis.ancho, dientes: vis.dientes }; break; }
           if (v != null && !au.palabras) { e.boca = cl(v * 1.15); e.bocaAncho = Math.sin(u * 11.3) * Math.sin(u * 4.1); } }
+        // ESCUCHAR (16 nov 2026): quien mira a otro que está hablando asiente suave 0,2 s después de sus acentos (a.escucha = false lo quita)
+        if (a.escucha !== false && mi?.k?.a && mi.k.a !== "nada" && mi.k.a !== "camara") for (const au of esc.audios || []) {
+          if (!au.habla || au.habla === a.id || (mi.k.a !== au.habla && mi.k.a !== "habla")) continue; const u = t - (au.t || 0) - 0.2; if (u < 0 || u > (au.dur || 1e9)) continue;
+          let k = 0; for (const ta of acentosDe(au)) { const d = u - ta; if (d < 0) break; if (d < 0.6) k = Math.max(k, d < 0.1 ? d / 0.1 : Math.exp(-(d - 0.1) / 0.2)); }
+          if (k > 0.01) { e.miraY = (e.miraY || 0) + 0.13 * k; e.ladeo = (e.ladeo || 0) + 1.2 * k; } }
         if (a.variantes) e.variantes = Object.assign({}, A.j.variantes || {}, a.variantes);   // variantes propias en esta escena (con o sin velo…)
         // VIDA: nadie está quieto del todo. Respira (pecho y hombros), pasa el peso de un pie a otro y la cabeza se mueve un poco; los
         // brazos que cuelgan sin acción se separan y doblan algo (colgados rectos parecían de madera). a.quieto = true lo desactiva.
