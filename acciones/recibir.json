@@ -1,0 +1,123 @@
+{
+  "id": "recibir",
+  "nombre": "Recibir algo (y llevarlo al pecho)",
+  "duracion": 3,
+  "bucle": false,
+  "retraso": 0.3,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    1
+  ],
+  "notas": "tiende la mano (0,5) · la cierra al cogerlo (1,0) · al pecho (1,7 s) · sonríe",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {}
+    },
+    {
+      "t": 0.5,
+      "pose": {
+        "inclina": 0.035,
+        "miraY": 0.15,
+        "cara": {
+          "sorpresa": 0.25,
+          "alegre": 0.4
+        },
+        "bDerK": 1,
+        "bDerLado": 0.35,
+        "bDerFrente": 0.95,
+        "bDerCodo": 0.5,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "arriba"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.95,
+      "pose": {
+        "inclina": 0.035,
+        "miraY": 0.15,
+        "cara": {
+          "sorpresa": 0.25,
+          "alegre": 0.4
+        },
+        "bDerK": 1,
+        "bDerLado": 0.35,
+        "bDerFrente": 0.95,
+        "bDerCodo": 0.5,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "arriba"
+      }
+    },
+    {
+      "t": 1.1,
+      "pose": {
+        "inclina": 0.035,
+        "miraY": 0.15,
+        "cara": {
+          "sorpresa": 0.25,
+          "alegre": 0.4
+        },
+        "bDerK": 1,
+        "bDerLado": 0.35,
+        "bDerFrente": 0.92,
+        "bDerCodo": 0.6,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba"
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 1.7,
+      "pose": {
+        "inclina": 0.02,
+        "ladeo": 3,
+        "miraY": 0.2,
+        "cara": {
+          "alegre": 0.85
+        },
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 0.6,
+        "bDerCodo": 2,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "cuerpo"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 3,
+      "pose": {
+        "inclina": 0.02,
+        "ladeo": 2,
+        "miraY": 0.2,
+        "cara": {
+          "alegre": 0.9
+        },
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 0.6,
+        "bDerCodo": 2,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "cuerpo"
+      }
+    }
+  ]
+}

@@ -320,13 +320,20 @@
     function objeto(O, t) { const ob = O.ob, q = claves(ob.claves, t, [...new Set((ob.claves || []).flatMap((k) => Object.keys(k)))].filter((c) => c !== "t" && c !== "curva")) || {};
       const x = q.x ?? ob.x ?? 0, frio = ob.frio ?? ["noche", "luna", "tormenta"].includes(esc.fondo?.tipo || "noche");
       const pr = proy(x, ob.p), esc0 = (ob.escala || 1) * pr.s;
+      // EN LA MANO (15 nov 2026): ob.enMano = [{ t, a: "pedro.manoDer" }, { t, a: "maria.manoIzq" }, { t, a: null }] → el objeto va con la
+      // mano de quien lo lleva (su punto de agarre en la palma) y pasa de una mano a otra en 0,4 s: dar y recibir algo. a: null = lo suelta
+      // donde estaba. Se dibuja justo delante de quien lo lleva.
+      let enM = null; if (ob.enMano?.length) { const g = enClave(ob.enMano, t);
+        if (g) { const ag = ob.agarre || { x: 0, y: -120 }, w1 = g.k?.a ? puntoMundo(g.k.a) : null, w0 = g.ant?.a ? puntoMundo(g.ant.a) : null;
+          const w = w1 && w0 && g.f < 1 ? [lerp(w0[0], w1[0], g.f), lerp(w0[1], w1[1], g.f)] : w1 || (g.f < 1 ? w0 : null) || O.ultimo;
+          if (w) { O.ultimo = w; pr.x = w[0] - ag.x * esc0 * (ob.espejo ? -1 : 1); pr.y = w[1] - ag.y * esc0; const quien = (g.k?.a || g.ant?.a || "").split(".")[0], Aq = actores.find((y) => y.a.id === quien); enM = Aq ? (Aq.pAct || 0) - 0.002 : null; } } }
       O.g.setAttribute("transform", `translate(${f1(pr.x)} ${f1(pr.y)}) scale(${((ob.espejo ? -1 : 1) * esc0).toFixed(3)} ${esc0.toFixed(3)})`);
       const params = Object.assign({}, ob.params || {}, q); delete params.x; delete params.t; delete params.curva;
       if (ob.alFondo) params.horizonte = Math.round(horizonte(18000) / esc0);   // decorados de escena entera (mar Rojo): su horizonte es el del fondo
       const A = window.ATREZO && ATREZO[ob.tipo], clave = JSON.stringify([ob.tipo, params, frio]) + (A && (A.anima || (window.Atrezo?.deforma?.(params) && ((params.ondear || 0) > 0.005 || (params.respirar || 0) > 0.005))) ? "|" + t.toFixed(3) : "");
       if (clave !== O.k) { O.k = clave; O.g.innerHTML = window.Atrezo ? Atrezo.dibujar({ tipo: ob.tipo, params, frio }, t) : ""; }
       efectosCapa(O.g, params, "o-" + (ob.id || ob.tipo), esc0);
-      return ob.p || 0; }
+      return enM ?? (ob.p || 0); }
     function mascara(g, quien, id) { const M = quien.mascara && objetos.find((x) => (x.ob.id || x.ob.tipo) === quien.mascara);
       if (!M || M.g === g) { if (g.getAttribute("mask")) g.removeAttribute("mask"); return; }
       const defs = g.ownerSVGElement.querySelector("defs") || el("defs", {}, g.ownerSVGElement), mid = "msk-" + id.replace(/[^\w-]/g, "_");
@@ -376,7 +383,7 @@
       // a t con la pieza en el mismo estado que si se hubiera reproducido seguido
       if (conFisica && !(t > tAnterior && t - tAnterior <= 0.25)) { for (let u = Math.max(0, t - 1); u < t - 1e-6; u += 1 / 30) for (const A of actores) if (A.m) actor(A, u); }
       tAnterior = t;
-      for (const A of actores) { if (!A.m) continue; const q = actor(A, t); orden.push({ g: A.g, p: q.p || 0 }); }
+      for (const A of actores) { if (!A.m) continue; const q = actor(A, t); A.pAct = q.p || 0; orden.push({ g: A.g, p: q.p || 0 }); }
       for (const O of objetos) orden.push({ g: O.g, p: O.ob.alFondo ? 99 + objeto(O, t) : objeto(O, t) + (O.ob.detras ? 0.0005 : -0.0005) });   // alFondo: decorado de escena entera, detrás de todos
       orden.sort((x, y) => y.p - x.p).forEach((o) => mundo.appendChild(o.g));
       // MÁSCARAS (como las de Moho): un objeto o un personaje con «mascara: id de un objeto» solo se ve dentro de la forma de ese
@@ -524,6 +531,8 @@
         // puntos del personaje en el mundo (para que otros le miren o le cojan de la mano en el fotograma siguiente)
         const P2 = A.m.puntos || {}, aMundo = (pt) => pt && [X0 + pt[0] * esc0, Y0 + pt[1] * esc0];
         A.wp = { cabeza: aMundo(P2.cabeza), manoIzq: aMundo(P2.manoIzq), manoDer: aMundo(P2.manoDer), pecho: aMundo(P2.pecho) };
+        // hombros (15 nov 2026): para poner una mano en el hombro de otro (agarra: «otro.hombroIzq»); salen del pecho según el giro
+        if (P2.pecho) { const cg = Math.cos(e.torso || 0); A.wp.hombroIzq = aMundo([P2.pecho[0] + 62 * cg, P2.pecho[1] - 48]); A.wp.hombroDer = aMundo([P2.pecho[0] - 62 * cg, P2.pecho[1] - 48]); }
         return q; }
     // clave vigente de una lista ({ t, … }, se mantiene hasta la siguiente), la anterior y cuánto va de la transición (0…1 en 0,4 s)
     function enClave(lista, t) { if (!lista || !lista.length) return null; const ks = [...lista].sort((x, y) => x.t - y.t); let i = -1; for (let n = 0; n < ks.length; n++) if (ks[n].t <= t) i = n;

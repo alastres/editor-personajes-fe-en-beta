@@ -110,4 +110,44 @@ function temblor(t0, t1, base, campo, amp, paso = 0.07) { const out = []; let i 
       k(0.5, Object.assign({}, apunta, brazos("Izq", 1.0, 0.8, 0.05, -0.3, { senala: 1 }, "adelante")), "suave"), k(0.7, apunta),
       k(1.5, Object.assign({}, apunta, { cabeza: 20 })), k(1.8, Object.assign({}, apunta, { cabeza: 0, cara: { alegre: 0.6 } }), "suave"), k(4, Object.assign({}, apunta, { cabeza: -2, ladeo: 2, cara: { alegre: 0.6 } }))] }; }
 
+// ======================= TANDA 3 (15 nov 2026): gestos entre dos personajes =======================
+// En la escena se combinan con: mirar (a.mirar: [{ t, a: "otro" }]), agarrar (a.agarra: [{ t, mano, a: "otro.hombroIzq" }]) y objetos
+// que pasan de mano en mano (ob.enMano: [{ t, a: "pedro.manoDer" }, { t, a: "maria.manoDer" }]).
+// ESCUCHAR: atento al otro; cabeceos pequeños e irregulares, se inclina un poco hacia él, ladea la cabeza
+A.escuchar = { id: "escuchar", nombre: "Escuchar atento (asiente a ratos)", duracion: 6, bucle: true, locomocion: { amp: 0 }, parpadeos: [1.3, 4.1],
+  notas: "inclinado hacia quien habla · cabeceos en 1,0 · 2,9 · 4,6 s · ladeo lento",
+  claves: [k(0, { inclina: 0.03, ladeo: 2, cara: { pensativo: 0.15 } }), k(0.9, { inclina: 0.03, ladeo: 2.5, miraY: 0.02 }), k(1.05, { inclina: 0.035, ladeo: 2.5, miraY: 0.25 }, "frena"), k(1.3, { inclina: 0.03, ladeo: 2.5, miraY: 0.02, cara: { alegre: 0.15 } }),
+    k(2.8, { inclina: 0.04, ladeo: -1, miraY: 0, cara: { pensativo: 0.25 } }), k(2.95, { inclina: 0.04, ladeo: -1, miraY: 0.22 }, "frena"), k(3.2, { inclina: 0.04, ladeo: -1, miraY: 0.02 }),
+    k(4.5, { inclina: 0.03, ladeo: 3, miraY: 0, cara: { alegre: 0.2 } }), k(4.65, { inclina: 0.035, ladeo: 3, miraY: 0.3 }, "frena"), k(4.9, { inclina: 0.03, ladeo: 3, miraY: 0.05, cara: { alegre: 0.25 } }), k(6, { inclina: 0.03, ladeo: 2, cara: { pensativo: 0.15 } })] };
+// DAR: mira lo que da, recoge la mano un instante y la tiende con la palma arriba; espera a que lo cojan y la retira
+{ const tiende = Object.assign({ inclina: 0.04, miraY: 0.15, cara: { alegre: 0.45 } }, brazos("Der", 0.35, 0.95, 0.55, -0.2, { agarra: 0.6, abierta: 0.4 }, "arriba"));
+  A.dar = { id: "dar", nombre: "Dar algo (tender la mano)", duracion: 2.6, bucle: false, retraso: 0.3, locomocion: { amp: 0 }, parpadeos: [0.05],
+    notas: "recoge (0,25) · tiende con rebote (0,6) · espera (hasta 1,6: aquí se lo cogen) · retira (2,2 s)",
+    claves: [k(0, { miraY: 0.25 }), k(0.25, Object.assign({ miraY: 0.3 }, brazos("Der", 0.3, 0.45, 1.6, -0.2, { agarra: 1 }, "arriba")), "frena"),
+      k(0.6, Object.assign({}, tiende, brazos("Der", 0.35, 1.0, 0.45, -0.2, { agarra: 0.6, abierta: 0.4 }, "arriba")), "suave"), k(0.8, tiende), k(1.6, Object.assign({}, tiende, { miraY: 0, cara: { alegre: 0.7 } })),
+      k(2.2, { inclina: 0.01, cara: { alegre: 0.6 } }, "suave"), k(2.6, { cara: { alegre: 0.5 } })] }; }
+// RECIBIR: tiende la mano abierta, la cierra al cogerlo (1,0 s) y lo lleva al pecho con cuidado; sonrisa agradecida
+{ const tiende = Object.assign({ inclina: 0.035, miraY: 0.15, cara: { sorpresa: 0.25, alegre: 0.4 } }, brazos("Der", 0.35, 0.95, 0.5, -0.2, { abierta: 1 }, "arriba"));
+  const pecho = Object.assign({ inclina: 0.02, ladeo: 3, miraY: 0.2, cara: { alegre: 0.85 } }, brazos("Der", 0.15, 0.6, 2.0, 0.3, { agarra: 1 }, "cuerpo"));
+  A.recibir = { id: "recibir", nombre: "Recibir algo (y llevarlo al pecho)", duracion: 3, bucle: false, retraso: 0.3, locomocion: { amp: 0 }, parpadeos: [1.0],
+    notas: "tiende la mano (0,5) · la cierra al cogerlo (1,0) · al pecho (1,7 s) · sonríe",
+    claves: [k(0, {}), k(0.5, tiende, "suave"), k(0.95, tiende), k(1.1, Object.assign({}, tiende, brazos("Der", 0.35, 0.92, 0.6, -0.2, { agarra: 1 }, "arriba")), "frena"),
+      k(1.7, pecho, "suave"), k(3, Object.assign({}, pecho, { ladeo: 2, cara: { alegre: 0.9 } }))] }; }
+// CONSOLAR: el cuerpo de quien pone la mano en el hombro (la mano la pone la escena con agarra): se acerca, ladea la cabeza, sonrisa suave
+A.consolar = { id: "consolar", nombre: "Consolar (cuerpo; la mano va con agarra)", duracion: 6, bucle: false, locomocion: { amp: 0 }, parpadeos: [0.2, 2.4],
+  notas: "se inclina hacia el otro (0,6 s) · ladea la cabeza · sonrisa suave que va y viene",
+  claves: [k(0, {}), k(0.6, { inclina: 0.05, ladeo: 4, miraY: 0.15, cara: { triste: 0.25, alegre: 0.35 } }, "suave"), k(2.2, { inclina: 0.055, ladeo: 5, miraY: 0.18, cara: { triste: 0.2, alegre: 0.45 } }),
+    k(4, { inclina: 0.05, ladeo: 3.5, miraY: 0.12, cara: { alegre: 0.5 } }), k(6, { inclina: 0.05, ladeo: 4, miraY: 0.15, cara: { alegre: 0.45 } })] };
+// SER CONSOLADO: baja la cabeza, a mitad levanta la mirada y se le escapa una sonrisa
+A["ser-consolado"] = { id: "ser-consolado", nombre: "Ser consolado (levanta la mirada)", duracion: 6, bucle: false, locomocion: { amp: 0 }, parpadeos: [1.8, 2.3],
+  notas: "triste con la cabeza baja · al notar la mano (1,8 s) parpadea y levanta la mirada · sonrisa tímida",
+  claves: [k(0, { cara: { triste: 0.9 }, miraY: 0.45, inclina: 0.06, hombros: -4 }), k(1.8, { cara: { triste: 0.9 }, miraY: 0.5, inclina: 0.07, hombros: -5 }),
+    k(2.3, { cara: { triste: 0.4, sorpresa: 0.25 }, miraY: 0.05, inclina: 0.03, hombros: 0 }, "suave"), k(3.4, { cara: { alegre: 0.55, triste: 0.2 }, miraY: 0, inclina: 0.02, ladeo: 2 }, "suave"),
+    k(6, { cara: { alegre: 0.6, triste: 0.15 }, miraY: 0.05, inclina: 0.02, ladeo: 3 })] };
+// ABRAZAR: el cuerpo del abrazo (los brazos los pone la escena con agarra a los hombros del otro): se acerca, cierra los ojos, se mece
+A.abrazar = { id: "abrazar", nombre: "Abrazar (cuerpo; brazos con agarra)", duracion: 4, bucle: false, locomocion: { amp: 0 },
+  notas: "se inclina (0,5 s) · cierra los ojos y sonríe · se mece despacio",
+  claves: [k(0, { cara: { alegre: 0.6 } }), k(0.5, { inclina: 0.08, ladeo: 6, hombros: 4, cara: { alegre: 0.9 }, formas: {} }, "suave"),
+    k(1.6, { inclina: 0.085, ladeo: 8, hombros: 5, cara: { alegre: 1 } }), k(2.8, { inclina: 0.08, ladeo: 4, hombros: 4, cara: { alegre: 1 } }), k(4, { inclina: 0.08, ladeo: 7, hombros: 4, cara: { alegre: 0.95 } })] };
+
 for (const a of Object.values(A)) { fs.writeFileSync(path.join(DIR, a.id + ".json"), JSON.stringify(a, null, 2) + "\n"); console.log("acción", a.id, a.claves.length, "claves"); }

@@ -1,0 +1,117 @@
+{
+  "id": "dar",
+  "nombre": "Dar algo (tender la mano)",
+  "duracion": 2.6,
+  "bucle": false,
+  "retraso": 0.3,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    0.05
+  ],
+  "notas": "recoge (0,25) · tiende con rebote (0,6) · espera (hasta 1,6: aquí se lo cogen) · retira (2,2 s)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "miraY": 0.25
+      }
+    },
+    {
+      "t": 0.25,
+      "pose": {
+        "miraY": 0.3,
+        "bDerK": 1,
+        "bDerLado": 0.3,
+        "bDerFrente": 0.45,
+        "bDerCodo": 1.6,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba"
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.6,
+      "pose": {
+        "inclina": 0.04,
+        "miraY": 0.15,
+        "cara": {
+          "alegre": 0.45
+        },
+        "bDerK": 1,
+        "bDerLado": 0.35,
+        "bDerFrente": 1,
+        "bDerCodo": 0.45,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "agarra": 0.6,
+          "abierta": 0.4
+        },
+        "pDer": "arriba"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.8,
+      "pose": {
+        "inclina": 0.04,
+        "miraY": 0.15,
+        "cara": {
+          "alegre": 0.45
+        },
+        "bDerK": 1,
+        "bDerLado": 0.35,
+        "bDerFrente": 0.95,
+        "bDerCodo": 0.55,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "agarra": 0.6,
+          "abierta": 0.4
+        },
+        "pDer": "arriba"
+      }
+    },
+    {
+      "t": 1.6,
+      "pose": {
+        "inclina": 0.04,
+        "miraY": 0,
+        "cara": {
+          "alegre": 0.7
+        },
+        "bDerK": 1,
+        "bDerLado": 0.35,
+        "bDerFrente": 0.95,
+        "bDerCodo": 0.55,
+        "bDerHacia": -0.2,
+        "mDer": {
+          "agarra": 0.6,
+          "abierta": 0.4
+        },
+        "pDer": "arriba"
+      }
+    },
+    {
+      "t": 2.2,
+      "pose": {
+        "inclina": 0.01,
+        "cara": {
+          "alegre": 0.6
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 2.6,
+      "pose": {
+        "cara": {
+          "alegre": 0.5
+        }
+      }
+    }
+  ]
+}

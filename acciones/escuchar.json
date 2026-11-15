@@ -1,0 +1,123 @@
+{
+  "id": "escuchar",
+  "nombre": "Escuchar atento (asiente a ratos)",
+  "duracion": 6,
+  "bucle": true,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    1.3,
+    4.1
+  ],
+  "notas": "inclinado hacia quien habla · cabeceos en 1,0 · 2,9 · 4,6 s · ladeo lento",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "inclina": 0.03,
+        "ladeo": 2,
+        "cara": {
+          "pensativo": 0.15
+        }
+      }
+    },
+    {
+      "t": 0.9,
+      "pose": {
+        "inclina": 0.03,
+        "ladeo": 2.5,
+        "miraY": 0.02
+      }
+    },
+    {
+      "t": 1.05,
+      "pose": {
+        "inclina": 0.035,
+        "ladeo": 2.5,
+        "miraY": 0.25
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 1.3,
+      "pose": {
+        "inclina": 0.03,
+        "ladeo": 2.5,
+        "miraY": 0.02,
+        "cara": {
+          "alegre": 0.15
+        }
+      }
+    },
+    {
+      "t": 2.8,
+      "pose": {
+        "inclina": 0.04,
+        "ladeo": -1,
+        "miraY": 0,
+        "cara": {
+          "pensativo": 0.25
+        }
+      }
+    },
+    {
+      "t": 2.95,
+      "pose": {
+        "inclina": 0.04,
+        "ladeo": -1,
+        "miraY": 0.22
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 3.2,
+      "pose": {
+        "inclina": 0.04,
+        "ladeo": -1,
+        "miraY": 0.02
+      }
+    },
+    {
+      "t": 4.5,
+      "pose": {
+        "inclina": 0.03,
+        "ladeo": 3,
+        "miraY": 0,
+        "cara": {
+          "alegre": 0.2
+        }
+      }
+    },
+    {
+      "t": 4.65,
+      "pose": {
+        "inclina": 0.035,
+        "ladeo": 3,
+        "miraY": 0.3
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 4.9,
+      "pose": {
+        "inclina": 0.03,
+        "ladeo": 3,
+        "miraY": 0.05,
+        "cara": {
+          "alegre": 0.25
+        }
+      }
+    },
+    {
+      "t": 6,
+      "pose": {
+        "inclina": 0.03,
+        "ladeo": 2,
+        "cara": {
+          "pensativo": 0.15
+        }
+      }
+    }
+  ]
+}

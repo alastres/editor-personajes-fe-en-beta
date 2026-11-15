@@ -1,0 +1,67 @@
+{
+  "id": "consolar",
+  "nombre": "Consolar (cuerpo; la mano va con agarra)",
+  "duracion": 6,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    0.2,
+    2.4
+  ],
+  "notas": "se inclina hacia el otro (0,6 s) · ladea la cabeza · sonrisa suave que va y viene",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {}
+    },
+    {
+      "t": 0.6,
+      "pose": {
+        "inclina": 0.05,
+        "ladeo": 4,
+        "miraY": 0.15,
+        "cara": {
+          "triste": 0.25,
+          "alegre": 0.35
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 2.2,
+      "pose": {
+        "inclina": 0.055,
+        "ladeo": 5,
+        "miraY": 0.18,
+        "cara": {
+          "triste": 0.2,
+          "alegre": 0.45
+        }
+      }
+    },
+    {
+      "t": 4,
+      "pose": {
+        "inclina": 0.05,
+        "ladeo": 3.5,
+        "miraY": 0.12,
+        "cara": {
+          "alegre": 0.5
+        }
+      }
+    },
+    {
+      "t": 6,
+      "pose": {
+        "inclina": 0.05,
+        "ladeo": 4,
+        "miraY": 0.15,
+        "cara": {
+          "alegre": 0.45
+        }
+      }
+    }
+  ]
+}

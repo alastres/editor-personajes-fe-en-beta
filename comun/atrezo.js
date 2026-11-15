@@ -221,6 +221,11 @@
     cantaro: { nombre: "Cántaro", params: {}, dibujar(o) { const h = pal(o, ["#b8784a", "#8a5232", "#d8985a"], ["#6a5060", "#4e3a48", "#86687a"]);
       return sombra(60) + P("M-24 -150 C -70 -120 -78 -30 -44 0 L 44 0 C 78 -30 70 -120 24 -150 Z", h[0]) + P("M44 0 C 78 -30 70 -120 24 -150 C 40 -100 40 -40 0 0 Z", h[1], 0.7) + `<rect x="-26" y="-176" width="52" height="30" rx="10" fill="${h[2]}"/>` + caps(-20, -90, 50, 10, "#ffffff", 0.2, -70); } },
 
+    // pan (15 nov 2026): una hogaza pequeña para dar y recibir (objeto con enMano en la escena); sin sombra en el suelo, va en la mano.
+    // El punto de agarre (agarre en la escena) es su centro: { x: 0, y: -22 }.
+    pan: { nombre: "Pan (hogaza, para dar)", params: {}, dibujar(o) { const h = pal(o, ["#c8884a", "#9a5e32", "#f0c088"], ["#7a6070", "#5a4656", "#a08aa0"]);
+      return P("M-34 -10 C -38 -34 -18 -44 0 -44 C 18 -44 38 -34 34 -10 C 30 0 -30 0 -34 -10 Z", h[0]) + P("M34 -10 C 30 0 -30 0 -34 -10 C -20 -6 20 -6 34 -10 Z", h[1], 0.8)
+        + `<path d="M-18 -36 C -12 -30 -10 -24 -12 -18 M0 -40 C 6 -34 8 -26 6 -20 M18 -36 C 22 -30 22 -24 18 -18" fill="none" stroke="${h[1]}" stroke-width="4" stroke-linecap="round"/>` + caps(-16, -40, 24, 6, h[2], 0.55, -15); } },
     // hoguera: llamas que se mueven y halo de luz
     hoguera: { nombre: "Hoguera", anima: true, params: { fuego: [0, 1.5, 0.05, 1, "Fuego"] }, dibujar(o, t) { const k = o.fuego ?? 1, fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3);
       let s = halo(0, -80, 360 * k * fl, "#ffb050", 0.32 * Math.min(1, k));

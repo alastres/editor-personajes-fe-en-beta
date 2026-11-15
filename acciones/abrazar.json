@@ -1,0 +1,66 @@
+{
+  "id": "abrazar",
+  "nombre": "Abrazar (cuerpo; brazos con agarra)",
+  "duracion": 4,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "notas": "se inclina (0,5 s) · cierra los ojos y sonríe · se mece despacio",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "cara": {
+          "alegre": 0.6
+        }
+      }
+    },
+    {
+      "t": 0.5,
+      "pose": {
+        "inclina": 0.08,
+        "ladeo": 6,
+        "hombros": 4,
+        "cara": {
+          "alegre": 0.9
+        },
+        "formas": {}
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 1.6,
+      "pose": {
+        "inclina": 0.085,
+        "ladeo": 8,
+        "hombros": 5,
+        "cara": {
+          "alegre": 1
+        }
+      }
+    },
+    {
+      "t": 2.8,
+      "pose": {
+        "inclina": 0.08,
+        "ladeo": 4,
+        "hombros": 4,
+        "cara": {
+          "alegre": 1
+        }
+      }
+    },
+    {
+      "t": 4,
+      "pose": {
+        "inclina": 0.08,
+        "ladeo": 7,
+        "hombros": 4,
+        "cara": {
+          "alegre": 0.95
+        }
+      }
+    }
+  ]
+}

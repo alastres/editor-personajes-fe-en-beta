@@ -1,0 +1,76 @@
+{
+  "id": "ser-consolado",
+  "nombre": "Ser consolado (levanta la mirada)",
+  "duracion": 6,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    1.8,
+    2.3
+  ],
+  "notas": "triste con la cabeza baja · al notar la mano (1,8 s) parpadea y levanta la mirada · sonrisa tímida",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "cara": {
+          "triste": 0.9
+        },
+        "miraY": 0.45,
+        "inclina": 0.06,
+        "hombros": -4
+      }
+    },
+    {
+      "t": 1.8,
+      "pose": {
+        "cara": {
+          "triste": 0.9
+        },
+        "miraY": 0.5,
+        "inclina": 0.07,
+        "hombros": -5
+      }
+    },
+    {
+      "t": 2.3,
+      "pose": {
+        "cara": {
+          "triste": 0.4,
+          "sorpresa": 0.25
+        },
+        "miraY": 0.05,
+        "inclina": 0.03,
+        "hombros": 0
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 3.4,
+      "pose": {
+        "cara": {
+          "alegre": 0.55,
+          "triste": 0.2
+        },
+        "miraY": 0,
+        "inclina": 0.02,
+        "ladeo": 2
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 6,
+      "pose": {
+        "cara": {
+          "alegre": 0.6,
+          "triste": 0.15
+        },
+        "miraY": 0.05,
+        "inclina": 0.02,
+        "ladeo": 3
+      }
+    }
+  ]
+}
