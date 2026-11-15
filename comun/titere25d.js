@@ -610,7 +610,9 @@
           return [piv[0] + rx * c - ry * s, piv[1] + rx * s + ry * c]; };          // el pie gira sobre la punta o sobre el talón
         const P3 = (ds, df, dy) => { const [lf, ly] = local(df, dy); return W(sg * (20 + (pp.lado || 0)) + ds, ly - alza, pz.f + lf + (pp.frente || 0), ap); };
         const tobillo = P3(0, 0, -18), cad = W(sg * 22 + sway, -192 + bob, 0, aCad - tau); tobillos[sg] = tobillo;
-        const rod = ik3(cad, tobillo, 92, 90, W(0, 0, 1, ap));
+        // muslo + pierna = 176 (16 nov 2026): de pie hay 174 de la cadera al tobillo; con 92 + 90 = 182 la rodilla iba siempre doblada
+        // hacia delante bajo la falda y lo que asomaba (la espinilla) salía inclinado, como si los pies estuvieran detrás del cuerpo
+        const rod = ik3(cad, tobillo, 89, 87, W(0, 0, 1, ap));
         // LA RODILLA Y LA TELA (16 nov 2026): si la rodilla se adelanta más que el bajo, lo empuja; si sube por encima del bajo (correr,
         // subir un escalón, sentarse), lo levanta. Así la falda reacciona a la pierna en vez de atravesarla.
         { const o0 = W(0, 0, 0, aCad), fw = sub(W(0, 0, 1, aCad), o0), kF = dot(sub(rod, o0), fw) / (dot(fw, fw) || 1), hemY = -94 + bob;

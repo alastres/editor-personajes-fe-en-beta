@@ -1,0 +1,48 @@
+{
+  "id": "banco-piernas",
+  "nombre": "Banco: piernas de perfil (quieto)",
+  "duracion": 1,
+  "fondo": {
+    "tipo": "color",
+    "color": "#2a2148"
+  },
+  "camara": [
+    {
+      "t": 0,
+      "x": 0,
+      "y": -300,
+      "zoom": 1.6
+    }
+  ],
+  "actores": [
+    {
+      "id": "a",
+      "personaje": "pedro",
+      "escala": 1,
+      "recorrido": [
+        {
+          "t": 0,
+          "x": -180,
+          "p": 0.1,
+          "giro": 90
+        }
+      ],
+      "quieto": true
+    },
+    {
+      "id": "b",
+      "personaje": "pedro",
+      "escala": 1,
+      "recorrido": [
+        {
+          "t": 0,
+          "x": 180,
+          "p": 0.1,
+          "giro": 90
+        }
+      ]
+    }
+  ],
+  "textos": [],
+  "audios": []
+}
