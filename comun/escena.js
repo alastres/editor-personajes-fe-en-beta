@@ -496,7 +496,7 @@
         if (loco) { const lo = loco.ac.locomocion; Object.assign(e, { amp: lo.amp, correr: lo.correr || 0, fase: (t - loco.t0) * (lo.cad || (lo.correr ? 1.45 : 0.95)) }); }
         // forma de andar del actor: zancada (más larga = menos pasos y más amplios) y estilo (cansado, alegre, con prisa, sigiloso)
         if (anda > 0.02 && !e.amp) { const est = EST, zz = window.Andares ? (est.zancada ?? 1) : (a.andar?.zancada || 1) * (est.zancada || 1);
-          Object.assign(e, { amp: anda * Math.min(1.4, zz) * (est.braceo ?? est.amp ?? 1), correr: corre, fase: recorrido(a.recorrido, t) * (est.cadencia ?? 1) / ((corre > 0.5 ? 260 : 170) * zz) });
+          Object.assign(e, { amp: anda * Math.min(1.4, zz) * (est.braceo ?? est.amp ?? 1), correr: corre, fase: recorrido(a.recorrido, t) * (est.cadencia ?? 1) / ((corre > 0.5 ? (window.Titere25D?.ciclo ? Titere25D.ciclo(1) : 260) : 170) * zz) });
           if (est.inclina) e.inclina = (e.inclina || 0) + est.inclina * anda; if (est.miraY) e.miraY = (e.miraY || 0) + est.miraY * anda;
           if (est.bote) e.altura = (e.altura || 0) + est.bote * anda * Math.abs(Math.sin(2 * Math.PI * e.fase));
           if (est.cara) { e.cara = Object.assign({}, e.cara); for (const k in est.cara) e.cara[k] = Math.max(e.cara[k] || 0, est.cara[k] * anda); }

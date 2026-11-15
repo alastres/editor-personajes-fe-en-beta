@@ -87,7 +87,10 @@
   // ---------------------------------------------------------------- ciclo de andar
   const LS = 42, ST = 0.6;        // media zancada; fracción del ciclo con el pie apoyado
   // R (0 andar … 1 correr): zancada ×1,7, apoyo 36 % del ciclo (el resto es vuelo) y el pie sube hasta 62.
-  const zancada = (R) => LS * (1 + 0.7 * R), apoyo = (R) => lerp(ST, 0.36, R);
+  const zancada = (R) => LS * (1 + 0.9 * R), apoyo = (R) => lerp(ST, 0.36, R);
+  // distancia que avanza el cuerpo en un ciclo (dos pasos) para que el pie apoyado no resbale: la escena saca de aquí la cadencia de la
+  // carrera (16 nov 2026; antes usaba 260 fijo y daba pasitos rápidos «de cangrejo»)
+  const ciclo = (R = 1) => (2 * zancada(R)) / apoyo(R);
   function pisada(q, A, R = 0) {
     const LS = zancada(R), ST = apoyo(R);
     q = ((q % 1) + 1) % 1; let f, alza = 0, cab = 0;
@@ -96,7 +99,10 @@
     else { const u = (q - ST) / (1 - ST);
       // corriendo (16 nov 2026): primero el talón sube por DETRÁS (el pie tarda en adelantarse) y luego la rodilla tira hacia delante y arriba
       const uF = lerp(u, Math.pow(u, 1.6), R), uA = lerp(u, Math.pow(u, 0.65), R);
-      f = A * LS * (-1 + 2 * suave(uF)); alza = A * lerp(26, 84, R) * Math.sin(Math.PI * uA);
+      // TIJERA EN EL VUELO: al despegar la pierna de atrás se estira todavía más atrás y, antes de pisar, la de delante se alarga hacia
+      // delante; así la zancada abarca mucho suelo en vez de pasar las piernas por debajo del cuerpo
+      const tijera = R * (-0.75 * Math.sin(Math.PI * cl(u / 0.32)) + 0.5 * Math.sin(Math.PI * cl((u - 0.58) / 0.42)));
+      f = A * LS * (-1 + 2 * suave(uF) + tijera); alza = A * lerp(26, 84, R) * Math.sin(Math.PI * uA);
       cab = A * rad(30) * (1 - rampa(u, 0, 0.45)) - A * rad(14) * rampa(u, 0.55, 1); }
     return { f, alza, cab };
   }
@@ -1049,6 +1055,6 @@
   const transformCamara = (e, temblor = [0, 0], giroG = 0) =>
     `translate(${f1(1080 * (e.fx ?? 0.5) + temblor[0])} ${f1(1920 * e.fy + temblor[1])}) rotate(${f1(giroG)}) scale(${(e.zoom).toFixed(4)}) translate(${f1(-e.x)} ${f1(-e.y)})`;
 
-  window.Titere25D = { opciones: (o) => Object.assign(OPC, o), crear, idsUnicos, morfo, curvaInclina, giro, pisada, desplSuelo, velocidad, EMOCIONES, MANOS, W, PR, camara, PLANOS, encuadre, mezclaEncuadre, transformCamara, LS, ST, COLORES,
+  window.Titere25D = { opciones: (o) => Object.assign(OPC, o), crear, idsUnicos, morfo, curvaInclina, ciclo, giro, pisada, desplSuelo, velocidad, EMOCIONES, MANOS, W, PR, camara, PLANOS, encuadre, mezclaEncuadre, transformCamara, LS, ST, COLORES,
     escalaEn, horizonte, get TILT() { return TILT; }, get PERS() { return PERS; } };
 })();
