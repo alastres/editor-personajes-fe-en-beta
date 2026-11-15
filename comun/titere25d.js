@@ -183,7 +183,8 @@
   // cadera se va hacia atrás para no perder el equilibrio. Antes era una recta desde la cadera y el cuerpo parecía un rectángulo inclinado.
   // Devuelve el desplazamiento hacia delante (f) a cada altura y. La usan el títere y la IK de manos (comun/personajes.js, manoFK).
   function curvaInclina(incl) { const c = 28 * incl;
-    return (y) => { const h = -192 - y; if (h >= 0) return incl * h * (0.4 + 0.6 * Math.min(1.3, h / 226)) - c; return -c * Math.max(0, 1 + h / 192); }; }
+    // por encima de los hombros (h > 226) el cuello y la cabeza siguen recto, sin curvarse más (si no, la cabeza se separaba del cuello)
+    return (y) => { const h = -192 - y; if (h >= 0) { const hc = Math.min(h, 226); return incl * (hc * (0.15 + 0.85 * Math.pow(hc / 226, 1.4)) + Math.max(0, h - 226)) - c; } return -c * Math.max(0, 1 + h / 192); }; }
   function morfo(raiz, claves) {
     const base = [...raiz.querySelectorAll("path")].map((e) => ({ e, d: e.getAttribute("d") || "", ...trozosD(e.getAttribute("d")) }));
     const K = (claves || []).map((c) => { const doc = new DOMParser().parseFromString(`<svg xmlns="${NS}">${c.svg || ""}</svg>`, "image/svg+xml"), ps = [...doc.querySelectorAll("path")];
@@ -540,9 +541,10 @@
     if (moderno) NIV.splice(4, 2, { y: -232, A: 76, B: 48, k: 0.3 }, { y: -164, A: 78, B: 51, k: 0.1, bajo: true });   // sudadera hasta la cadera
     if (vestido) NIV.splice(5, 1, { y: -112, A: 96, B: 60, k: 0.05 }, { y: -26, A: 112, B: 70, k: 0, bajo: true });   // falda acampanada hasta los tobillos
     const NA = 40;
-    function anillo(lv, ang, cen, df, dy) { const r = [];
-      for (let i = 0; i < NA; i++) { const th = (2 * Math.PI * i) / NA, s = lv.A * Math.cos(th);
-        const p = W(s + cen.s, lv.y + cen.y + (dy ? dy(s, lv) : 0), lv.B * Math.sin(th) + cen.f + df(s, lv), ang); r.push({ q: PR(p), z: p[2] }); }
+    function anillo(lv, ang, cen, df, dy) { const r = [], cT = Math.cos(cen.ladeo || 0), sT = Math.sin(cen.ladeo || 0);
+      for (let i = 0; i < NA; i++) { const th = (2 * Math.PI * i) / NA, s = lv.A * Math.cos(th), fl = lv.B * Math.sin(th);
+        // cen.ladeo (16 nov 2026): el anillo gira con la columna; la parte de delante baja y la de atrás sube al inclinarse
+        const p = W(s + cen.s, lv.y + cen.y + (dy ? dy(s, lv) : 0) + fl * sT, fl * cT + cen.f + df(s, lv), ang); r.push({ q: PR(p), z: p[2] }); }
       return r; }
     function extremos(r) { let iL = 0, iR = 0; r.forEach((p, i) => { if (p.q[0] < r[iL].q[0]) iL = i; if (p.q[0] > r[iR].q[0]) iR = i; }); return [iL, iR]; }
     function arcoDelantero(r, iL, iR) { const camino = (paso) => { const c = []; for (let i = iL; ; i = (i + paso + NA) % NA) { c.push(r[i]); if (i === iR) break; } return c; };
@@ -632,7 +634,8 @@
       const meceS = 4.5 * A * Math.sin(2 * Math.PI * p - 1.1), meceF = 3 * A * Math.sin(4 * Math.PI * p - 1.4);
       const dyB = (s, lv) => (lv.bajo ? -lerp(bajoDy[-1], bajoDy[1], cl((s / lv.A + 1) / 2)) : lv.y > -150 ? -0.4 * lerp(bajoDy[-1], bajoDy[1], cl((s / lv.A + 1) / 2)) : 0);
       const anillos = NIV.map((lv0) => { const { y, lv } = suelo(lv0), abajo = lv.bajo ? 1 : lv.y > -192 ? 0.35 : 0;
-        return anillo(lv, angNiv(lv.k), { s: sway + meceS * abajo, y, f: (lv.y > -192 ? lean(lv.y) * 0.15 : lean(lv.y)) + meceF * abajo }, df, dyB); }), ext = anillos.map(extremos);   // por debajo de la cadera la tela no se inclina con el torso
+        const ladeo = lv.y < -192 ? Math.atan((lean(lv.y - 8) - lean(lv.y + 8)) / 16) * 0.9 : 0;   // la pendiente de la espalda a esa altura
+        return anillo(lv, angNiv(lv.k), { s: sway + meceS * abajo, y, f: (lv.y > -192 ? lean(lv.y) * 0.15 : lean(lv.y)) + meceF * abajo, ladeo }, df, dyB); }), ext = anillos.map(extremos);   // por debajo de la cadera la tela no se inclina con el torso
       const izq = anillos.map((r, i) => r[ext[i][0]].q), der = anillos.map((r, i) => r[ext[i][1]].q);
       const nB = anillos.length - 1, arco = arcoDelantero(anillos[nB], ext[nB][0], ext[nB][1]);
       // contrapicado: el borde de la silueta es el arco de ATRÁS del bajo y se ve el hueco de dentro con las piernas
@@ -648,7 +651,7 @@
       filoT.setAttribute("d", `M${f1(der[1][0])} ${f1(der[1][1])}${crTramo(der.slice(1))}`);
       const frente = NIV.slice(1).map((lv) => PR(W(sway, lv.y + bob, lv.B + lean(lv.y) + df(0, lv) - 2, angNiv(lv.k))));
       franja.setAttribute("d", `M${f1(frente[0][0])} ${f1(frente[0][1])}${crTramo(frente)}`);
-      const deFrente = cl((Math.cos(aT) + 0.15) / 0.3);
+      const deFrente = cl((Math.cos(aT) - 0.3) / 0.35);   // de perfil la franja quedaba en el borde como un palo oscuro
       franja.setAttribute("opacity", (0.8 * deFrente).toFixed(2)); nudo.setAttribute("opacity", moderno ? 0 : deFrente.toFixed(2));
       if (moderno) { franja.setAttribute("opacity", (0.5 * deFrente).toFixed(2)); cinto.setAttribute("opacity", 0); cintoL.setAttribute("opacity", 0); }
       const lvC = { y: -266, A: 76, B: 48 }, aC = angNiv(0.45), rC = anillo(lvC, aC, { s: sway, y: bob, f: lean(-266) }, () => 0), eC = extremos(rC), arcoC = arcoDelantero(rC, eC[0], eC[1]);
@@ -657,7 +660,9 @@
       nudo.setAttribute("d", `M${P2(kn)} Q ${P2(add(kn, [sw, 30, 4]))} ${P2(add(kn, [sw * 1.6, 62, 6]))} M${P2(add(kn, [6, 0, 0]))} Q ${P2(add(kn, [12 + sw, 26, 4]))} ${P2(add(kn, [14 + sw * 1.4, 50, 6]))}`);
       // cuello corto y ancho, casi tapado por el escote (la cabeza se apoya baja)
       cuello.setAttribute("d", `M${P2(W(sway, -410 + bob, lean(-410) - 4, aT))} L ${P2(W(sway, -436 + bob, lean(-436), aT))}`);
-      const anilloD = (lv, dy) => "M" + anillo(lv, aT - tauS, { s: sway, y: bob + dy, f: lean(lv.y) + 4 }, () => 0).map((q) => `${f1(q.q[0])} ${f1(q.q[1])}`).join(" L ") + " Z";
+      // el escote y su sombra se ladean con la espalda como los anillos (sin esto, al inclinarse asomaba una joroba de piel en la nuca)
+      const ladeoE = Math.atan((lean(-422) - lean(-406)) / 16) * 0.9;
+      const anilloD = (lv, dy) => "M" + anillo(lv, aT - tauS, { s: sway, y: bob + dy, f: lean(lv.y) + 4, ladeo: ladeoE }, () => 0).map((q) => `${f1(q.q[0])} ${f1(q.q[1])}`).join(" L ") + " Z";
       // sombra = misma forma algo más abajo: media luna por delante, sin «collar» detrás
       escoteS.setAttribute("d", anilloD({ y: -414, A: 35, B: 23 }, 5));
       escote.setAttribute("d", anilloD({ y: -414, A: 34, B: 22 }, -1));
