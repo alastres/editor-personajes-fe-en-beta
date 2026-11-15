@@ -464,13 +464,20 @@
         // transición entre acciones: cada bloque entra y sale mezclándose (b.mezcla segundos, 0,3 por defecto; 0 = cambio seco).
         // Un bloque que acaba de terminar sigue pesando hasta desvanecerse, con la pose de su último instante.
         const TRm = (b) => b.mezcla ?? 0.3;
-        const activos = (a.bloques || []).filter((b) => t >= b.t && t < b.t + (b.dur || 2) + TRm(b)).sort((x, y) => (x.capa === "brazos") - (y.capa === "brazos") || x.t - y.t);
+        const activos = (a.bloques || []).filter((b) => t >= b.t && t < b.t + (b.dur || 2) + TRm(b) * 1.5).sort((x, y) => (x.capa === "brazos") - (y.capa === "brazos") || x.t - y.t);
         const base = { giro: q.giro ?? 20 }; let pz = Personajes.completa({}), ctrl = {}, loco = null;
         for (const b of activos) { const ac = Personajes.buscarAccion(A.j, b.accion); if (!ac) continue; const d = b.dur || 2, m = TRm(b), fin = b.t + d;
-          const w = Math.min(b.t <= 0.001 || m <= 0 ? 1 : suave(cl((t - b.t) / m)), t < fin ? 1 : m <= 0 ? 0 : suave(cl(1 - (t - fin) / m)));
-          if (w <= 0.001) continue;
+          // ACCIÓN SUPERPUESTA en las transiciones (16 nov 2026): la cara y la mirada cambian primero (0,6 × mezcla), el cuerpo después y los
+          // brazos y manos llegan los últimos (1,5 × mezcla). Antes todo cambiaba a la vez y las manos caían de golpe.
+          const wDe = (mm) => Math.min(b.t <= 0.001 || mm <= 0 ? 1 : suave(cl((t - b.t) / mm)), t < fin ? 1 : mm <= 0 ? 0 : suave(cl(1 - (t - fin) / mm)));
+          const w = wDe(m), wC = wDe(m * 0.6), wB = wDe(m * 1.5);
+          if (Math.max(w, wC, wB) <= 0.001) continue;
           const pb = Personajes.accionPose(ac, Math.min(t, fin - 1e-3) - b.t + (b.desde || 0)), capa = b.capa || "todo";
-          pz = Personajes.enCapas(pz, w >= 0.999 ? pb : Personajes.mezclar(pz, pb, w), capa);
+          let pm = w >= 0.999 && wB >= 0.999 && wC >= 0.999 ? pb : Personajes.mezclar(pz, pb, w);
+          if (pm !== pb) { const parte = (re, ww) => { const kk = Object.keys(Object.assign({}, pz, pb)).filter((x) => re.test(x)); if (!kk.length) return;
+              const ax = {}, bx = {}; for (const x of kk) { ax[x] = pz[x]; bx[x] = pb[x]; } Object.assign(pm, Personajes.mezclar(ax, bx, ww)); };
+            parte(/^(cara|miraY|formas)$/, wC); parte(/^(b(Izq|Der)|m(Izq|Der)|p(Izq|Der))/, wB); }
+          pz = Personajes.enCapas(pz, pm, capa);
           if (t < fin) { Object.assign(ctrl, b.controles || {}); if (capa !== "brazos" && ac.locomocion?.amp) loco = { ac, t0: b.t }; } }
         const pp = Personajes.conControles(pz, A.j.controles, ctrl);
         // agarrar: la mano va (por IK) a la mano de otro personaje o a un objeto, con medio segundo de transición
