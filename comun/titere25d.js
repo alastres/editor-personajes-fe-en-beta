@@ -158,6 +158,7 @@
     triste:   { sonrisa: -0.8, ancho: 0.85, cejaIn: 7, cejaOut: -3, parpado: 0.35, miraY: 0.7 },
     enfado:   { sonrisa: -0.55, abre: 0.08, ancho: 0.9, cejaY: -2, cejaIn: -8, cejaOut: 3, ojoK: 0.92, parpado: 0.4, rubor: 0.25 },
     sorpresa: { abre: 0.8, ancho: 0.55, cejaY: 9, ojoK: 1.16 },
+    cejas:    { cejaY: 8 },   // solo las cejas arriba (16 nov 2026): para marcar los acentos al hablar sin abrir la boca
     miedo:    { sonrisa: -0.45, abre: 0.4, ancho: 0.8, cejaY: 6, cejaIn: 6, cejaOut: -2, ojoK: 1.12 },
     pensativo:{ sonrisa: -0.15, ancho: 0.8, cejaIn: -3, cejaOut: 4, parpado: 0.2, miraY: -0.5 },
     verguenza:{ sonrisa: 0.35, ancho: 0.75, cejaIn: 5, parpado: 0.3, rubor: 1, miraY: 0.8 },

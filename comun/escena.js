@@ -20,6 +20,14 @@
     for (let i = Math.max(0, lo - 1); i <= Math.min(L.length - 1, lo + 1); i++) v = Math.min(v, forma(t - L[i]));
     return v; }
   const NS = "http://www.w3.org/2000/svg";
+  // sacadas: hacia dónde se desvían los ojos en t (radianes de giro, miraY); saltan en 0,06 s y se quedan; deterministas por actor
+  const _sac = new Map(), RAD = Math.PI / 180;
+  function sacadaEn(t, id) { let L = _sac.get(id); if (!L) { L = []; let h = 7; for (const c of String(id)) h = (h * 37 + c.charCodeAt(0)) % 7919;
+      let u = 0.3 + (h % 13) / 10; for (let k = 0; u < 600; k++) { const r = Math.abs(Math.sin((k + 3) * 78.233 + h) * 43758.5453) % 1, r2 = Math.abs(Math.sin((k + 5) * 12.9898 + h * 0.7) * 24634.6345) % 1;
+        L.push({ t: u, x: (r * 2 - 1) * 9 * RAD, y: (r2 * 2 - 1) * 0.07 }); u += 0.7 + 1.7 * ((r + r2) / 2); } _sac.set(id, L); }
+    let i = -1; for (let lo = 0, hi = L.length - 1; lo <= hi;) { const m = (lo + hi) >> 1; if (L[m].t <= t) { i = m; lo = m + 1; } else hi = m - 1; }
+    if (i < 0) return [0, 0]; const A = L[i], B = i > 0 ? L[i - 1] : { x: 0, y: 0 }, f = Math.min(1, (t - A.t) / 0.06), s = f * f * (3 - 2 * f);
+    return [B.x + (A.x - B.x) * s, B.y + (A.y - B.y) * s]; }
   // acentos de una voz (segundos desde su inicio): subidas bruscas de la envolvente tras un tramo más bajo, o el arranque de las palabras
   // largas si hay transcripción; nunca dos a menos de 0,38 s. Se guardan por envolvente / lista de palabras.
   const _acentos = new WeakMap();
@@ -539,7 +547,8 @@
           if (a.gestos !== false && u > -0.2) { const ac = acentosDe(au); let k = 0, nA = 0;
             for (let q = ac.length - 1; q >= 0; q--) { const d = u - ac[q]; if (d < 0) continue; if (d > 0.6) break; const sA = d < 0.07 ? d / 0.07 : Math.exp(-(d - 0.07) / 0.17); if (sA > k) { k = sA; nA = q; } }
             if (k > 0.01) { const lado = nA % 2 ? 1 : -1, fuerte = 0.7 + 0.3 * ((nA * 7) % 3) / 2;
-              e.miraY = (e.miraY || 0) + 0.22 * k * fuerte; e.ladeo = (e.ladeo || 0) + 2.2 * k * lado * fuerte; e.inclina = (e.inclina || 0) + 0.014 * k * fuerte; e.hombros = (e.hombros || 0) + 2.5 * k * fuerte; } }
+              e.miraY = (e.miraY || 0) + 0.22 * k * fuerte; e.ladeo = (e.ladeo || 0) + 2.2 * k * lado * fuerte; e.inclina = (e.inclina || 0) + 0.014 * k * fuerte; e.hombros = (e.hombros || 0) + 2.5 * k * fuerte;
+              if (nA % 3 !== 2) { e.cara = Object.assign({}, e.cara); e.cara.cejas = Math.max(e.cara.cejas || 0, 0.9 * k * fuerte); } } }   // cejas arriba en dos de cada tres acentos
           const vis = Personajes.visemaEn(au.palabras, u);
           if (vis) { const f = v == null ? 1.1 : 0.7 + 0.55 * cl(v * 1.5); e.visema = { abre: Math.min(1.2, vis.abre * f * 1.2), ancho: vis.ancho, dientes: vis.dientes }; break; }
           if (v != null && !au.palabras) { e.boca = cl(v * 1.15); e.bocaAncho = Math.sin(u * 11.3) * Math.sin(u * 4.1); } }
@@ -552,6 +561,9 @@
           e.inclina = (e.inclina || 0) + 0.018 * quietud * Math.sin(t * 0.55 + ph);
           e.ladeo = (e.ladeo || 0) + 1.6 * quietud * Math.sin(t * 0.43 + ph * 2);
           if (!mi) { e.cabeza += 0.05 * quietud * Math.sin(t * 0.37 + ph); e.miraY = (e.miraY || 0) + 0.04 * quietud * Math.sin(t * 0.29 + ph); }
+          // MIRADA VIVA (16 nov 2026): los ojos dan saltos pequeños y rápidos (sacadas) cada 0,7–2,4 s y se quedan quietos entre uno y otro;
+          // con la mirada fija el personaje parecía un muñeco. Se suman a donde mire (también con «mirar»), más pequeños si mira algo.
+          { const [dx, dy] = sacadaEn(t, a.id), kk = mi ? 0.5 : 1; e.ojos = (e.ojos ?? e.cabeza) + kk * dx; e.miraY = (e.miraY || 0) + kk * dy; }
           if (!e.amp) for (const L of ["Izq", "Der"]) if (!e["brazo" + L]) { const s2 = L === "Izq" ? 1 : -1;
             e["brazo" + L] = { lado: 0.16 + 0.03 * Math.sin(t * 0.8 + ph + s2), frente: 0.1 + 0.04 * Math.sin(t * 0.55 + ph * s2), codo: 0.42 + 0.06 * Math.sin(t * 0.7 + ph), hacia: [0, -1, 0.3], k: 1 };
             if (!e["mano" + L]) e["mano" + L] = { relajada: 1 }; } }
