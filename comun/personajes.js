@@ -140,7 +140,7 @@
     ws.forEach((w, i) => { const f = fonemas(w.word), pesos = f.map((v) => ("AEIOU".includes(v) ? 1.5 : 1)), tot = pesos.reduce((a, b) => a + b, 0);
       const ant = ws[i - 1], sig = ws[i + 1];
       if (!ant || w.start - ant.end > 0.18) K.push({ t: w.start - 0.07, v: VISEMAS.REPOSO });
-      let acc = 0; f.forEach((v, j) => { const c = w.start + (w.end - w.start) * (acc + pesos[j] / 2) / tot; acc += pesos[j]; K.push({ t: c, v: VISEMAS[v] }); });
+      let acc = 0; f.forEach((v, j) => { const c = w.start + (w.end - w.start) * (acc + pesos[j] / 2) / tot; acc += pesos[j]; K.push({ t: c - 0.04, v: VISEMAS[v] }); });   // anticipación (16 nov 2026): la boca llega a cada forma 0,04 s antes del sonido
       if (!sig || sig.start - w.end > 0.18) K.push({ t: w.end + 0.06, v: VISEMAS.REPOSO }); });
     if (!K.length) return () => null;
     const t0 = K[0].t, t1 = K[K.length - 1].t;
