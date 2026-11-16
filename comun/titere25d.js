@@ -348,7 +348,7 @@
       CF("M50 58 C 50 98 36 130 16 150", BARBA, T_(C.peloL, 7, 0.85), gC, corta);
       CF("M-8 90 L -6 128 M 14 90 L 12 126", BARBA, T_(C.peloS, 5, 0.6), gC, corta);
     }
-    const BARBAS = barba ? CABF.filter((f) => f.prof === BARBA).map((f) => f.e) : [];   // para mecer la barba con la inercia
+    let ULT_CAB = null;   // dónde quedó la cabeza en el fotograma anterior (la inercia de barba y melena se calcula antes de dibujarlas)
     // boca: interior (más claro con barba, para que se lea sobre el pelo oscuro), dientes de arriba y lengua recortados por ella,
     // y con barba un contorno de labio de color piel; la forma la dan la emoción, la voz y los visemas (abre, ancho, dientes)
     const labios = () => { const so = EXP.sonrisa, ab = EXP.abre, an = 12 * EXP.ancho, arriba = 50.5 + 4 * so - ab * (4 + 2 * Math.max(0, so));
@@ -521,6 +521,11 @@
       // EXPRESIONES DIBUJADAS (fase 4): una emoción del personaje puede llevar la cara retocada a mano (emociones[n].dibujo, hecha de
       // frente); entra con el peso de la emoción (su deslizador de intensidad) y, al girar la cabeza, lo de los lados se estrecha con ella
       const exD = Object.entries(PESOS_CARA).map(([n, w]) => [(op.emociones || {})[n]?.dibujo, w]).filter((x) => x[0] && x[1] > 0.001), kx = Math.max(0, Math.cos(a));
+      // INERCIA de barba y melena: se DOBLAN desde la raíz (la barba desde la quijada, la melena desde la altura de las orejas): arriba no
+      // se mueven y cuanto más abajo más se mecen. Antes giraban enteras alrededor del centro de la cara y se veía fatal (16 nov 2026)
+      const inC = ULT_CAB ? inercia("cabeza", ULT_CAB[0] + MUNDO[0], ULT_CAB[1] + MUNDO[1], 0.3, 0.26, 2.1) : { th: 0 }, thC = Math.max(-0.4, Math.min(0.4, inC.th));
+      const doblar = (pts, y0, largo, k) => { if (Math.abs(thC) < 0.002) return pts; return pts.map(([x, y]) => { const yl = y - c[1] - y0; if (yl <= 0) return [x, y];
+        const t = Math.min(1.3, yl / largo), dx = Math.tan(thC) * yl * t * k; return [x - dx, y - Math.abs(dx) * 0.18 * t]; }); };
       for (const fz of CABF) {
         const aa = fz.prof.ojo ? aOjo : a, pr = fz.prof;
         // OREJAS: un disco que mira hacia el lado; al girar se DESPLAZA con la cabeza (su centro sigue el cráneo) pero no se aplasta:
@@ -553,7 +558,8 @@
           return [c[0] + xr, c[1] + y + TILT_H * zr * (1 - w) + EXP.miraY * 9 * Math.min(1, pr.k || 0) * (1 - w)]; });
         for (const [cc, w] of corrC) { const dd = cc.d[fz._ci]; if (dd && dd.length === pts.length) for (let k = 0; k < pts.length; k++) { pts[k][0] += w * dd[k][0]; pts[k][1] += w * dd[k][1]; } }
         for (const [ex, w] of exD) { const dd = ex[fz._ci]; if (dd && dd.length === pts.length) for (let k = 0; k < pts.length; k++) { pts[k][0] += w * kx * dd[k][0]; pts[k][1] += w * dd[k][1]; } }
-        const d = escribir(fz.cmds, pts); fz.e.setAttribute("d", d);
+        const ptsI = pr === BARBA ? doblar(pts, 30, 140, 1) : fz.e.parentNode === gMelena ? doblar(pts, 0, 210, 1.3) : pts;
+        const d = escribir(fz.cmds, ptsI); fz.e.setAttribute("d", d);
         if (fz.e === caraF) clipCara.setAttribute("d", d);
         if (fz.e._copia) fz.e._copia.setAttribute("d", d);
         if (fz.cat) fz.e.setAttribute("visibility", OCULTO.has(fz.cat) ? "hidden" : "visible");
@@ -893,10 +899,8 @@
       gC.setAttribute("transform", `translate(${f1(xc)} ${f1(yc)}) rotate(${f1(ladeo)} 0 ${f1(78 * KHp)}) scale(${f1(KHp * 1000) / 1000}) translate(${f1(-cc[0])} ${f1(-cc[1])})`);
       const ah = aH * KGIRO, zrDe = (x, z) => -x * Math.sin(ah) + z * Math.cos(ah);
       lados.forEach((o) => { o.oreja.setAttribute("opacity", rampa(zrDe(o.sg * 58, -6), 3, 18).toFixed(2)); o.patilla.setAttribute("opacity", rampa(zrDe(o.sg * 54, 6), -4, 6).toFixed(2)); });
-      // la barba se mece desde la barbilla y la melena desde la coronilla (más suelta), con la inercia de la cabeza
-      const inC = inercia("cabeza", xc + MUNDO[0], yc + MUNDO[1], 0.3, 0.26, 2.1), gIn = (Math.max(-0.35, Math.min(0.35, inC.th)) * 180) / Math.PI;
-      for (const b of BARBAS) if (Math.abs(gIn) > 0.05) b.setAttribute("transform", `rotate(${f1(gIn)} ${f1(cc[0])} ${f1(cc[1] + 30)})`); else b.removeAttribute("transform");
-      gMelena.setAttribute("transform", gC.getAttribute("transform") + (Math.abs(gIn) > 0.05 ? ` rotate(${f1(gIn * 1.4)} ${f1(cc[0])} ${f1(cc[1] - 30)})` : "")); gMelena.setAttribute("display", oculto.has("melena") ? "none" : "inline");
+      ULT_CAB = [xc, yc];   // para la inercia de barba y melena del fotograma siguiente
+      gMelena.setAttribute("transform", gC.getAttribute("transform")); gMelena.setAttribute("display", oculto.has("melena") ? "none" : "inline");
       const aCab = espaldas ? -aDet * KGIRO : aH * KGIRO;
       for (const P of PIEZAS) { const pz = P.pz; if (pz.hueso !== "cabeza") continue;
         const sil = pz.modo === "silueta", pf = pz.prof ?? (sil ? 0 : PROF0.cabeza), cara = espaldas ? -1 : 1;
