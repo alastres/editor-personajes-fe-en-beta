@@ -667,10 +667,14 @@
         const k = cl(hund / 70); return { y: tope, lv: Object.assign({}, lv, { A: lv.A * (1 + 0.32 * k), B: lv.B * (1 + 0.3 * k) }) }; };
       // la tela de abajo se mece con RETRASO respecto al vaivén del cuerpo (va detrás, como la tela de verdad) y sube con las rodillas
       const meceS = 4.5 * A * Math.sin(2 * Math.PI * p - 1.1), meceF = 3 * A * Math.sin(4 * Math.PI * p - 1.4);
+      // INERCIA DEL VESTIDO / BAJO DE LA TÚNICA (16 nov 2026): leve; se queda atrás al arrancar o girar y se pasa al frenar
+      const qCad = PR(W(sway, -150 + bob, 0, aCad)), inF = inercia("falda", qCad[0] + MUNDO[0], qCad[1] + MUNDO[1], 0.28, 0.3, 1.6), dxF = -Math.sin(Math.max(-0.5, Math.min(0.5, inF.th))) * (vestido ? 34 : 24);
       const dyB = (s, lv) => (lv.bajo ? -lerp(bajoDy[-1], bajoDy[1], cl((s / lv.A + 1) / 2)) : lv.y > -150 ? -0.4 * lerp(bajoDy[-1], bajoDy[1], cl((s / lv.A + 1) / 2)) : 0);
       const anillos = NIV.map((lv0) => { const { y, lv } = suelo(lv0), abajo = lv.bajo ? 1 : lv.y > -192 ? 0.35 : 0;
         const ladeo = lv.y < -192 ? Math.max(-0.35, Math.min(0.35, Math.atan((lean(lv.y - 8) - lean(lv.y + 8)) / 16) * 0.9)) : 0;   // la pendiente de la espalda a esa altura (como mucho 20°)
-        return anillo(lv, angNiv(lv.k), { s: sway + meceS * abajo, y, f: (lv.y > -192 ? lean(lv.y) * 0.15 : lean(lv.y)) + meceF * abajo, ladeo }, df, dyB); }), ext = anillos.map(extremos);   // por debajo de la cadera la tela no se inclina con el torso
+        // inercia del bajo (16 nov 2026): desplazamiento horizontal en pantalla (dxF) pasado a s/f del anillo para que solo mueva en x
+        const aN = angNiv(lv.k), ki = lv.bajo ? 1 : lv.y > -192 ? 0.4 : 0, dxI = dxF * ki;
+        return anillo(lv, aN, { s: sway + meceS * abajo + dxI * Math.cos(aN), y, f: (lv.y > -192 ? lean(lv.y) * 0.15 : lean(lv.y)) + meceF * abajo + dxI * Math.sin(aN), ladeo }, df, dyB); }), ext = anillos.map(extremos);   // por debajo de la cadera la tela no se inclina con el torso
       const izq = anillos.map((r, i) => r[ext[i][0]].q), der = anillos.map((r, i) => r[ext[i][1]].q);
       const nB = anillos.length - 1, arco = arcoDelantero(anillos[nB], ext[nB][0], ext[nB][1]);
       // contrapicado: el borde de la silueta es el arco de ATRÁS del bajo y se ve el hueco de dentro con las piernas
@@ -738,9 +742,11 @@
         // brazo y debe dibujarse encima; antes era una sola pieza y la piel del antebrazo quedaba siempre DEBAJO: la mano flotaba
         B.manga.setAttribute("d", `M${o2(S0, 22 * kH, 0)} L ${o2(E0, RE, 0)} L ${o2(E0, -RE, 0)} L ${o2(S0, -22 * kH, 0)} Q ${o2(S0, 0, -30 * kH)} ${o2(S0, 22 * kH, 0)} Z `
           + `M${f1(E0[0] + RE)} ${f1(E0[1])} A ${RE} ${RE} 0 1 0 ${f1(E0[0] - RE)} ${f1(E0[1])} A ${RE} ${RE} 0 1 0 ${f1(E0[0] + RE)} ${f1(E0[1])} Z`);
-        B.mangaInf.setAttribute("d", `M${o3(E0, RE, 0)} L ${o3(Cp, RP, 0)} Q ${o3(Cp, 0, 9 * kU)} ${o3(Cp, -RP, 0)} L ${o3(E0, -RE, 0)} Z `
+        // INERCIA DE LA MANGA (16 nov 2026): la boca de la manga se queda un poco atrás cuando el brazo acelera y se pasa al pararse
+        const inM = inercia("manga" + sg, Cp[0] + MUNDO[0], Cp[1] + MUNDO[1], 0.32, 0.28, 1.4), dxM = -Math.sin(Math.max(-0.5, Math.min(0.5, inM.th))) * 16 * kU, CpI = [Cp[0] + dxM, Cp[1] + Math.abs(dxM) * 0.25];
+        B.mangaInf.setAttribute("d", `M${o3(E0, RE, 0)} L ${o3(CpI, RP, 0)} Q ${o3(CpI, 0, 9 * kU)} ${o3(CpI, -RP, 0)} L ${o3(E0, -RE, 0)} Z `
           + `M${f1(E0[0] + RE)} ${f1(E0[1])} A ${RE} ${RE} 0 1 0 ${f1(E0[0] - RE)} ${f1(E0[1])} A ${RE} ${RE} 0 1 0 ${f1(E0[0] + RE)} ${f1(E0[1])} Z`);   // con el codo entero: sin hueco por donde asome la piel
-        B.puno.setAttribute("d", `M${o3(Cp, RP - 4, -3)} Q ${o3(Cp, 0, 5)} ${o3(Cp, -RP + 4, -3)}`);
+        B.puno.setAttribute("d", `M${o3(CpI, RP - 4, -3)} Q ${o3(CpI, 0, 5)} ${o3(CpI, -RP + 4, -3)}`);
         const lado = pp[0] > 0 ? 1 : -1;
         const lado2 = p2[0] > 0 ? 1 : -1, doblado = d2[0] * dd[0] + d2[1] * dd[1] < 0.8;   // con el codo doblado, cada tramo lleva su propio filo
         B.filo.setAttribute("d", `M${o2(S0, 19 * lado, 2)} L ${o2(E0, 23 * lado, doblado ? -6 : 0)}`);
