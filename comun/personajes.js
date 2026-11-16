@@ -135,27 +135,13 @@
       if (v) out.push(v); }
     return out.length ? out : ["A"];
   }
-  // LABIOS PULIDOS (16 nov 2026), como lo hace un animador y no letra a letra:
-  //  · anticipación: la boca llega a cada forma 0,04 s ANTES del sonido (el ojo ve la boca antes de oír la sílaba);
-  //  · coarticulación: las consonantes que no cierran los labios (L, K, S) toman la forma de las vocales vecinas y solo la tiñen;
-  //  · las vocales cortas abren menos (en el habla rápida la mandíbula no llega al fondo en cada sílaba);
-  //  · nunca dos formas a menos de 0,06 s: se queda la que se ve (cierre M/B/P > F/V > vocal > resto). Antes la boca «tartamudeaba».
-  const PRIO = { REPOSO: 5, MBP: 4, FV: 3, A: 2, E: 2, I: 2, O: 2, U: 2, L: 1, K: 1, S: 1 };
   function visemas(palabras) {
-    const K = [], ws = (palabras || []).filter((w) => w && w.end > w.start), ADEL = 0.04, MIN = 0.06;
+    const K = [], ws = (palabras || []).filter((w) => w && w.end > w.start);
     ws.forEach((w, i) => { const f = fonemas(w.word), pesos = f.map((v) => ("AEIOU".includes(v) ? 1.5 : 1)), tot = pesos.reduce((a, b) => a + b, 0);
-      const ant = ws[i - 1], sig = ws[i + 1], d = w.end - w.start;
-      if (!ant || w.start - ant.end > 0.18) K.push({ t: w.start - 0.07, n: "REPOSO", v: VISEMAS.REPOSO });
-      let acc = 0; f.forEach((v, j) => { const c = w.start + d * (acc + pesos[j] / 2) / tot, dur = (d * pesos[j]) / tot; acc += pesos[j];
-        const o = Object.assign({}, VISEMAS[v]); if ("AEIOU".includes(v)) o.abre *= Math.max(0.55, Math.min(1, dur / 0.11));
-        K.push({ t: c - ADEL, n: v, v: o }); });
-      if (!sig || sig.start - w.end > 0.18) K.push({ t: w.end + 0.06, n: "REPOSO", v: VISEMAS.REPOSO }); });
-    const voc = (k) => k && "AEIOU".includes(k.n);
-    K.forEach((k, i) => { if (PRIO[k.n] !== 1) return; const a = voc(K[i - 1]) && k.t - K[i - 1].t < 0.2 ? K[i - 1].v : null, b = voc(K[i + 1]) && K[i + 1].t - k.t < 0.2 ? K[i + 1].v : null;
-      const vec = a && b ? { abre: (a.abre + b.abre) / 2, ancho: (a.ancho + b.ancho) / 2, dientes: (a.dientes + b.dientes) / 2 } : a || b; if (!vec) return;
-      k.v = { abre: lerp(vec.abre, k.v.abre, 0.4), ancho: lerp(vec.ancho, k.v.ancho, 0.4), dientes: lerp(vec.dientes, k.v.dientes, 0.7) }; });
-    for (let i = 1; i < K.length; ) { if (K[i].t - K[i - 1].t >= MIN) { i++; continue; }
-      const quita = PRIO[K[i].n] > PRIO[K[i - 1].n] ? i - 1 : i; K.splice(quita, 1); if (i > 1) i--; }
+      const ant = ws[i - 1], sig = ws[i + 1];
+      if (!ant || w.start - ant.end > 0.18) K.push({ t: w.start - 0.07, v: VISEMAS.REPOSO });
+      let acc = 0; f.forEach((v, j) => { const c = w.start + (w.end - w.start) * (acc + pesos[j] / 2) / tot; acc += pesos[j]; K.push({ t: c, v: VISEMAS[v] }); });
+      if (!sig || sig.start - w.end > 0.18) K.push({ t: w.end + 0.06, v: VISEMAS.REPOSO }); });
     if (!K.length) return () => null;
     const t0 = K[0].t, t1 = K[K.length - 1].t;
     return (u) => { if (u <= t0 || u >= t1) return null;
