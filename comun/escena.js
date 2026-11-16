@@ -529,9 +529,12 @@
         if (mi) { const ojo = A.wp?.cabeza || [X0, Y0 - 520 * esc0];
           const dir = (k) => { if (!k || !k.a || k.a === "nada") return null; if (k.a === "camara") return { yaw: 0, y: 0 };
             const w = puntoMundo(k.a === "habla" ? quienHabla(t, a.id) : k.a, "cabeza"); return w ? { yaw: Math.atan2(w[0] - ojo[0], 260), y: Math.max(-0.8, Math.min(0.8, (w[1] - ojo[1]) / 420)) } : null; };
-          const d1 = dir(mi.k), d0 = dir(mi.ant), d = d1 && d0 && mi.f < 1 ? { yaw: lerp(d0.yaw, d1.yaw, mi.f), y: lerp(d0.y, d1.y, mi.f) } : d1 || d0, w = d1 ? (d0 ? 1 : mi.f) : (d0 ? 1 - mi.f : 0);
-          if (d && w > 0.001) { const lim = (v, m) => Math.max(-m, Math.min(m, v)), rel = lim(d.yaw - e.torso, rad(65)), relO = lim(d.yaw - e.torso, rad(85));
-            e.cabeza = lerp(e.cabeza, e.torso + rel, w); e.ojos = lerp(e.ojos, e.torso + relO, w); e.miraY = lerp(e.miraY || 0, d.y, w); } }
+          // los OJOS saltan primero al nuevo objetivo (0,12 s) y la CABEZA los sigue un poco después (0,42 s); antes iban juntos como una torreta
+          const d1 = dir(mi.k), d0 = dir(mi.ant), r0 = t - mi.k.t, fO = suave(cl(r0 / 0.12)), fH = suave(cl((r0 - 0.04) / 0.42));
+          const mezclaM = (f) => ({ d: d1 && d0 && f < 1 ? { yaw: lerp(d0.yaw, d1.yaw, f), y: lerp(d0.y, d1.y, f) } : d1 || d0, w: d1 ? (d0 ? 1 : f) : (d0 ? 1 - f : 0) });
+          const MH = mezclaM(fH), MO = mezclaM(fO), lim = (v, m) => Math.max(-m, Math.min(m, v));
+          if (MH.d && MH.w > 0.001) { e.cabeza = lerp(e.cabeza, e.torso + lim(MH.d.yaw - e.torso, rad(65)), MH.w); e.miraY = lerp(e.miraY || 0, MH.d.y, MH.w); }
+          if (MO.d && MO.w > 0.001) e.ojos = lerp(e.ojos, e.torso + lim(MO.d.yaw - e.torso, rad(85)), MO.w); }
         if (loco) { const lo = loco.ac.locomocion; Object.assign(e, { amp: lo.amp, correr: lo.correr || 0, fase: (t - loco.t0) * (lo.cad || (lo.correr ? 1.45 : 0.95)) }); }
         // forma de andar del actor: zancada (más larga = menos pasos y más amplios) y estilo (cansado, alegre, con prisa, sigiloso)
         if (anda > 0.02 && !e.amp) { const est = EST, zz = window.Andares ? (est.zancada ?? 1) : (a.andar?.zancada || 1) * (est.zancada || 1);
@@ -551,6 +554,7 @@
         // y en los instantes que pida la acción (ac.parpadeos, en segundos desde su inicio). Antes era un reloj fijo cada 3,4 s.
         { const extra = []; const rk = [...(a.recorrido || [])].sort((x, y) => x.t - y.t);   // parpadeo al empezar a girar (más de 30°)
           for (let i = 0; i < rk.length - 1; i++) if (rk[i].t > 0.05 && Math.abs(((rk[i + 1].giro ?? 0) - (rk[i].giro ?? 0) + 540) % 360 - 180) > 30) extra.push(rk[i].t + 0.03);
+          for (const k of a.mirar || []) if (k.t > 0.05) extra.push(k.t + 0.02);   // parpadeo al cambiar de sitio la mirada
           for (const b of a.bloques || []) { if (b.t > 0.05) extra.push(b.t + 0.04); const ac = Personajes.buscarAccion(A.j, b.accion); for (const p of ac?.parpadeos || []) extra.push(b.t + p - (b.desde || 0)); }
           e.parpadeo = parpadeoEn(t, a.id, extra); }
         // hablar: si un audio de la escena es de este actor, su boca sigue la envolvente (30 valores por segundo, 0…1)
