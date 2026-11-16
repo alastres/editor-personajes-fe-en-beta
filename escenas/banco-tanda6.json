@@ -1,0 +1,50 @@
+{
+  "id": "banco-tanda6",
+  "nombre": "Banco: alabar, saltar de alegría y caer de rodillas",
+  "duracion": 10.5,
+  "fondo": {
+    "tipo": "alba"
+  },
+  "camara": [
+    {
+      "t": 0,
+      "x": 0,
+      "y": -380,
+      "zoom": 1.5
+    }
+  ],
+  "actores": [
+    {
+      "id": "pedro",
+      "personaje": "pedro",
+      "escala": 1,
+      "recorrido": [
+        {
+          "t": 0,
+          "x": 0,
+          "p": 0.1,
+          "giro": 25
+        }
+      ],
+      "bloques": [
+        {
+          "t": 0.4,
+          "accion": "alabar",
+          "dur": 2.8
+        },
+        {
+          "t": 3.6,
+          "accion": "saltar-alegria",
+          "dur": 2.4
+        },
+        {
+          "t": 6.6,
+          "accion": "caer-rodillas",
+          "dur": 3.9
+        }
+      ]
+    }
+  ],
+  "textos": [],
+  "audios": []
+}

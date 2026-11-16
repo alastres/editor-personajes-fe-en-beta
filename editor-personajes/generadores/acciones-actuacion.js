@@ -186,4 +186,33 @@ A.abrazar = { id: "abrazar", nombre: "Abrazar (cuerpo; brazos con agarra)", dura
     notas: "mira abajo (0,2) · baja (0,75) · se hunde un poco y se asienta (1,05)",
     claves: [k(0, {}), k(0.2, { miraY: 0.4, agacha: 0.08 }, "suave"), k(0.75, Object.assign({}, abajo, { agacha: 1.48, inclina: -0.05 }), "frena"), k(1.05, abajo, "suave"), ...esperaViva(1.05, 8, abajo, 0.9)] }; }
 
+// ======================= TANDA 6 (16 nov 2026): alabar, saltar de alegría y caer de rodillas =======================
+// (las manos del títere llegan como mucho a la altura de la cabeza: los brazos «al cielo» van en V, hacia fuera y arriba)
+{ const V = (lado = 2.4, fr = 0.4, codo = 0.3) => Object.assign(brazos("Der", lado, fr, codo, -0.3, { abierta: 1 }, "adelante"), brazos("Izq", lado, fr, codo, -0.3, { abierta: 1 }, "adelante"));
+  const arriba = Object.assign({ miraY: -0.5, estira: 0.015, cara: { alegre: 0.8 } }, V());
+  A.alabar = { id: "alabar", nombre: "Alabar (brazos al cielo)", duracion: 8, bucle: false, retraso: 0.3, locomocion: { amp: 0 }, parpadeos: [0.12],
+    notas: "los brazos bajan un poco (0,2) · suben en V pasándose (0,55) · se asientan (0,85) · mirada arriba y mecerse",
+    claves: [k(0, {}), k(0.2, Object.assign({ agacha: 0.06, miraY: 0.1 }, brazos("Der", 0.1, 0.15, 0.6, -0.3, { relajada: 1 }, null), brazos("Izq", 0.1, 0.15, 0.6, -0.3, { relajada: 1 }, null)), "frena"),
+      k(0.55, Object.assign({}, arriba, { estira: 0.035, miraY: -0.6, cara: { alegre: 0.9 } }, V(2.55, 0.45, 0.2)), "suave"), k(0.85, arriba),
+      k(2.2, Object.assign({}, arriba, { ladeo: 3 }, V(2.35, 0.42, 0.35))), k(3.6, Object.assign({}, arriba, { ladeo: -2 }, V(2.45, 0.38, 0.28))), k(5.0, Object.assign({}, arriba, { ladeo: 2.5 }, V(2.38, 0.44, 0.33))),
+      k(6.5, Object.assign({}, arriba, { ladeo: -1.5 })), k(8, arriba)] };
+  // SALTAR DE ALEGRÍA: se agacha con los brazos atrás, despega estirándose con los brazos en V, encoge los pies arriba, cae amortiguando y se asienta
+  A["saltar-alegria"] = { id: "saltar-alegria", nombre: "Saltar de alegría", duracion: 2.4, bucle: false, retraso: 0.2, locomocion: { amp: 0 }, parpadeos: [0.05],
+    notas: "se agacha (0,25) · despega (0,45) · arriba con los pies encogidos (0,7) · cae y se aplasta un poco (0,95) · se asienta (1,25)",
+    claves: [k(0, { cara: { alegre: 0.4 } }),
+      k(0.25, Object.assign({ agacha: 0.55, inclina: 0.06, miraY: 0.05, cara: { alegre: 0.7 } }, brazos("Der", 0.35, -0.45, 0.3, -0.3, { relajada: 1 }, null), brazos("Izq", 0.35, -0.45, 0.3, -0.3, { relajada: 1 }, null)), "acelera"),
+      k(0.45, Object.assign({ agacha: 0, estira: 0.09, altura: 35, miraY: -0.3, cara: { risa: 0.7, alegre: 0.5 } }, V(2.2, 0.35, 0.3)), "frena"),
+      k(0.7, Object.assign({ altura: 115, estira: 0.02, pieIzqAlto: 28, pieDerAlto: 28, miraY: -0.35, cara: { risa: 0.9 } }, V(2.5, 0.4, 0.25)), "acelera"),
+      k(0.95, Object.assign({ altura: 0, agacha: 0.45, estira: -0.05, inclina: 0.04, cara: { risa: 0.6, alegre: 0.6 } }, V(1.4, 0.45, 0.5)), "frena"),
+      k(1.25, Object.assign({ agacha: 0.04, estira: 0, cara: { alegre: 1 } }, brazos("Der", 0.6, 0.3, 0.8, -0.3, { abierta: 0.6, relajada: 0.4 }, null), brazos("Izq", 0.6, 0.3, 0.8, -0.3, { abierta: 0.6, relajada: 0.4 }, null)), "suave"),
+      k(2.4, { cara: { alegre: 0.9 }, ladeo: 2 })] }; }
+// CAER DE RODILLAS (desesperación, rendirse): un respingo pequeño, cae con la gravedad, rebota un poco al tocar el suelo y se queda hundido
+{ const abajo = Object.assign({ agacha: 1.55, pieIzqFrente: -90, pieDerFrente: -90, inclina: -0.04, miraY: 0.55, hombros: -7, cara: { triste: 1 } },
+    brazos("Der", 0.3, 0.2, 0.4, -0.3, { relajada: 1 }, null), brazos("Izq", 0.3, 0.2, 0.4, -0.3, { relajada: 1 }, null));
+  A["caer-rodillas"] = { id: "caer-rodillas", nombre: "Caer de rodillas (desesperación)", duracion: 8, bucle: false, retraso: 0.35, locomocion: { amp: 0 }, parpadeos: [0.1, 0.62],
+    notas: "respingo (0,15) · cae acelerando (0,55) · rebota al tocar (0,7) · hundido, los hombros caídos",
+    claves: [k(0, {}), k(0.15, { estira: 0.025, miraY: -0.1, cara: { sorpresa: 0.3, triste: 0.4 } }, "acelera"),
+      k(0.55, Object.assign({}, abajo, { agacha: 1.66, inclina: 0.02, hombros: -3 }), "frena"), k(0.72, Object.assign({}, abajo, { agacha: 1.5 }), "suave"),
+      k(1.0, abajo), ...esperaViva(1.0, 8, abajo, 1.3)] }; }
+
 for (const a of Object.values(A)) { fs.writeFileSync(path.join(DIR, a.id + ".json"), JSON.stringify(a, null, 2) + "\n"); console.log("acción", a.id, a.claves.length, "claves"); }

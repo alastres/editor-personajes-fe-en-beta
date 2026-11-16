@@ -1,0 +1,186 @@
+{
+  "id": "saltar-alegria",
+  "nombre": "Saltar de alegría",
+  "duracion": 2.4,
+  "bucle": false,
+  "retraso": 0.2,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    0.05
+  ],
+  "notas": "se agacha (0,25) · despega (0,45) · arriba con los pies encogidos (0,7) · cae y se aplasta un poco (0,95) · se asienta (1,25)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "cara": {
+          "alegre": 0.4
+        }
+      }
+    },
+    {
+      "t": 0.25,
+      "pose": {
+        "agacha": 0.55,
+        "inclina": 0.06,
+        "miraY": 0.05,
+        "cara": {
+          "alegre": 0.7
+        },
+        "bDerK": 1,
+        "bDerLado": 0.35,
+        "bDerFrente": -0.45,
+        "bDerCodo": 0.3,
+        "bDerHacia": -0.3,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.35,
+        "bIzqFrente": -0.45,
+        "bIzqCodo": 0.3,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "relajada": 1
+        }
+      },
+      "curva": "acelera"
+    },
+    {
+      "t": 0.45,
+      "pose": {
+        "agacha": 0,
+        "estira": 0.09,
+        "altura": 35,
+        "miraY": -0.3,
+        "cara": {
+          "risa": 0.7,
+          "alegre": 0.5
+        },
+        "bDerK": 1,
+        "bDerLado": 2.2,
+        "bDerFrente": 0.35,
+        "bDerCodo": 0.3,
+        "bDerHacia": -0.3,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "adelante",
+        "bIzqK": 1,
+        "bIzqLado": 2.2,
+        "bIzqFrente": 0.35,
+        "bIzqCodo": 0.3,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "adelante"
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.7,
+      "pose": {
+        "altura": 115,
+        "estira": 0.02,
+        "pieIzqAlto": 28,
+        "pieDerAlto": 28,
+        "miraY": -0.35,
+        "cara": {
+          "risa": 0.9
+        },
+        "bDerK": 1,
+        "bDerLado": 2.5,
+        "bDerFrente": 0.4,
+        "bDerCodo": 0.25,
+        "bDerHacia": -0.3,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "adelante",
+        "bIzqK": 1,
+        "bIzqLado": 2.5,
+        "bIzqFrente": 0.4,
+        "bIzqCodo": 0.25,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "adelante"
+      },
+      "curva": "acelera"
+    },
+    {
+      "t": 0.95,
+      "pose": {
+        "altura": 0,
+        "agacha": 0.45,
+        "estira": -0.05,
+        "inclina": 0.04,
+        "cara": {
+          "risa": 0.6,
+          "alegre": 0.6
+        },
+        "bDerK": 1,
+        "bDerLado": 1.4,
+        "bDerFrente": 0.45,
+        "bDerCodo": 0.5,
+        "bDerHacia": -0.3,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "adelante",
+        "bIzqK": 1,
+        "bIzqLado": 1.4,
+        "bIzqFrente": 0.45,
+        "bIzqCodo": 0.5,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "adelante"
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 1.25,
+      "pose": {
+        "agacha": 0.04,
+        "estira": 0,
+        "cara": {
+          "alegre": 1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.6,
+        "bDerFrente": 0.3,
+        "bDerCodo": 0.8,
+        "bDerHacia": -0.3,
+        "mDer": {
+          "abierta": 0.6,
+          "relajada": 0.4
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.6,
+        "bIzqFrente": 0.3,
+        "bIzqCodo": 0.8,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "abierta": 0.6,
+          "relajada": 0.4
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 2.4,
+      "pose": {
+        "cara": {
+          "alegre": 0.9
+        },
+        "ladeo": 2
+      }
+    }
+  ]
+}
