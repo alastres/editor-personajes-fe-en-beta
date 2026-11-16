@@ -197,15 +197,15 @@ A.abrazar = { id: "abrazar", nombre: "Abrazar (cuerpo; brazos con agarra)", dura
       k(2.2, Object.assign({}, arriba, { ladeo: 3 }, V(2.35, 0.42, 0.35))), k(3.6, Object.assign({}, arriba, { ladeo: -2 }, V(2.45, 0.38, 0.28))), k(5.0, Object.assign({}, arriba, { ladeo: 2.5 }, V(2.38, 0.44, 0.33))),
       k(6.5, Object.assign({}, arriba, { ladeo: -1.5 })), k(8, arriba)] };
   // SALTAR DE ALEGRÍA: se agacha con los brazos atrás, despega estirándose con los brazos en V, encoge los pies arriba, cae amortiguando y se asienta
-  A["saltar-alegria"] = { id: "saltar-alegria", nombre: "Saltar de alegría", duracion: 2.4, bucle: false, retraso: 0.2, locomocion: { amp: 0 }, parpadeos: [0.05],
-    notas: "se agacha (0,25) · despega (0,45) · arriba con los pies encogidos (0,7) · cae y se aplasta un poco (0,95) · se asienta (1,25)",
+  A["saltar-alegria"] = { id: "saltar-alegria", nombre: "Saltar de alegría", duracion: 2.55, bucle: false, retraso: 0.2, locomocion: { amp: 0 }, parpadeos: [0.05],
+    notas: "se agacha (0,4; después de la mezcla de entrada) · despega (0,6) · arriba (0,85) · cae y se aplasta (1,1) · se asienta (1,4)",
     claves: [k(0, { cara: { alegre: 0.4 } }),
-      k(0.25, Object.assign({ agacha: 0.55, inclina: 0.06, miraY: 0.05, cara: { alegre: 0.7 } }, brazos("Der", 0.35, -0.45, 0.3, -0.3, { relajada: 1 }, null), brazos("Izq", 0.35, -0.45, 0.3, -0.3, { relajada: 1 }, null)), "acelera"),
-      k(0.45, Object.assign({ agacha: 0, estira: 0.09, altura: 35, miraY: -0.3, cara: { risa: 0.7, alegre: 0.5 } }, V(2.2, 0.35, 0.3)), "frena"),
-      k(0.7, Object.assign({ altura: 115, estira: 0.02, pieIzqAlto: 28, pieDerAlto: 28, miraY: -0.35, cara: { risa: 0.9 } }, V(2.5, 0.4, 0.25)), "acelera"),
-      k(0.95, Object.assign({ altura: 0, agacha: 0.45, estira: -0.05, inclina: 0.04, cara: { risa: 0.6, alegre: 0.6 } }, V(1.4, 0.45, 0.5)), "frena"),
-      k(1.25, Object.assign({ agacha: 0.04, estira: 0, cara: { alegre: 1 } }, brazos("Der", 0.6, 0.3, 0.8, -0.3, { abierta: 0.6, relajada: 0.4 }, null), brazos("Izq", 0.6, 0.3, 0.8, -0.3, { abierta: 0.6, relajada: 0.4 }, null)), "suave"),
-      k(2.4, { cara: { alegre: 0.9 }, ladeo: 2 })] }; }
+      k(0.4, Object.assign({ agacha: 0.8, inclina: 0.08, miraY: 0.05, cara: { alegre: 0.7 } }, brazos("Der", 0.35, -0.45, 0.3, -0.3, { relajada: 1 }, null), brazos("Izq", 0.35, -0.45, 0.3, -0.3, { relajada: 1 }, null)), "acelera"),
+      k(0.6, Object.assign({ agacha: 0, estira: 0.09, altura: 35, miraY: -0.3, cara: { risa: 0.7, alegre: 0.5 } }, V(2.2, 0.35, 0.3)), "frena"),
+      k(0.85, Object.assign({ altura: 115, estira: 0.02, pieIzqAlto: 28, pieDerAlto: 28, miraY: -0.35, cara: { risa: 0.9 } }, V(2.5, 0.4, 0.25)), "acelera"),
+      k(1.1, Object.assign({ altura: 0, agacha: 0.45, estira: -0.05, inclina: 0.04, cara: { risa: 0.6, alegre: 0.6 } }, V(1.4, 0.45, 0.5)), "frena"),
+      k(1.4, Object.assign({ agacha: 0.04, estira: 0, cara: { alegre: 1 } }, brazos("Der", 0.6, 0.3, 0.8, -0.3, { abierta: 0.6, relajada: 0.4 }, null), brazos("Izq", 0.6, 0.3, 0.8, -0.3, { abierta: 0.6, relajada: 0.4 }, null)), "suave"),
+      k(2.55, { cara: { alegre: 0.9 }, ladeo: 2 })] }; }
 // CAER DE RODILLAS (desesperación, rendirse): un respingo pequeño, cae con la gravedad, rebota un poco al tocar el suelo y se queda hundido
 { const abajo = Object.assign({ agacha: 1.55, pieIzqFrente: -90, pieDerFrente: -90, inclina: -0.04, miraY: 0.55, hombros: -7, cara: { triste: 1 } },
     brazos("Der", 0.3, 0.2, 0.4, -0.3, { relajada: 1 }, null), brazos("Izq", 0.3, 0.2, 0.4, -0.3, { relajada: 1 }, null));

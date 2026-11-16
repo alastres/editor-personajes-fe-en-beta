@@ -485,8 +485,12 @@
         for (const b of activos) { const ac = Personajes.buscarAccion(A.j, b.accion); if (!ac) continue; const d = b.dur || 2, m = TRm(b), fin = b.t + d;
           // ACCIÓN SUPERPUESTA en las transiciones (16 nov 2026): la cara y la mirada cambian primero (0,6 × mezcla), el cuerpo después y los
           // brazos y manos llegan los últimos (1,5 × mezcla). Antes todo cambiaba a la vez y las manos caían de golpe.
-          const wDe = (mm) => Math.min(b.t <= 0.001 || mm <= 0 ? 1 : suave(cl((t - b.t) / mm)), t < fin ? 1 : mm <= 0 ? 0 : suave(cl(1 - (t - fin) / mm)));
-          const w = wDe(m), wC = wDe(m * 0.6), wB = wDe(m * 1.5);
+          // la mezcla de ENTRADA solo hace falta si venía de otra acción; si estaba en reposo, la acción ya empieza desde el reposo y una entrada
+          // de 0,3 s se comía más de la mitad de su anticipación (16 nov 2026): entonces entra en 0,08 s
+          const venia = (a.bloques || []).some((o) => o !== b && o.t < b.t && b.t < o.t + (o.dur || 2) + TRm(o) && (o.capa || "todo") === (b.capa || "todo"));
+          const mIn = venia ? m : Math.min(m, 0.08);
+          const wDe = (mm, mi) => Math.min(b.t <= 0.001 || mi <= 0 ? 1 : suave(cl((t - b.t) / mi)), t < fin ? 1 : mm <= 0 ? 0 : suave(cl(1 - (t - fin) / mm)));
+          const w = wDe(m, mIn), wC = wDe(m * 0.6, mIn * 0.6), wB = wDe(m * 1.5, mIn * 1.5);
           if (Math.max(w, wC, wB) <= 0.001) continue;
           const pb = Personajes.accionPose(ac, Math.min(t, fin - 1e-3) - b.t + (b.desde || 0)), capa = b.capa || "todo";
           let pm = w >= 0.999 && wB >= 0.999 && wC >= 0.999 ? pb : Personajes.mezclar(pz, pb, w);
