@@ -1,0 +1,95 @@
+{
+  "id": "banco-inercia",
+  "nombre": "Banco: inercia de barba, pelo y cinto",
+  "duracion": 8,
+  "fondo": {
+    "tipo": "alba"
+  },
+  "camara": [
+    {
+      "t": 0,
+      "x": 0,
+      "y": -400,
+      "zoom": 1.4
+    }
+  ],
+  "actores": [
+    {
+      "id": "pedro",
+      "personaje": "pedro",
+      "escala": 1,
+      "recorrido": [
+        {
+          "t": 0,
+          "x": -700,
+          "p": 0.1,
+          "giro": 80
+        },
+        {
+          "t": 1.6,
+          "x": -150,
+          "p": 0.1,
+          "giro": 80
+        },
+        {
+          "t": 3.0,
+          "x": -150,
+          "p": 0.1,
+          "giro": 80
+        },
+        {
+          "t": 3.5,
+          "x": -150,
+          "p": 0.1,
+          "giro": -60
+        },
+        {
+          "t": 5.0,
+          "x": -150,
+          "p": 0.1,
+          "giro": -60
+        }
+      ],
+      "bloques": [
+        {
+          "t": 5.2,
+          "accion": "saltar-alegria",
+          "dur": 2.5
+        }
+      ]
+    },
+    {
+      "id": "maria",
+      "personaje": "maria-magdalena",
+      "escala": 1,
+      "recorrido": [
+        {
+          "t": 0,
+          "x": 900,
+          "p": 0.15,
+          "giro": -80
+        },
+        {
+          "t": 2.2,
+          "x": 220,
+          "p": 0.15,
+          "giro": -80
+        },
+        {
+          "t": 4,
+          "x": 220,
+          "p": 0.15,
+          "giro": -80
+        },
+        {
+          "t": 4.5,
+          "x": 220,
+          "p": 0.15,
+          "giro": 40
+        }
+      ]
+    }
+  ],
+  "textos": [],
+  "audios": []
+}

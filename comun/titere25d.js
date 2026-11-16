@@ -348,6 +348,7 @@
       CF("M50 58 C 50 98 36 130 16 150", BARBA, T_(C.peloL, 7, 0.85), gC, corta);
       CF("M-8 90 L -6 128 M 14 90 L 12 126", BARBA, T_(C.peloS, 5, 0.6), gC, corta);
     }
+    const BARBAS = barba ? CABF.filter((f) => f.prof === BARBA).map((f) => f.e) : [];   // para mecer la barba con la inercia
     // boca: interior (más claro con barba, para que se lea sobre el pelo oscuro), dientes de arriba y lengua recortados por ella,
     // y con barba un contorno de labio de color piel; la forma la dan la emoción, la voz y los visemas (abre, ancho, dientes)
     const labios = () => { const so = EXP.sonrisa, ab = EXP.abre, an = 12 * EXP.ancho, arriba = 50.5 + 4 * so - ab * (4 + 2 * Math.max(0, so));
@@ -413,6 +414,16 @@
     // de giro según la aceleración horizontal de ese punto (péndulo amortiguado). El tiempo llega en e.t; si salta hacia atrás o más de
     // 0,25 s, la pieza vuelve al reposo (las escenas precalculan el segundo anterior para que el vídeo salga igual en cualquier orden).
     let TT = 0, MUNDO = [0, 0];
+    // INERCIA (16 nov 2026): barba, melena y nudo del cinto se quedan atrás al acelerar o girar y se pasan al frenar. Muelle amortiguado
+    // sobre la aceleración de su punto de apoyo en el mundo (estado entre fotogramas; si el tiempo salta, vuelve al reposo, como la física de piezas).
+    const INER = {};
+    function inercia(id, x, y, rig, amo, peso) {
+      const K = 20 + 380 * rig, Cc = 1 + 14 * amo, Sx = 0.006 * peso; let st = INER[id];
+      if (st && TT === st.t) return st;
+      if (!st || !(TT > st.t) || TT - st.t > 0.25) { st = INER[id] = { t: TT, x, y, vx: 0, th: 0, w: 0 }; return st; }
+      const dt = TT - st.t, vx = (x - st.x) / dt, ax = Math.max(-25000, Math.min(25000, (vx - st.vx) / dt)), n = Math.ceil(dt * 240), h = dt / n;
+      for (let i = 0; i < n; i++) { st.w += (-K * st.th - Cc * st.w + Sx * ax) * h; st.th = Math.max(-0.9, Math.min(0.9, st.th + st.w * h)); }
+      Object.assign(st, { t: TT, x, y, vx }); return st; }
     function fisica(P, ox, oy) {
       const F = P.pz.fisica, st = P.fis, K = 20 + 380 * (F.rigidez ?? 0.4), C = 1 + 14 * (F.amortiguacion ?? 0.35), S = 0.006 * (F.peso ?? 1), x = ox + MUNDO[0], y = oy + MUNDO[1];
       if (st && TT === st.t) return st.th;   // el mismo instante dibujado dos veces: no se reinicia
@@ -674,7 +685,8 @@
       if (moderno) { franja.setAttribute("opacity", (0.5 * deFrente).toFixed(2)); cinto.setAttribute("opacity", 0); cintoL.setAttribute("opacity", 0); }
       const lvC = { y: -266, A: 76, B: 48 }, aC = angNiv(0.45), rC = anillo(lvC, aC, { s: sway, y: bob, f: lean(-266) }, () => 0), eC = extremos(rC), arcoC = arcoDelantero(rC, eC[0], eC[1]);
       cinto.setAttribute("d", "M" + arcoC.map((q) => `${f1(q.q[0])} ${f1(q.q[1])}`).join(" L ")); cintoL.setAttribute("d", "M" + arcoC.map((q) => `${f1(q.q[0])} ${f1(q.q[1] - 5)}`).join(" L "));
-      const kn = W(sway - 30, -266 + bob, 46 + lean(-266), aC), sw = 6 * Math.sin(2 * Math.PI * p - 1) * A;
+      const kn = W(sway - 30, -266 + bob, 46 + lean(-266), aC), knQ = PR(kn), inN = inercia("nudo", knQ[0] + MUNDO[0], knQ[1] + MUNDO[1], 0.22, 0.2, 2.4);
+      const sw = 6 * Math.sin(2 * Math.PI * p - 1) * A + 60 * Math.max(-0.6, Math.min(0.6, inN.th));   // las colas del nudo: vaivén del paso + inercia
       nudo.setAttribute("d", `M${P2(kn)} Q ${P2(add(kn, [sw, 30, 4]))} ${P2(add(kn, [sw * 1.6, 62, 6]))} M${P2(add(kn, [6, 0, 0]))} Q ${P2(add(kn, [12 + sw, 26, 4]))} ${P2(add(kn, [14 + sw * 1.4, 50, 6]))}`);
       // cuello corto y ancho, casi tapado por el escote (la cabeza se apoya baja)
       cuello.setAttribute("d", `M${P2(W(sway, -410 + bob, lean(-410) - 4, aT))} L ${P2(W(sway, -436 + bob, lean(-436), aT))}`);
@@ -881,7 +893,10 @@
       gC.setAttribute("transform", `translate(${f1(xc)} ${f1(yc)}) rotate(${f1(ladeo)} 0 ${f1(78 * KHp)}) scale(${f1(KHp * 1000) / 1000}) translate(${f1(-cc[0])} ${f1(-cc[1])})`);
       const ah = aH * KGIRO, zrDe = (x, z) => -x * Math.sin(ah) + z * Math.cos(ah);
       lados.forEach((o) => { o.oreja.setAttribute("opacity", rampa(zrDe(o.sg * 58, -6), 3, 18).toFixed(2)); o.patilla.setAttribute("opacity", rampa(zrDe(o.sg * 54, 6), -4, 6).toFixed(2)); });
-      gMelena.setAttribute("transform", gC.getAttribute("transform")); gMelena.setAttribute("display", oculto.has("melena") ? "none" : "inline");
+      // la barba se mece desde la barbilla y la melena desde la coronilla (más suelta), con la inercia de la cabeza
+      const inC = inercia("cabeza", xc + MUNDO[0], yc + MUNDO[1], 0.3, 0.26, 2.1), gIn = (Math.max(-0.35, Math.min(0.35, inC.th)) * 180) / Math.PI;
+      for (const b of BARBAS) if (Math.abs(gIn) > 0.05) b.setAttribute("transform", `rotate(${f1(gIn)} ${f1(cc[0])} ${f1(cc[1] + 30)})`); else b.removeAttribute("transform");
+      gMelena.setAttribute("transform", gC.getAttribute("transform") + (Math.abs(gIn) > 0.05 ? ` rotate(${f1(gIn * 1.4)} ${f1(cc[0])} ${f1(cc[1] - 30)})` : "")); gMelena.setAttribute("display", oculto.has("melena") ? "none" : "inline");
       const aCab = espaldas ? -aDet * KGIRO : aH * KGIRO;
       for (const P of PIEZAS) { const pz = P.pz; if (pz.hueso !== "cabeza") continue;
         const sil = pz.modo === "silueta", pf = pz.prof ?? (sil ? 0 : PROF0.cabeza), cara = espaldas ? -1 : 1;
