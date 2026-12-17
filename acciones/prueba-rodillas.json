@@ -1,0 +1,191 @@
+{
+  "id": "prueba-rodillas",
+  "nombre": "prueba",
+  "duracion": 3,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "agacha": 1.45,
+        "altura": -105,
+        "pieIzqFrente": 90,
+        "pieDerFrente": 90,
+        "inclina": 0.16,
+        "miraY": 0.65,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.78,
+        "bDerCodo": 0.55,
+        "bDerHacia": 0.12,
+        "mDer": {
+          "puno": 0.6,
+          "relajada": 0.4
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.1,
+        "bIzqFrente": 0.78,
+        "bIzqCodo": 0.6,
+        "bIzqHacia": 0.15,
+        "mIzq": {
+          "abierta": 1
+        }
+      },
+      "curva": "lineal"
+    },
+    {
+      "t": 0.99,
+      "pose": {
+        "agacha": 1.45,
+        "altura": -105,
+        "pieIzqFrente": 90,
+        "pieDerFrente": 90,
+        "inclina": 0.16,
+        "miraY": 0.65,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.78,
+        "bDerCodo": 0.55,
+        "bDerHacia": 0.12,
+        "mDer": {
+          "puno": 0.6,
+          "relajada": 0.4
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.1,
+        "bIzqFrente": 0.78,
+        "bIzqCodo": 0.6,
+        "bIzqHacia": 0.15,
+        "mIzq": {
+          "abierta": 1
+        }
+      },
+      "curva": "lineal"
+    },
+    {
+      "t": 1,
+      "pose": {
+        "agacha": 1.45,
+        "altura": -105,
+        "pieIzqFrente": 90,
+        "pieDerFrente": 90,
+        "inclina": 0.16,
+        "miraY": 0.65,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.78,
+        "bDerCodo": 0.55,
+        "bDerHacia": 0.12,
+        "mDer": {
+          "puno": 0.6,
+          "relajada": 0.4
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.1,
+        "bIzqFrente": 0.78,
+        "bIzqCodo": 0.6,
+        "bIzqHacia": 0.15,
+        "mIzq": {
+          "abierta": 1
+        }
+      },
+      "curva": "lineal"
+    },
+    {
+      "t": 1.99,
+      "pose": {
+        "agacha": 1.45,
+        "altura": -105,
+        "pieIzqFrente": 90,
+        "pieDerFrente": 90,
+        "inclina": 0.16,
+        "miraY": 0.65,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.78,
+        "bDerCodo": 0.55,
+        "bDerHacia": 0.12,
+        "mDer": {
+          "puno": 0.6,
+          "relajada": 0.4
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.1,
+        "bIzqFrente": 0.78,
+        "bIzqCodo": 0.6,
+        "bIzqHacia": 0.15,
+        "mIzq": {
+          "abierta": 1
+        }
+      },
+      "curva": "lineal"
+    },
+    {
+      "t": 2,
+      "pose": {
+        "agacha": 1.45,
+        "altura": -105,
+        "pieIzqFrente": 55,
+        "pieDerFrente": 55,
+        "inclina": 0.16,
+        "miraY": 0.65,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.78,
+        "bDerCodo": 0.55,
+        "bDerHacia": 0.12,
+        "mDer": {
+          "puno": 0.6,
+          "relajada": 0.4
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.1,
+        "bIzqFrente": 0.78,
+        "bIzqCodo": 0.6,
+        "bIzqHacia": 0.15,
+        "mIzq": {
+          "abierta": 1
+        }
+      },
+      "curva": "lineal"
+    },
+    {
+      "t": 2.99,
+      "pose": {
+        "agacha": 1.45,
+        "altura": -105,
+        "pieIzqFrente": 55,
+        "pieDerFrente": 55,
+        "inclina": 0.16,
+        "miraY": 0.65,
+        "cabeza": 4,
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.78,
+        "bDerCodo": 0.55,
+        "bDerHacia": 0.12,
+        "mDer": {
+          "puno": 0.6,
+          "relajada": 0.4
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.1,
+        "bIzqFrente": 0.78,
+        "bIzqCodo": 0.6,
+        "bIzqHacia": 0.15,
+        "mIzq": {
+          "abierta": 1
+        }
+      },
+      "curva": "lineal"
+    }
+  ]
+}

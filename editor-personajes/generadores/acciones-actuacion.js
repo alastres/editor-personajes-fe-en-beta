@@ -215,4 +215,11 @@ A.abrazar = { id: "abrazar", nombre: "Abrazar (cuerpo; brazos con agarra)", dura
       k(0.55, Object.assign({}, abajo, { agacha: 1.66, inclina: 0.02, hombros: -3 }), "frena"), k(0.72, Object.assign({}, abajo, { agacha: 1.5 }), "suave"),
       k(1.0, abajo), ...esperaViva(1.0, 8, abajo, 1.3)] }; }
 
+// MIRAR AL HIJO (10 dic 2026, final de navidad-6): de 3/4, la cabeza gira un poco más hacia el niño y baja; sonrisa tierna que crece.
+// Dos sentidos: «-der» gira la cabeza hacia la derecha de la pantalla y «-izq» hacia la izquierda.
+for (const [suf, sg] of [["der", 1], ["izq", -1]]) A["mirar-hijo-" + suf] = { id: "mirar-hijo-" + suf, nombre: "Mirar al hijo (" + (sg > 0 ? "derecha" : "izquierda") + "): cabeza hacia él y baja, sonrisa tierna", duracion: 6, bucle: false, locomocion: { amp: 0 }, parpadeos: [0.3, 3.1],
+  notas: "gira la cabeza hacia el niño y baja la mirada (0,5 s) · ladea la cabeza · la sonrisa crece despacio",
+  claves: [k(0, { cabeza: 14 * sg, miraY: 0.22, inclina: 0.02, ladeo: 2 * sg, cara: { alegre: 0.35 } }), k(0.5, { cabeza: 24 * sg, miraY: 0.32, inclina: 0.035, ladeo: 4 * sg, cara: { alegre: 0.45 } }, "suave"),
+    k(2.4, { cabeza: 26 * sg, miraY: 0.34, inclina: 0.04, ladeo: 5 * sg, cara: { alegre: 0.6 } }), k(4.2, { cabeza: 23 * sg, miraY: 0.3, inclina: 0.035, ladeo: 3.5 * sg, cara: { alegre: 0.65 } }),
+    k(6, { cabeza: 25 * sg, miraY: 0.32, inclina: 0.04, ladeo: 4.5 * sg, cara: { alegre: 0.6 } })] };
 for (const a of Object.values(A)) { fs.writeFileSync(path.join(DIR, a.id + ".json"), JSON.stringify(a, null, 2) + "\n"); console.log("acción", a.id, a.claves.length, "claves"); }

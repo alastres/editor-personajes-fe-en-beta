@@ -1,0 +1,142 @@
+{
+  "id": "fil-orar-de-pie",
+  "nombre": "Orar de pie, manos juntas (Filipos)",
+  "duracion": 6,
+  "bucle": true,
+  "locomocion": {
+    "amp": 0
+  },
+  "origen": "bloque 1 Filipos (filipos-gancho/dirigir-b1.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "miraY": 0.45,
+        "inclina": 0.06,
+        "cara": {
+          "triste": 0.1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.7,
+        "bDerCodo": 1.6,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.12,
+        "bIzqFrente": 0.7,
+        "bIzqCodo": 1.6,
+        "bIzqHacia": 0.3,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    },
+    {
+      "t": 1.5,
+      "pose": {
+        "miraY": 0.45,
+        "inclina": 0.06,
+        "cara": {
+          "triste": 0.1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.7,
+        "bDerCodo": 1.6500000000000001,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.12,
+        "bIzqFrente": 0.7,
+        "bIzqCodo": 1.6500000000000001,
+        "bIzqHacia": 0.3,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    },
+    {
+      "t": 3,
+      "pose": {
+        "miraY": 0.45,
+        "inclina": 0.06,
+        "cara": {
+          "triste": 0.1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.7,
+        "bDerCodo": 1.6,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.12,
+        "bIzqFrente": 0.7,
+        "bIzqCodo": 1.6,
+        "bIzqHacia": 0.3,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    },
+    {
+      "t": 4.5,
+      "pose": {
+        "miraY": 0.45,
+        "inclina": 0.06,
+        "cara": {
+          "triste": 0.1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.7,
+        "bDerCodo": 1.6500000000000001,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.12,
+        "bIzqFrente": 0.7,
+        "bIzqCodo": 1.6500000000000001,
+        "bIzqHacia": 0.3,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    },
+    {
+      "t": 6,
+      "pose": {
+        "miraY": 0.45,
+        "inclina": 0.06,
+        "cara": {
+          "triste": 0.1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 0.7,
+        "bDerCodo": 1.6,
+        "bDerHacia": 0.3,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.12,
+        "bIzqFrente": 0.7,
+        "bIzqCodo": 1.6,
+        "bIzqHacia": 0.3,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "id": "lu16-aguanta-puerta",
+  "nombre": "Aguanta la puerta con la espalda, los puños apretados (vídeo 16)",
+  "duracion": 0.64,
+  "bucle": true,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [],
+  "origen": "piloto vídeo 16 (lujuria-ultima-vez/piloto/dirigir-piloto.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "inclina": -0.12,
+        "miraY": -0.4,
+        "hombros": 9,
+        "ladeo": -1.4,
+        "cara": {
+          "aguanta": 1
+        },
+        "pieIzqLado": 10,
+        "pieDerLado": 10,
+        "pieIzqFrente": 22,
+        "pieDerFrente": 22,
+        "agacha": 0.12,
+        "bDerK": 1,
+        "bDerLado": 0.34,
+        "bDerFrente": -0.12,
+        "bDerCodo": 0.28,
+        "bDerHacia": -0.4,
+        "mDer": {
+          "puno": 1
+        },
+        "pDer": "cuerpo",
+        "bIzqK": 1,
+        "bIzqLado": 0.35500000000000004,
+        "bIzqFrente": -0.12,
+        "bIzqCodo": 0.28,
+        "bIzqHacia": -0.4,
+        "mIzq": {
+          "puno": 1
+        },
+        "pIzq": "cuerpo"
+      }
+    },
+    {
+      "t": 0.16,
+      "pose": {
+        "inclina": -0.12,
+        "miraY": -0.4,
+        "hombros": 10.5,
+        "ladeo": 1.4,
+        "cara": {
+          "aguanta": 1
+        },
+        "pieIzqLado": 10,
+        "pieDerLado": 10,
+        "pieIzqFrente": 22,
+        "pieDerFrente": 22,
+        "agacha": 0.12,
+        "bDerK": 1,
+        "bDerLado": 0.35500000000000004,
+        "bDerFrente": -0.12,
+        "bDerCodo": 0.28,
+        "bDerHacia": -0.4,
+        "mDer": {
+          "puno": 1
+        },
+        "pDer": "cuerpo",
+        "bIzqK": 1,
+        "bIzqLado": 0.34,
+        "bIzqFrente": -0.12,
+        "bIzqCodo": 0.28,
+        "bIzqHacia": -0.4,
+        "mIzq": {
+          "puno": 1
+        },
+        "pIzq": "cuerpo"
+      }
+    },
+    {
+      "t": 0.32,
+      "pose": {
+        "inclina": -0.12,
+        "miraY": -0.4,
+        "hombros": 9,
+        "ladeo": -1.4,
+        "cara": {
+          "aguanta": 1
+        },
+        "pieIzqLado": 10,
+        "pieDerLado": 10,
+        "pieIzqFrente": 22,
+        "pieDerFrente": 22,
+        "agacha": 0.12,
+        "bDerK": 1,
+        "bDerLado": 0.34,
+        "bDerFrente": -0.12,
+        "bDerCodo": 0.28,
+        "bDerHacia": -0.4,
+        "mDer": {
+          "puno": 1
+        },
+        "pDer": "cuerpo",
+        "bIzqK": 1,
+        "bIzqLado": 0.35500000000000004,
+        "bIzqFrente": -0.12,
+        "bIzqCodo": 0.28,
+        "bIzqHacia": -0.4,
+        "mIzq": {
+          "puno": 1
+        },
+        "pIzq": "cuerpo"
+      }
+    },
+    {
+      "t": 0.48,
+      "pose": {
+        "inclina": -0.12,
+        "miraY": -0.4,
+        "hombros": 10.5,
+        "ladeo": 1.4,
+        "cara": {
+          "aguanta": 1
+        },
+        "pieIzqLado": 10,
+        "pieDerLado": 10,
+        "pieIzqFrente": 22,
+        "pieDerFrente": 22,
+        "agacha": 0.12,
+        "bDerK": 1,
+        "bDerLado": 0.35500000000000004,
+        "bDerFrente": -0.12,
+        "bDerCodo": 0.28,
+        "bDerHacia": -0.4,
+        "mDer": {
+          "puno": 1
+        },
+        "pDer": "cuerpo",
+        "bIzqK": 1,
+        "bIzqLado": 0.34,
+        "bIzqFrente": -0.12,
+        "bIzqCodo": 0.28,
+        "bIzqHacia": -0.4,
+        "mIzq": {
+          "puno": 1
+        },
+        "pIzq": "cuerpo"
+      }
+    },
+    {
+      "t": 0.64,
+      "pose": {
+        "inclina": -0.12,
+        "miraY": -0.4,
+        "hombros": 9,
+        "ladeo": -1.4,
+        "cara": {
+          "aguanta": 1
+        },
+        "pieIzqLado": 10,
+        "pieDerLado": 10,
+        "pieIzqFrente": 22,
+        "pieDerFrente": 22,
+        "agacha": 0.12,
+        "bDerK": 1,
+        "bDerLado": 0.34,
+        "bDerFrente": -0.12,
+        "bDerCodo": 0.28,
+        "bDerHacia": -0.4,
+        "mDer": {
+          "puno": 1
+        },
+        "pDer": "cuerpo",
+        "bIzqK": 1,
+        "bIzqLado": 0.35500000000000004,
+        "bIzqFrente": -0.12,
+        "bIzqCodo": 0.28,
+        "bIzqHacia": -0.4,
+        "mIzq": {
+          "puno": 1
+        },
+        "pIzq": "cuerpo"
+      }
+    }
+  ]
+}

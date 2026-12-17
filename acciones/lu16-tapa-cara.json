@@ -1,0 +1,81 @@
+{
+  "id": "lu16-tapa-cara",
+  "nombre": "Se tapa la cara con las manos (vídeo 16)",
+  "duracion": 4,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [],
+  "origen": "piloto vídeo 16 (lujuria-ultima-vez/piloto/dirigir-piloto.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.18,
+        "bDerFrente": 0.45,
+        "bDerCodo": 0.75,
+        "bDerHacia": -0.6,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.18,
+        "bIzqFrente": 0.45,
+        "bIzqCodo": 0.75,
+        "bIzqHacia": -0.6,
+        "mIzq": {
+          "relajada": 1
+        }
+      }
+    },
+    {
+      "t": 0.55,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.12,
+        "bDerFrente": 1.35,
+        "bDerCodo": 2.2,
+        "bDerHacia": -0.9,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "cuerpo",
+        "bIzqK": 1,
+        "bIzqLado": 0.12,
+        "bIzqFrente": 1.35,
+        "bIzqCodo": 2.2,
+        "bIzqHacia": -0.9,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "cuerpo"
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 4,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.13,
+        "bDerFrente": 1.36,
+        "bDerCodo": 2.22,
+        "bDerHacia": -0.9,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "cuerpo",
+        "bIzqK": 1,
+        "bIzqLado": 0.12,
+        "bIzqFrente": 1.34,
+        "bIzqCodo": 2.2,
+        "bIzqHacia": -0.9,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "cuerpo"
+      }
+    }
+  ]
+}

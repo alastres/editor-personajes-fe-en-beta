@@ -1,0 +1,100 @@
+{
+  "id": "lu16-sentado-cama",
+  "nombre": "Sentado en el borde de la cama, quieto (vídeo 16)",
+  "duracion": 4,
+  "bucle": true,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [],
+  "origen": "piloto vídeo 16 (lujuria-ultima-vez/piloto/dirigir-piloto.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "agacha": 1.32,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "pieIzqLado": 18,
+        "pieDerLado": 10,
+        "inclina": 0.07,
+        "miraY": 0.35,
+        "bDerK": 1,
+        "bDerLado": 0.18,
+        "bDerFrente": 0.45,
+        "bDerCodo": 0.75,
+        "bDerHacia": -0.6,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.18,
+        "bIzqFrente": 0.45,
+        "bIzqCodo": 0.75,
+        "bIzqHacia": -0.6,
+        "mIzq": {
+          "relajada": 1
+        },
+        "rodillas": 1
+      }
+    },
+    {
+      "t": 2,
+      "pose": {
+        "agacha": 1.32,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "pieIzqLado": 18,
+        "pieDerLado": 10,
+        "inclina": 0.08,
+        "miraY": 0.35,
+        "bDerK": 1,
+        "bDerLado": 0.18,
+        "bDerFrente": 0.45,
+        "bDerCodo": 0.75,
+        "bDerHacia": -0.6,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.18,
+        "bIzqFrente": 0.45,
+        "bIzqCodo": 0.75,
+        "bIzqHacia": -0.6,
+        "mIzq": {
+          "relajada": 1
+        },
+        "rodillas": 1
+      }
+    },
+    {
+      "t": 4,
+      "pose": {
+        "agacha": 1.32,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "pieIzqLado": 18,
+        "pieDerLado": 10,
+        "inclina": 0.07,
+        "miraY": 0.35,
+        "bDerK": 1,
+        "bDerLado": 0.18,
+        "bDerFrente": 0.45,
+        "bDerCodo": 0.75,
+        "bDerHacia": -0.6,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.18,
+        "bIzqFrente": 0.45,
+        "bIzqCodo": 0.75,
+        "bIzqHacia": -0.6,
+        "mIzq": {
+          "relajada": 1
+        },
+        "rodillas": 1
+      }
+    }
+  ]
+}

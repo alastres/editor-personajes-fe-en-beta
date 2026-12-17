@@ -1,0 +1,221 @@
+{
+  "id": "fil-rodillas-orar",
+  "nombre": "Arrodillado (se lee de frente) (Filipos)",
+  "duracion": 8,
+  "bucle": false,
+  "retraso": 0.3,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    1.5
+  ],
+  "notas": "pie atrás (0,3) · primera rodilla (0,75) · segunda (1,15) · se asienta (1,4) · manos juntas y cabeza baja",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "altura": 0
+      }
+    },
+    {
+      "t": 0.3,
+      "pose": {
+        "agacha": 0.35,
+        "pieDerFrente": -45,
+        "inclina": 0.08,
+        "miraY": 0.25,
+        "altura": -27.299999999999997
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.75,
+      "pose": {
+        "agacha": 1.1,
+        "pieDerFrente": -90,
+        "pieIzqFrente": 35,
+        "inclina": -0.1,
+        "miraY": 0.3,
+        "altura": -85.80000000000001
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 1.15,
+      "pose": {
+        "agacha": 1.62,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "miraY": 0.35,
+        "inclina": -0.2,
+        "formas": {},
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.6,
+        "bDerCodo": 1.4,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 0.5,
+          "abierta": 0.5
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.2,
+        "bIzqFrente": 0.6,
+        "bIzqCodo": 1.4,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 0.5,
+          "abierta": 0.5
+        },
+        "altura": -126.36000000000001
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 1.5,
+      "pose": {
+        "agacha": 1.55,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "miraY": 0.45,
+        "inclina": -0.25,
+        "formas": {},
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 0.9,
+        "bDerCodo": 1.9,
+        "bDerHacia": 0,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 0.9,
+        "bIzqCodo": 1.9,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "abierta": 1
+        },
+        "altura": -120.9
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 3.3,
+      "pose": {
+        "agacha": 1.55,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "miraY": 0.45,
+        "inclina": -0.238,
+        "formas": {},
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 0.93,
+        "bDerCodo": 1.9,
+        "bDerHacia": 0,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 0.93,
+        "bIzqCodo": 1.9,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "abierta": 1
+        },
+        "ladeo": 1.4,
+        "altura": -120.9
+      }
+    },
+    {
+      "t": 5.22,
+      "pose": {
+        "agacha": 1.55,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "miraY": 0.45,
+        "inclina": -0.258,
+        "formas": {},
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 0.88,
+        "bDerCodo": 1.9,
+        "bDerHacia": 0,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 0.88,
+        "bIzqCodo": 1.9,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "abierta": 1
+        },
+        "ladeo": -1.1,
+        "altura": -120.9
+      }
+    },
+    {
+      "t": 7.26,
+      "pose": {
+        "agacha": 1.55,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "miraY": 0.45,
+        "inclina": -0.23399999999999999,
+        "formas": {},
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 0.9400000000000001,
+        "bDerCodo": 1.9,
+        "bDerHacia": 0,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 0.9400000000000001,
+        "bIzqCodo": 1.9,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "abierta": 1
+        },
+        "ladeo": 1.7,
+        "altura": -120.9
+      }
+    },
+    {
+      "t": 8,
+      "pose": {
+        "agacha": 1.55,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "miraY": 0.45,
+        "inclina": -0.25,
+        "formas": {},
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 0.9,
+        "bDerCodo": 1.9,
+        "bDerHacia": 0,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 0.9,
+        "bIzqCodo": 1.9,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "abierta": 1
+        },
+        "altura": -120.9
+      }
+    }
+  ],
+  "origen": "bloque 2 Filipos: arrodillarse + hundirse"
+}

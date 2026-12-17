@@ -1,0 +1,135 @@
+{
+  "id": "cruz-paz",
+  "nombre": "Cruz: recibe la promesa (paz)",
+  "duracion": 8,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    1.1,
+    4.3,
+    6.6
+  ],
+  "notas": "el rostro se relaja: alivio",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "cabeza": -36.0,
+        "miraY": 0.05,
+        "cara": {
+          "triste": 0.6
+        },
+        "bDerK": 1,
+        "bDerLado": 1.56,
+        "bDerFrente": 0.0,
+        "bDerCodo": 0.05,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1.56,
+        "bIzqFrente": 0.0,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        },
+        "pDer": "adelante",
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.8,
+      "pose": {
+        "cabeza": -55,
+        "miraY": -0.1,
+        "cara": {
+          "alegre": 0.45,
+          "triste": 0.2
+        },
+        "bDerK": 1,
+        "bDerLado": 1.56,
+        "bDerFrente": 0.0,
+        "bDerCodo": 0.05,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1.56,
+        "bIzqFrente": 0.0,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        },
+        "pDer": "adelante",
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 3,
+      "pose": {
+        "cabeza": -52,
+        "miraY": -0.15,
+        "cara": {
+          "alegre": 0.5,
+          "ojos-cerrados": 0.3
+        },
+        "bDerK": 1,
+        "bDerLado": 1.56,
+        "bDerFrente": 0.0,
+        "bDerCodo": 0.05,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1.56,
+        "bIzqFrente": 0.0,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        },
+        "pDer": "adelante",
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 8,
+      "pose": {
+        "cabeza": -55,
+        "miraY": -0.15,
+        "cara": {
+          "alegre": 0.55
+        },
+        "bDerK": 1,
+        "bDerLado": 1.56,
+        "bDerFrente": 0.0,
+        "bDerCodo": 0.05,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1.56,
+        "bIzqFrente": 0.0,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        },
+        "pDer": "adelante",
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    }
+  ]
+}

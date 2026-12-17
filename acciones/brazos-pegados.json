@@ -1,0 +1,54 @@
+{
+  "id": "brazos-pegados",
+  "nombre": "Brazos caídos pegados al cuerpo (capa brazos)",
+  "duracion": 8,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "notas": "13 dic 2026 · para gente de espaldas en grupo: las manos no salen de la silueta y no parece que se den la mano",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.02,
+        "bDerFrente": 0.06,
+        "bDerCodo": 0.12,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.02,
+        "bIzqFrente": 0.06,
+        "bIzqCodo": 0.12,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        }
+      }
+    },
+    {
+      "t": 8,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.02,
+        "bDerFrente": 0.06,
+        "bDerCodo": 0.12,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.02,
+        "bIzqFrente": 0.06,
+        "bIzqCodo": 0.12,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        }
+      }
+    }
+  ]
+}

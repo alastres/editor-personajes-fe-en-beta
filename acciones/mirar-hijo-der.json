@@ -1,0 +1,77 @@
+{
+  "id": "mirar-hijo-der",
+  "nombre": "Mirar al hijo (derecha): cabeza hacia él y baja, sonrisa tierna",
+  "duracion": 6,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    0.3,
+    3.1
+  ],
+  "notas": "gira la cabeza hacia el niño y baja la mirada (0,5 s) · ladea la cabeza · la sonrisa crece despacio",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "cabeza": 14,
+        "miraY": 0.22,
+        "inclina": 0.02,
+        "ladeo": 2,
+        "cara": {
+          "alegre": 0.35
+        }
+      }
+    },
+    {
+      "t": 0.5,
+      "pose": {
+        "cabeza": 24,
+        "miraY": 0.32,
+        "inclina": 0.035,
+        "ladeo": 4,
+        "cara": {
+          "alegre": 0.45
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 2.4,
+      "pose": {
+        "cabeza": 26,
+        "miraY": 0.34,
+        "inclina": 0.04,
+        "ladeo": 5,
+        "cara": {
+          "alegre": 0.6
+        }
+      }
+    },
+    {
+      "t": 4.2,
+      "pose": {
+        "cabeza": 23,
+        "miraY": 0.3,
+        "inclina": 0.035,
+        "ladeo": 3.5,
+        "cara": {
+          "alegre": 0.65
+        }
+      }
+    },
+    {
+      "t": 6,
+      "pose": {
+        "cabeza": 25,
+        "miraY": 0.32,
+        "inclina": 0.04,
+        "ladeo": 4.5,
+        "cara": {
+          "alegre": 0.6
+        }
+      }
+    }
+  ]
+}

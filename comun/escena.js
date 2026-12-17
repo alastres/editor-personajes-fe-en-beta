@@ -396,10 +396,11 @@
       const orden = [];
       const conFisica = actores.some((A) => A.j && (A.j.tipo !== "libre" || (A.j.libre?.huesos || []).some((h) => h.fisica && h.fisica.activa !== false)));   // el títere siempre: barba, melena y nudo tienen inercia (16 nov 2026)
       // física de las piezas: si el tiempo salta (vídeo renderizado por trozos, cabezal movido), se simula el segundo anterior para llegar
-      // a t con la pieza en el mismo estado que si se hubiera reproducido seguido
-      if (conFisica && !(t > tAnterior && t - tAnterior <= 0.25)) { for (let u = Math.max(0, t - 1); u < t - 1e-6; u += 1 / 30) for (const A of actores) if (A.m) actor(A, u); }
+      // a t con la pieza en el mismo estado que si se hubiera reproducido seguido (2 s: la barba amortigua poco y en 1 s aún se notaba el salto entre trozos)
+      if (conFisica && !(t > tAnterior && t - tAnterior <= 0.25)) { for (let u = Math.max(0, t - 2); u < t - 1e-6; u += 1 / 30) for (const A of actores) if (A.m) actor(A, u); }
       tAnterior = t;
       for (const A of actores) { if (!A.m) continue; const q = actor(A, t); A.pAct = q.p || 0; orden.push({ g: A.g, p: q.p || 0 }); }
+      for (const PL of placas) if (PL.enMundo) orden.push({ g: PL.g, p: PL.pBase });
       for (const O of objetos) orden.push({ g: O.g, p: O.ob.alFondo ? 99 + objeto(O, t) : objeto(O, t) + (O.ob.detras ? 0.0005 : -0.0005) });   // alFondo: decorado de escena entera, detrás de todos
       orden.sort((x, y) => y.p - x.p).forEach((o) => mundo.appendChild(o.g));
       // MÁSCARAS (como las de Moho): un objeto o un personaje con «mascara: id de un objeto» solo se ve dentro de la forma de ese
@@ -422,10 +423,14 @@
     // par: 1 = pegada a la cámara (muy lejos) … 0 = se mueve con el mundo … negativo = más cerca que los personajes (se mueve más).
     const LAM = (esc.fondo?.tipo === "lamina" && window.LAMINAS) ? window.LAMINAS[esc.fondo.lamina] : null, placas = [];
     if (LAM) for (const c of esc.fondo.capas || LAM.capasDef || Object.keys(LAM.capas).map((id, i, a) => ({ id, par: [0.85, 0.3, -0.3][i] ?? 0, delante: i === a.length - 1 && a.length > 2 })))
-      { const g = el("g", { "data-capa": c.id }, c.delante ? lamDelante : lamAtras); g.innerHTML = LAM.capas[c.id] || "";
+      { // 18/11/2026: una capa «delante» con su pie en el suelo (base) se ordena POR PROFUNDIDAD con los actores (en «mundo»): tapa a quien está
+        // detrás de ella (los presos sentados detrás del cepo) y no a quien está delante (el carcelero que se arrodilla por delante del cepo)
+        const hzR0 = esc.fondo.horizonte, yaR0 = esc.fondo.anclaje, sB0 = (c.delante && c.base != null && hzR0 != null && yaR0 > hzR0) ? (c.base - hzR0) / (yaR0 - hzR0) : null;
+        const enMundo = sB0 != null && sB0 > 0;
+        const g = el("g", { "data-capa": c.id }, enMundo ? mundo : c.delante ? lamDelante : lamAtras); g.innerHTML = LAM.capas[c.id] || "";
         // grupos con movimiento propio (data-anim, ver comun/formas.py: nubes que derivan, árboles y plantas que se mecen, estrellas, humo…)
         const anims = [...g.querySelectorAll("[data-anim]")].map((e) => { try { return { e, ks: JSON.parse(e.getAttribute("data-anim")) }; } catch { return null; } }).filter(Boolean);
-        placas.push({ c, g, anims }); }
+        placas.push({ c, g, anims, enMundo, pBase: enMundo ? (D3 / sB0 - D3) / Z_P : null }); }
     // ARMONÍA (esc.ambiente.armonia = { color, fuerza }): tiñe el fondo de lámina hacia un color (mezcla «color») para que el dominante
     // de la regla 60-30-10 mande; los personajes quedan encima, sin teñir, y pueden ser el secundario o el acento
     { const ar = esc.ambiente?.armonia; if (LAM && ar?.color) el("rect", { x: -9000, y: -9000, width: 18000, height: 18000, fill: ar.color, opacity: ar.fuerza ?? 0.3, style: "mix-blend-mode:color", "pointer-events": "none" }, lamAtras); }
@@ -457,10 +462,22 @@
         const qd = k.claves ? claves(k.claves, tPlacas, ["doblar", "ondear", "respirar"]) || {} : {}, od = { doblar: qd.doblar ?? k.doblar ?? 0, ondear: qd.ondear ?? k.ondear ?? 0, respirar: qd.respirar ?? k.respirar ?? 0 };
         if (window.Atrezo?.deforma?.(od)) { g.innerHTML = Atrezo.deformarCapa(LAM.capas[k.id] || "", od, tPlacas); PL.deformada = true; }
         else { if (PL.deformada) { g.innerHTML = LAM.capas[k.id] || ""; PL.deformada = false; PL.anims = [...g.querySelectorAll("[data-anim]")].map((e) => { try { return { e, ks: JSON.parse(e.getAttribute("data-anim")) }; } catch { return null; } }).filter(Boolean); }
-          for (const A of PL.anims) animar(A, tPlacas); } const par = k.par ?? 0, kz = Math.pow(z, -par), sL = k.p != null ? sDe(k.p) : k.delante ? sDe(-0.3) : par >= 0.3 ? 0 : sDe(0.3), oy = -dAlto * (1 - sL);
+          for (const A of PL.anims) animar(A, tPlacas); }
+        // PROFUNDIDAD REAL (16 nov 2026): con fondo.horizonte y fondo.anclaje (y del suelo de los actores en p = 0, en px de la referencia de 1376),
+        //   · k.base = y donde la capa toca el suelo → se mueve y escala exactamente como un actor a esa profundidad (par = 1 − s, sin zoom propio:
+        //     un actor junto al muro no se despega de él al hacer zoom ni al panear);
+        //   · k.plano = true → la capa es el SUELO: cada altura se desplaza según su profundidad (cizalla), como los pies de los actores.
+        const hzR = esc.fondo.horizonte, yaR = esc.fondo.anclaje, real = hzR != null && yaR != null && yaR > hzR, sB = real && k.base != null ? (k.base - hzR) / (yaR - hzR) : null;
+        const par = sB != null ? 1 - sB : k.plano && real ? 0 : (k.par ?? 0), kz = sB != null || (k.plano && real) ? 1 : Math.pow(z, -par);
+        const plano = !!(k.plano && real), sL = plano ? 1 : sB != null ? sB : k.p != null ? sDe(k.p) : k.delante ? sDe(-0.3) : par >= 0.3 ? 0 : sDe(0.3), oy = -dAlto * (1 - sL);
+        // con profundidad real no hay paralaje vertical por c.y (los actores tampoco lo tienen: solo la altura de la cámara los mueve en vertical)
+        const pv = sB != null || plano ? 0 : par;
+        // el suelo: x' = x + dL·(a − y)/(a − h) (paneo) e y' = y − dA·(a − y)/(a − h) (altura de cámara: picado/contrapicado), según la profundidad de cada fila
+        let cz = ""; if (plano) { const kL = LAM.alto / 1376, h2 = hzR * kL, a2 = yaR * kL, dL = (c.x - X0) / sc, dA = dAlto / sc, q = a2 - h2;
+          cz = ` matrix(1 0 ${(-dL / q).toFixed(6)} ${(1 + dA / q).toFixed(6)} ${f1(dL * a2 / q)} ${f1(-dA * a2 / q)})`; }
         // opacidad de la capa en el tiempo (fundir dos versiones: el mar cerrado → abierto): k.claves = [{ t, op }]
         if (k.claves) { const q = claves(k.claves, tPlacas, ["op"]); g.setAttribute("opacity", (q?.op ?? 1).toFixed(3)); }
-        g.setAttribute("transform", `${tr} translate(0 ${f1(oy)}) translate(${f1(c.x)} ${f1(c.y)}) scale(${kz.toFixed(4)}) translate(${f1(-c.x)} ${f1(-c.y)}) translate(${f1((c.x - X0) * par)} ${f1((c.y - Y0) * par)}) translate(${f1(X0 - W / 2)} ${f1(Y0 - H / 2)}) scale(${sc.toFixed(4)})`); } }
+        g.setAttribute("transform", `${PL.enMundo ? "" : tr} translate(0 ${f1(oy)}) translate(${f1(c.x)} ${f1(c.y)}) scale(${kz.toFixed(4)}) translate(${f1(-c.x)} ${f1(-c.y)}) translate(${f1((c.x - X0) * par)} ${f1((c.y - Y0) * pv)}) translate(${f1(X0 - W / 2)} ${f1(Y0 - H / 2)}) scale(${sc.toFixed(4)})${cz}`); } }
     let tAnterior = -1;
     const dofId = "esc-dof-" + (++contadorDof), defsD = (svg.ownerSVGElement || svg).querySelector("defs") || el("defs", {}, svg.ownerSVGElement || svg);
     const dofF = el("filter", { id: dofId, x: "-5%", y: "-5%", width: "110%", height: "110%", filterUnits: "objectBoundingBox" }, defsD), dofStd = el("feGaussianBlur", { stdDeviation: 0 }, dofF);
@@ -507,7 +524,15 @@
           if (!obj || w <= 0.001) continue; const sol = Personajes.ikMano(A.j, pp, L, base.giro || 0, obj);
           for (const c of ["K", "Lado", "Frente", "Codo", "Hacia"]) pp["b" + L + c] = lerp(pp["b" + L + c] ?? 0, sol["b" + L + c], w);
           pp["m" + L] = Personajes.mezclar({ m: pp["m" + L] }, { m: { agarra: 1 } }, w).m; }
-        const e = Personajes.pose(pp, base);
+        // OBJETO EN LA MANO (16 nov 2026, bastón de Silas): palo, cayado o lanza que el títere sujeta de verdad (Titere25D: vertical en
+        // pantalla, por el centro del puño, dedos por delante). En el personaje (j.objetoDer / j.objetoIzq) o en el actor de la escena, que manda.
+        // Forma: { cayado: true, arriba: 120, abajo: "suelo" | número, grosor: 12, dir: [0, -1] }. En el actor también como claves
+        // [{ t, ob }] (ob: null = lo suelta/lo guarda) para quitarlo al sentarse o arrodillarse.
+        const obMano = (L) => { const v = a["objeto" + L] !== undefined ? a["objeto" + L] : A.j["objeto" + L]; if (!Array.isArray(v)) return v || null;
+          const k = [...v].sort((x, y) => x.t - y.t).filter((x) => x.t <= t + 1e-6).pop(); return k ? k.ob || null : null; };
+        const obI = obMano("Izq"), obD = obMano("Der");
+        if (obD) pp.mDer = { agarra: 1 }; if (obI) pp.mIzq = { agarra: 1 };
+        const e = Personajes.pose(pp, base); if (obD) e.objetoDer = obD; if (obI) e.objetoIzq = obI;
         // la cabeza se adelanta al cuerpo al girar y los pies van detrás; girando parado da pasitos
         if (G) { const rd = Math.PI / 180, lim = (x, m) => Math.max(-m, Math.min(m, x));
           if (G.cabeza) { const dc = lim(G.cabeza, 65) * rd; e.cabeza += dc; e.ojos += G.ojos != null ? lim(G.ojos, 85) * rd : dc; }
@@ -537,8 +562,16 @@
           if (MO.d && MO.w > 0.001) e.ojos = lerp(e.ojos, e.torso + lim(MO.d.yaw - e.torso, rad(85)), MO.w); }
         if (loco) { const lo = loco.ac.locomocion; Object.assign(e, { amp: lo.amp, correr: lo.correr || 0, fase: (t - loco.t0) * (lo.cad || (lo.correr ? 1.45 : 0.95)) }); }
         // forma de andar del actor: zancada (más larga = menos pasos y más amplios) y estilo (cansado, alegre, con prisa, sigiloso)
-        if (anda > 0.02 && !e.amp) { const est = EST, zz = window.Andares ? (est.zancada ?? 1) : (a.andar?.zancada || 1) * (est.zancada || 1);
-          Object.assign(e, { amp: anda * Math.min(1.4, zz) * (est.braceo ?? est.amp ?? 1), correr: corre, fase: recorrido(a.recorrido, t) * (est.cadencia ?? 1) / ((window.Titere25D?.ciclo ? Titere25D.ciclo(corre > 0.5 ? 1 : 0) : corre > 0.5 ? 260 : 170) * zz) });
+        // RITMO CONSTANTE (10 dic 2026, navidad-6): con a.andar.ritmo la cadencia no cambia al arrancar ni al frenar; lo que crece y se acorta
+        // es el largo del paso, proporcional a la velocidad (amp = v / vMax). Fase = tiempo × cadencia de crucero, y como el pie avanza
+        // amp × ciclo por ciclo, el pie apoyado no resbala aunque el recorrido tenga ease in / ease out.
+        const RIT = !!a.andar?.ritmo; let rR = anda;
+        if (RIT) { if (a._vRef == null) { const ts = (a.recorrido || []).map((k) => k.t), t0r = Math.min(...ts), t1r = Math.max(...ts); let m = 0, ini = null;
+            for (let u = t0r; u <= t1r; u += 1 / 60) { const vu = vel(u); if (vu > m) m = vu; if (ini == null && vu > 1) ini = u; } a._vRef = m || 1; a._t0 = ini ?? t0r; }
+          rR = cl(v / a._vRef); }
+        if (rR > 0.02 && !e.amp) { const est = EST, zz = window.Andares ? (est.zancada ?? 1) : (a.andar?.zancada || 1) * (est.zancada || 1), cic = (window.Titere25D?.ciclo ? Titere25D.ciclo(corre > 0.5 ? 1 : 0) : corre > 0.5 ? 260 : 170) * zz;
+          const anda = rR;
+          Object.assign(e, { amp: anda * Math.min(1.4, zz) * (est.braceo ?? est.amp ?? 1), correr: corre, fase: RIT ? (t - a._t0) * a._vRef * (est.cadencia ?? 1) / cic : recorrido(a.recorrido, t) * (est.cadencia ?? 1) / cic });
           if (est.inclina) e.inclina = (e.inclina || 0) + est.inclina * anda; if (est.miraY) e.miraY = (e.miraY || 0) + est.miraY * anda;
           if (est.bote) e.altura = (e.altura || 0) + est.bote * anda * Math.abs(Math.sin(2 * Math.PI * e.fase));
           if (est.cara) { e.cara = Object.assign({}, e.cara); for (const k in est.cara) e.cara[k] = Math.max(e.cara[k] || 0, est.cara[k] * anda); }
@@ -602,11 +635,14 @@
           if (!e.amp) for (const L of ["Izq", "Der"]) if (!e["brazo" + L]) { const s2 = L === "Izq" ? 1 : -1;
             e["brazo" + L] = { lado: 0.16 + 0.03 * Math.sin(t * 0.8 + ph + s2), frente: 0.1 + 0.04 * Math.sin(t * 0.55 + ph * s2), codo: 0.42 + 0.06 * Math.sin(t * 0.7 + ph), hacia: [0, -1, 0.3], k: 1 };
             if (!e["mano" + L]) e["mano" + L] = { relajada: 1 }; } }
-        e.t = t; e.mundo = [X0 / esc0, Y0 / esc0];
-        A.m.dibujar(e); efectosCapa(A.g, a.efectos || {}, "a-" + a.id, esc0);
+        // posición en el MUNDO para la inercia y la física (barba, melena, piezas): sin la cámara. Antes era la de pantalla (X0/esc0) y un
+        // paneo o un corte de cámara movía la barba; además el render por trozos lo repetía distinto en cada trozo (saltos cada 6 fotogramas)
+        e.t = t; e.mundo = [(q.x || 0) / (a.escala || 1), 0];
+        e.sinSombra = !!(a.sinSombra ?? esc.sinSombras);   // 18 nov 2026: escena.sinSombras / actor.sinSombra quitan la elipse bajo los pies
+        A.m.dibujar(e); efectosCapa(A.g, a.efectos?.claves ? Object.assign({}, a.efectos, claves(a.efectos.claves, t, ["opacidad", "resplandor", "desenfoque", "sombra"]) || {}) : (a.efectos || {}), "a-" + a.id, esc0)   // efectos con claves (18 nov 2026): aparecer y desvanecerse (el macedonio del sueño);
         // puntos del personaje en el mundo (para que otros le miren o le cojan de la mano en el fotograma siguiente)
         const P2 = A.m.puntos || {}, aMundo = (pt) => pt && [X0 + pt[0] * esc0, Y0 + pt[1] * esc0];
-        A.wp = { cabeza: aMundo(P2.cabeza), manoIzq: aMundo(P2.manoIzq), manoDer: aMundo(P2.manoDer), pecho: aMundo(P2.pecho) };
+        A.wp = { cabeza: aMundo(P2.cabeza), manoIzq: aMundo(P2.manoIzq), manoDer: aMundo(P2.manoDer), pecho: aMundo(P2.pecho), hombroIzq: aMundo(P2.hombroIzq), hombroDer: aMundo(P2.hombroDer), cintura: aMundo(P2.cintura) };
         // hombros (15 nov 2026): para poner una mano en el hombro de otro (agarra: «otro.hombroIzq»); salen del pecho según el giro
         if (P2.pecho) { const cg = Math.cos(e.torso || 0); A.wp.hombroIzq = aMundo([P2.pecho[0] + 62 * cg, P2.pecho[1] - 48]); A.wp.hombroDer = aMundo([P2.pecho[0] - 62 * cg, P2.pecho[1] - 48]); }
         return q; }
@@ -650,6 +686,18 @@
           ls.forEach((linea, li) => { const tt = el("text", { x: ANCHO / 2, y: f1(y0 + li * tam * 1.2), "text-anchor": "middle", "font-size": tam, "font-style": "italic", "font-family": FUENTE_C, fill: "#f7f1e5" }, gTextos);
             linea.forEach((w, wi) => { const a = cl((u - 0.15 - ritmo * iw++) / 0.35); const ts = el("tspan", { opacity: ((0.15 + 0.85 * a) * cl(u / 0.3) * sale).toFixed(3) }, tt); ts.textContent = (wi ? " " : "") + w; }); });
           if (tx.ref) { const r = el("text", { x: ANCHO / 2, y: f1(y0 + ls.length * tam * 1.2 + 26), "text-anchor": "middle", "font-size": 30, "font-family": FUENTE_M, "letter-spacing": "0.08em", fill: "#f3c9b6", opacity: (cl((u - 0.5) / 0.4) * sale).toFixed(3) }, gTextos); r.textContent = tx.ref; }
+          continue; }
+        // FICHA DE PRESENTACIÓN de un personaje (16 nov 2026, vídeo 15): la primera vez que sale. Cápsula del color del personaje con su
+        // nombre y, debajo, su papel en letra de máquina. { estilo: "ficha", texto: "LIDIA", sub: "vendedora de púrpura", color, x, y (esquina) }
+        if (tx.estilo === "ficha") { const tam = tx.tam || (ALTO === 1920 ? 64 : 58), x0 = tx.x ?? 110, y0 = tx.y ?? (ALTO === 1920 ? 1240 : ALTO - 250), sale = cl((tx.t + d - t) / 0.3);
+          const ab = cl(u / 0.35), ea = 1 - Math.pow(1 - ab, 3), wN = 56 + String(tx.texto).length * tam * 0.66, hN = tam * 1.45, aT = cl((u - 0.18) / 0.3), aS = cl((u - 0.35) / 0.35);
+          const g = el("g", { opacity: sale.toFixed(3) }, gTextos);
+          el("rect", { x: x0, y: y0, width: f1(wN * ea), height: hN, rx: hN / 2, fill: tx.color || "#f2a33a" }, g);
+          el("rect", { x: x0 - 18, y: y0 + 8, width: 8, height: f1((hN - 16) * ea), rx: 4, fill: tx.color || "#f2a33a" }, g);
+          const tn = el("text", { x: x0 + 28, y: f1(y0 + hN * 0.71 + (1 - aT) * 14), "font-size": tam, "font-weight": 800, "font-family": FUENTE_T, "letter-spacing": "-0.02em", fill: "#14171e", opacity: aT.toFixed(3) }, g); tn.textContent = tx.texto;
+          if (tx.sub) { const wS = 40 + String(tx.sub).length * 17.5;
+            el("rect", { x: x0 + 10, y: y0 + hN + 12, width: wS, height: 50, rx: 10, fill: "#14171e", opacity: (0.85 * aS).toFixed(3) }, g);
+            const ts = el("text", { x: x0 + 30, y: y0 + hN + 46, "font-size": 28, "font-family": FUENTE_M, "letter-spacing": "0.06em", fill: "#f7f1e5", opacity: aS.toFixed(3) }, g); ts.textContent = String(tx.sub).toUpperCase(); }
           continue; }
         // rótulo normal: tam (letra), x/y (centro del rótulo; si no, arriba o abajo), color, caja (false = sin caja), colorCaja
         const tam = tx.tam || 52, hh = tam * 1.77, w = 40 + String(tx.texto).length * tam * 0.58, cx = tx.x ?? ANCHO / 2;

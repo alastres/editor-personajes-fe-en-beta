@@ -1,0 +1,57 @@
+{
+  "id": "lu16-cierra-ojos",
+  "nombre": "Cierra los ojos despacio y baja la cabeza (vídeo 16)",
+  "duracion": 4,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [],
+  "origen": "piloto vídeo 16 (lujuria-ultima-vez/piloto/dirigir-piloto.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "miraY": 0.45,
+        "cara": {
+          "mira-abajo": 0.8,
+          "triste": 0.3
+        }
+      }
+    },
+    {
+      "t": 0.35,
+      "pose": {
+        "miraY": 0.4,
+        "cara": {
+          "mira-abajo": 0.4,
+          "triste": 0.5
+        }
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 0.8,
+      "pose": {
+        "miraY": 0.25,
+        "ladeo": 3,
+        "cabeza": -3,
+        "cara": {
+          "ojos-cerrados": 1
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 4,
+      "pose": {
+        "miraY": 0.28,
+        "ladeo": 3.5,
+        "cabeza": -3,
+        "cara": {
+          "ojos-cerrados": 1
+        }
+      }
+    }
+  ]
+}

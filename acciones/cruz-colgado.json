@@ -1,0 +1,107 @@
+{
+  "id": "cruz-colgado",
+  "nombre": "Cruz: colgado, cabeza caída",
+  "duracion": 8,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    1.1,
+    4.3,
+    6.6
+  ],
+  "notas": "brazos fijos en el travesaño; respira despacio con la cabeza baja",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "miraY": 0.4,
+        "cabeza": -8,
+        "cara": {
+          "triste": 0.7,
+          "aguanta": 0.5
+        },
+        "bDerK": 1,
+        "bDerLado": 1.56,
+        "bDerFrente": 0.0,
+        "bDerCodo": 0.05,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1.56,
+        "bIzqFrente": 0.0,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        },
+        "pDer": "adelante",
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 4,
+      "pose": {
+        "miraY": 0.45,
+        "cabeza": -10,
+        "cara": {
+          "triste": 0.8,
+          "aguanta": 0.6
+        },
+        "bDerK": 1,
+        "bDerLado": 1.56,
+        "bDerFrente": 0.0,
+        "bDerCodo": 0.05,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1.56,
+        "bIzqFrente": 0.0,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        },
+        "pDer": "adelante",
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 8,
+      "pose": {
+        "miraY": 0.4,
+        "cabeza": -8,
+        "cara": {
+          "triste": 0.7,
+          "aguanta": 0.5
+        },
+        "bDerK": 1,
+        "bDerLado": 1.56,
+        "bDerFrente": 0.0,
+        "bDerCodo": 0.05,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1.56,
+        "bIzqFrente": 0.0,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        },
+        "pDer": "adelante",
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    }
+  ]
+}

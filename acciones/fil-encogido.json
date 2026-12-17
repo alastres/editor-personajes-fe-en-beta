@@ -1,0 +1,236 @@
+{
+  "id": "fil-encogido",
+  "nombre": "Encogido de miedo en el suelo (Filipos)",
+  "duracion": 6,
+  "bucle": true,
+  "locomocion": {
+    "amp": 0
+  },
+  "origen": "gancho Filipos (filipos-gancho/dirigir.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "agacha": 1.55,
+        "altura": -50,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "inclina": 0.2,
+        "miraY": -0.2,
+        "hombros": 10,
+        "cara": {
+          "miedo": 1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.3,
+        "bDerFrente": 1.2,
+        "bDerCodo": 2.3,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "adelante",
+        "bIzqK": 1,
+        "bIzqLado": 0.4,
+        "bIzqFrente": 1.5,
+        "bIzqCodo": 1.9,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "adelante"
+      }
+    },
+    {
+      "t": 0.5,
+      "pose": {
+        "agacha": 1.55,
+        "altura": -50,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "inclina": 0.2,
+        "miraY": -0.2,
+        "hombros": 10,
+        "cara": {
+          "miedo": 1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.3,
+        "bDerFrente": 1.2,
+        "bDerCodo": 2.3,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "adelante",
+        "bIzqK": 1,
+        "bIzqLado": 0.4,
+        "bIzqFrente": 1.6,
+        "bIzqCodo": 1.9,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "adelante"
+      }
+    },
+    {
+      "t": 1.2,
+      "pose": {
+        "agacha": 1.55,
+        "altura": -50,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "inclina": 0.2,
+        "miraY": -0.2,
+        "hombros": 10,
+        "cara": {
+          "miedo": 1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.3,
+        "bDerFrente": 1.2,
+        "bDerCodo": 2.3,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "adelante",
+        "bIzqK": 1,
+        "bIzqLado": 0.4,
+        "bIzqFrente": 1.5,
+        "bIzqCodo": 1.9,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "adelante"
+      }
+    },
+    {
+      "t": 2,
+      "pose": {
+        "agacha": 1.55,
+        "altura": -50,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "inclina": 0.2,
+        "miraY": -0.2,
+        "hombros": 10,
+        "cara": {
+          "miedo": 1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.3,
+        "bDerFrente": 1.2,
+        "bDerCodo": 2.3,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "adelante",
+        "bIzqK": 1,
+        "bIzqLado": 0.4,
+        "bIzqFrente": 1.6,
+        "bIzqCodo": 1.9,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "adelante"
+      }
+    },
+    {
+      "t": 2.8,
+      "pose": {
+        "agacha": 1.55,
+        "altura": -50,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "inclina": 0.2,
+        "miraY": -0.2,
+        "hombros": 10,
+        "cara": {
+          "miedo": 1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.3,
+        "bDerFrente": 1.2,
+        "bDerCodo": 2.3,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "adelante",
+        "bIzqK": 1,
+        "bIzqLado": 0.4,
+        "bIzqFrente": 1.5,
+        "bIzqCodo": 1.9,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "adelante"
+      }
+    },
+    {
+      "t": 3.6,
+      "pose": {
+        "agacha": 1.55,
+        "altura": -50,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "inclina": 0.2,
+        "miraY": -0.2,
+        "hombros": 10,
+        "cara": {
+          "miedo": 1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.3,
+        "bDerFrente": 1.2,
+        "bDerCodo": 2.3,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "adelante",
+        "bIzqK": 1,
+        "bIzqLado": 0.4,
+        "bIzqFrente": 1.6,
+        "bIzqCodo": 1.9,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "adelante"
+      }
+    },
+    {
+      "t": 6,
+      "pose": {
+        "agacha": 1.55,
+        "altura": -50,
+        "pieIzqFrente": -90,
+        "pieDerFrente": -90,
+        "inclina": 0.2,
+        "miraY": -0.2,
+        "hombros": 10,
+        "cara": {
+          "miedo": 1
+        },
+        "bDerK": 1,
+        "bDerLado": 0.3,
+        "bDerFrente": 1.2,
+        "bDerCodo": 2.3,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "abierta": 1
+        },
+        "pDer": "adelante",
+        "bIzqK": 1,
+        "bIzqLado": 0.4,
+        "bIzqFrente": 1.5,
+        "bIzqCodo": 1.9,
+        "mIzq": {
+          "abierta": 1
+        },
+        "pIzq": "adelante"
+      }
+    }
+  ]
+}

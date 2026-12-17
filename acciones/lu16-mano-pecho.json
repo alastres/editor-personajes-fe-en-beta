@@ -1,0 +1,67 @@
+{
+  "id": "lu16-mano-pecho",
+  "nombre": "Lleva la mano derecha al centro del pecho (vídeo 16)",
+  "duracion": 4,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [],
+  "origen": "piloto vídeo 16 (lujuria-ultima-vez/piloto/dirigir-piloto.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.18,
+        "bDerFrente": 0.45,
+        "bDerCodo": 0.75,
+        "bDerHacia": -0.6,
+        "mDer": {
+          "relajada": 1
+        }
+      }
+    },
+    {
+      "t": 0.2,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.3,
+        "bDerCodo": 0.6,
+        "bDerHacia": -0.6,
+        "mDer": {
+          "relajada": 1
+        }
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 0.6,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.05,
+        "bDerFrente": 0.52,
+        "bDerCodo": 2.05,
+        "bDerHacia": -1,
+        "mDer": {
+          "abierta": 1
+        }
+      },
+      "curva": "rebote"
+    },
+    {
+      "t": 4,
+      "pose": {
+        "bDerK": 1,
+        "bDerLado": 0.05,
+        "bDerFrente": 0.5,
+        "bDerCodo": 2,
+        "bDerHacia": -1,
+        "mDer": {
+          "abierta": 1
+        }
+      }
+    }
+  ]
+}

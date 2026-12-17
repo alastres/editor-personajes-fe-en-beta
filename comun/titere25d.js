@@ -43,7 +43,18 @@
   // línea del horizonte (y en coordenadas del personaje) con perspectiva real
   const horizonte = () => (REAL ? CY - DIST * (SIN / Math.max(0.02, Math.abs(COS))) : null);
   const W = (s, y, f, a) => [s * Math.cos(a) + f * Math.sin(a), y, -s * Math.sin(a) + f * Math.cos(a)];
-  const PR = (p) => { if (!REAL) { const k = 1 + (PERS * p[1]) / 600; return [p[0] * k, p[1] + TILT * p[2]]; }
+  // PROPORCIONES POR TRAMOS (27 nov 2026, vídeo 17: «cuerpo más corto y piernas más largas»): opciones piernasK y torsoK del personaje.
+  // Se aplican al proyectar: las alturas de las piernas (suelo → cadera, y −192) se estiran por piernasK, las del torso (cadera → hombros,
+  // y −418) por torsoK y lo de arriba (cuello y cabeza) solo se desplaza. Por defecto 1 y 1: los demás personajes no cambian.
+  // 28 nov 2026: el corte sigue a la cadera de cada fotograma (REMAP[2] = altura local de la cadera): sentado, agachado o de rodillas el
+  // torso baja con ella y se sigue escalando como torso (antes, por debajo de y −192 se estiraba como si fuera pierna)
+  let REMAP = null;
+  const remapY = (y) => { const [kl, kt, yh = -192] = REMAP, ys = yh + 192;   // ys: cuánto ha bajado la cadera respecto a de pie
+    if (y >= yh) return y * kl;
+    const yt = y - ys;                                                         // y del torso como si estuviera de pie
+    return yh * kl + (yt >= -418 ? (yt + 192) * kt : -226 * kt + (yt + 418)); };
+  const PR = (p0) => { const p = REMAP ? [p0[0], remapY(p0[1]), p0[2]] : p0;
+    if (!REAL) { const k = 1 + (PERS * p[1]) / 600; return [p[0] * k, p[1] + TILT * p[2]]; }
     const yr = p[1] - CY, k = escalaEn(p); return [p[0] * k, CY + (yr * COS + p[2] * SIN) * k]; };
   const add = (p, q) => [p[0] + q[0], p[1] + q[1], p[2] + q[2]];
   const sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
@@ -64,6 +75,19 @@
   function tubo(a, b, ra, rb) { const d = n2(b[0] - a[0], b[1] - a[1]), p = [-d[1], d[0]], o = (q, u, v) => `${f1(q[0] + p[0] * u + d[0] * v)} ${f1(q[1] + p[1] * u + d[1] * v)}`;
     return `M${o(a, ra, 0)} L ${o(b, rb, 0)} Q ${o(b, rb, rb)} ${o(b, 0, rb)} Q ${o(b, -rb, rb)} ${o(b, -rb, 0)} L ${o(a, -ra, 0)} Q ${o(a, -ra, -ra)} ${o(a, 0, -ra)} Q ${o(a, ra, -ra)} ${o(a, ra, 0)} Z`; }
   // dos tramos redondeados unidos en UNA silueta (para que el contorno no marque el cruce de los tramos, como hacían dos cápsulas)
+  // contorno de la pierna estilizada (27 nov 2026): muslo → rodilla → tobillo como UNA curva suave por cada lado (la rodilla es el punto
+  // de control de una cuadrática), sin la muesca que dejaba cadena() en la cara interior cuando la pierna está casi recta
+  function cadenaContorno(a, b, c, ra, rb, rc) {
+    const d1 = n2(b[0] - a[0] + 1e-6, b[1] - a[1]), d2 = n2(c[0] - b[0] + 1e-6, c[1] - b[1]), n1 = [-d1[1], d1[0]], n2v = [-d2[1], d2[0]];
+    // rodilla muy doblada en pantalla (sentado, de rodillas, agachado): muslo y espinilla como dos tubos unidos; la curva única se
+    // retorcía y de frente, de rodillas, salían dos triángulos en V
+    if (d1[0] * d2[0] + d1[1] * d2[1] < 0.55 || Math.hypot(c[0] - b[0], c[1] - b[1]) < rb * 1.2) return tubo(a, b, ra, rb) + " " + tubo(b, c, rb, rc);
+    const nm0 = [n1[0] + n2v[0], n1[1] + n2v[1]], nl = Math.hypot(nm0[0], nm0[1]) || 1, nm = [nm0[0] / nl, nm0[1] / nl], kb = rb / Math.max(0.5, nl / 2);
+    const P = (q, n, r) => `${f1(q[0] + n[0] * r)} ${f1(q[1] + n[1] * r)}`;
+    const Q2 = (q, d, n, r) => { const t = [q[0] + d[0] * r, q[1] + d[1] * r];
+      return `Q ${f1(q[0] + (n[0] + d[0]) * r)} ${f1(q[1] + (n[1] + d[1]) * r)} ${f1(t[0])} ${f1(t[1])} Q ${f1(q[0] + (-n[0] + d[0]) * r)} ${f1(q[1] + (-n[1] + d[1]) * r)} ${P(q, n, -r)}`; };
+    return `M${P(a, n1, ra)} Q ${P(b, nm, kb)} ${P(c, n2v, rc)} ${Q2(c, d2, n2v, rc)} Q ${P(b, nm, -kb)} ${P(a, n1, -ra)} ${Q2(a, [-d1[0], -d1[1]], [-n1[0], -n1[1]], ra)} Z`;
+  }
   function cadena(a, b, c, ra, rb, rc) {
     const d1 = n2(b[0] - a[0] + 1e-6, b[1] - a[1]), d2 = n2(c[0] - b[0] + 1e-6, c[1] - b[1]), n1 = [-d1[1], d1[0]], n2v = [-d2[1], d2[0]];
     const P = (q, n, r) => `${f1(q[0] + n[0] * r)} ${f1(q[1] + n[1] * r)}`, nm = n2(n1[0] + n2v[0] + 1e-6, n1[1] + n2v[1]);
@@ -197,7 +221,11 @@
     // sobre los hombros el cuello va más erguido (un cuarto de la pendiente): agachado, la cabeza no se estira hacia delante
     // curva suave (16 nov 2026): parábola con pendiente 0,6 abajo y 1,4 en los hombros (antes 2,2: el cuello se doblaba de golpe y el escote
     // se ladeaba más de 40°, una «rampa» de piel detrás de la cabeza)
-    return (y) => { const h = -192 - y; if (h >= 0) { const hc = Math.min(h, 226); return incl * (0.6 * hc + 0.4 * hc * hc / 226 + 0.25 * Math.max(0, h - 226)) - c; } return -c * Math.max(0, 1 + h / 192); }; }
+    // TORSO EN DOS TRAMOS (21 nov 2026): abdomen (cadera → costillas, h 0…90) y pecho (costillas → hombros, h 90…226) con una junta en la
+    // cintura. El giro se reparte entre los dos: el abdomen se dobla poco y el pecho más, así la espalda dibuja un ARCO (antes, una cuña).
+    // Mismo desplazamiento total en los hombros que antes (226·incl): solo cambia la forma de la curva.
+    return (y) => { const h = -192 - y; if (h >= 0) { const hc = Math.min(h, 226), ab = Math.min(hc, 90), pe = Math.max(0, hc - 90);
+      return incl * (0.2 * ab + 0.004 * ab * ab + 0.92 * pe + 0.00273 * pe * pe + 0.25 * Math.max(0, h - 226)) - c; } return -c * Math.max(0, 1 + h / 192); }; }
   function morfo(raiz, claves) {
     const base = [...raiz.querySelectorAll("path")].map((e) => ({ e, d: e.getAttribute("d") || "", ...trozosD(e.getAttribute("d")) }));
     const K = (claves || []).map((c) => { const doc = new DOMParser().parseFromString(`<svg xmlns="${NS}">${c.svg || ""}</svg>`, "image/svg+xml"), ps = [...doc.querySelectorAll("path")];
@@ -218,15 +246,24 @@
     const barba = op.barba !== false, tipoPelo = op.pelo || "rizado", rizado = tipoPelo === "rizado", largo = tipoPelo === "largo", calvo = tipoPelo === "calvo";   // calvo: sin pelo (para ponerle una pieza propia)
     const vestido = !!op.vestido, pestanas = op.pestanas ?? largo, moderno = !!op.moderno;   // moderno: sudadera, vaqueros y zapatillas
     if (moderno) Object.assign(C, { pantalon: "#2e3a5a", pantalonL: "#56668e", zapato: "#ece6da", zapatoS: "#8a8478" }, op.colores || {});
+    // PAÑO (12 dic 2026, short «Tú estás ahí»: los crucificados): sin túnica; torso y brazos desnudos y un paño de tela de la cintura al muslo.
+    // op.pano = true; color de la tela en op.colores.tela. El tronco se dibuja con la piel y la túnica se acorta a la cadera, bajo el paño.
+    const pano = !!op.pano && !moderno, TELA = (op.colores && op.colores.tela) || "#e6dcc6";
+    if (pano) Object.assign(C, { ropa: C.piel, ropaS: C.pielS, ropaL: C.pielL });
     const cPierna = moderno ? C.pantalon : C.piel, cPiernaL = moderno ? C.pantalonL : C.pielL;
     // proporciones: "normal" (≈3,7 cabezas) o "chibi" (≈2,2 cabezas: cuerpo corto y rechoncho, cabeza y ojos grandes).
     // En chibi el cuerpo se dibuja igual y se escala (KBX ancho, KBY alto) desde los pies; la cabeza se escala KH sobre el cuello.
     //   "nino" (≈2,9 cabezas: cuerpo pequeño, cabeza algo menor que la de un adulto, ojos grandes) y "mujer" (algo más estrecha y baja).
     const PROP = { normal: [1, 1, 1, 1, 1, 1, 0], chibi: [0.7, 0.54, 1.12, 1.25, 1.35, 0.55, 8], nino: [0.7, 0.58, 0.9, 1.18, 1.1, 1, 4], mujer: [0.88, 0.95, 0.96, 1.06, 0.92, 1, 0] };
     const pp_ = PROP[op.proporciones] || PROP.normal, chibi = op.proporciones === "chibi";
+    // SILUETA ESTILIZADA (27 nov 2026, vídeo 17: «parece que tiene un trasero enorme y unos muslos de gallina»): con op.silueta = "estilizada"
+    // la pelvis se estrecha y pierde glúteo, la sudadera cae recta hasta la cadera, las caderas se separan y cada pierna es UNA silueta que
+    // se afina del muslo (ancho) a la rodilla y al tobillo, como un vaquero. Sin la opción, todo queda como antes.
+    const ESTIL = op.silueta === "estilizada";
     const KBX = op.cuerpoX ?? pp_[0], KBY = op.cuerpoY ?? pp_[1], KH = op.cabezaK ?? pp_[2], KO = pp_[3];
-    const KG = pp_[4], KBA = pp_[5], HUNDE = pp_[6];   // extremidades (más gruesas en chibi), barba (más corta en chibi), cabeza hundida en los hombros
+    const KG = pp_[4], KBA = op.barbaK ?? pp_[5], HUNDE = pp_[6];   // op.barbaK (1 dic 2026): largo de la barba (0,3 = barba corta de soldado)   // extremidades (más gruesas en chibi), barba (más corta en chibi), cabeza hundida en los hombros
     const escalaCuerpo = `scale(${KBX} ${KBY})`;
+    const KBR = op.brazoK ?? 1;   // grosor de brazos y mangas (10 dic 2026): mujeres y niños con brazos finos, no de fisiculturista
     const raiz = el("g", {}, padre);
     const defs = el("defs", {}, raiz), clip = el("clipPath", { id: id + "-cara" }, defs), clipCara = el("path", { d: "" }, clip);
     const sombra = el("ellipse", { fill: C.noche, opacity: 0.45 }, raiz);
@@ -241,20 +278,31 @@
 
     // piernas: tubos cortos que se afinan; pie = sandalia oval oscura con el empeine de piel
     const piernas = [1, -1].map((sg) => { const g = pieza(); return { sg, g, muslo: traz(g, cPierna, 38 * KG * (moderno ? 1.1 : 1)), canilla: el("path", { fill: cPierna }, g), luz: traz(g, cPiernaL, 5, 0.6),
-      pie: el("path", { fill: moderno ? C.zapatoS : C.sandalia, stroke: moderno ? C.zapatoS : C.sandalia, "stroke-width": 5, "stroke-linejoin": "round" }, g), empeine: el("path", { fill: moderno ? C.zapato : C.piel }, g), tira: traz(g, moderno ? C.zapato : C.sandalia, 6) }; });
+      pie: el("path", { fill: moderno ? C.zapatoS : C.sandalia, stroke: moderno ? C.zapatoS : C.sandalia, "stroke-width": 5, "stroke-linejoin": "round" }, g), empeine: el("path", { fill: moderno ? C.zapato : C.piel }, g), puntera: el("path", { fill: moderno ? C.zapato : C.piel }, g), costado: el("path", { fill: moderno ? C.zapato : C.piel }, g), tira: traz(g, moderno ? C.zapato : C.sandalia, 6) }; });
+    // PELVIS (21 nov 2026, vídeo 16: «lo que le falta a la marioneta es una pelvis»): un volumen de cadera en forma de cuenco entre la
+    // cintura y las juntas de las caderas, del color de la prenda de abajo (vaqueros; con túnica o vestido, por debajo y del tono de la tela).
+    // Los muslos nacen DENTRO de ella; detrás lleva los glúteos (se ven de tres cuartos y de perfil). Sentado bascula hacia atrás y se
+    // achata contra el asiento; andando oscila con cada paso. La sudadera o la túnica caen por encima y la tapan en parte.
+    // con túnica o vestido, la pelvis lleva el color de la tela: si asoma (sentado, de perfil, el glúteo) se lee como la túnica que la cubre
+    const cPelvis = moderno ? C.pantalon : pano ? TELA : C.ropa;
+    const gPelvis = pieza(), pelvis = el("path", { fill: cPelvis }, gPelvis), pelvisS = el("path", { fill: mix(cPelvis, C.noche, 0.3), opacity: 0.55 }, gPelvis),
+      pelvisL = traz(gPelvis, moderno ? C.pantalonL : cPelvis, 4, 0.35);
     // brazos: manga acampanada que nace dentro del hombro, puño claro, antebrazo, manopla con pulgar
-    const brazos = [1, -1].map((sg) => { const g = pieza(); return { sg, g, ante: traz(g, C.piel, 22 * KG), ...(() => { const manoG = el("g", {}, g);
+    const brazos = [1, -1].map((sg) => { const g = pieza(); return { sg, g, ante: traz(g, C.piel, 22 * KG * KBR), ...(() => { const manoG = el("g", {}, g);
         return { manoG, mano: el("path", { fill: C.piel }, manoG), palma: el("path", { fill: mix(C.piel, C.pielL, 0.42) }, manoG), curvos: el("path", { "stroke-linejoin": "round" }, manoG), rayasPuno: el("path", { fill: "none", "stroke-linecap": "round" }, manoG),
           linea: el("path", { fill: "none", stroke: mix(C.piel, C.pielS, 0.5), "stroke-linecap": "round" }, manoG),
           unas: el("path", { fill: mix(C.piel, C.pielL, 0.42) }, manoG),
           nudillos: el("path", { fill: "none", stroke: mix(C.piel, C.pielL, 0.55), "stroke-linecap": "round" }, manoG) }; })(), pulgarBorde: el("path", { fill: "none", "stroke-linejoin": "round" }, g), pulgar: el("path", { fill: C.piel }, g),
-      manga: el("path", { fill: C.ropa }, g), filo: traz(g, C.ropaL, 6, 0.7), mangaInf: el("path", { fill: C.ropa }, g), puno: traz(g, C.ropaL, 9, 0.9), filo2: traz(g, C.ropaL, 6, 0.7), ...(() => { const gPalo = el("g", { display: "none" }, g);
+      manga: el("path", { fill: C.ropa }, g), filo: traz(g, C.ropaL, 6, pano ? 0 : 0.7), mangaInf: el("path", { fill: C.ropa }, g), puno: traz(g, C.ropaL, 9, pano ? 0 : 0.9), filo2: traz(g, C.ropaL, 6, pano ? 0 : 0.7), ...(() => { const gPalo = el("g", { display: "none" }, g);
         return { gPalo, palo: traz(gPalo, "#6a4630", 13), paloL: traz(gPalo, "#a87a50", 4, 0.8), dedosDelante: el("path", { fill: C.piel, display: "none" }, g) }; })() }; });
     const gT = pieza();
-    const cuello = traz(gT, mix(C.piel, C.pielS, 0.45), 58);     // por DEBAJO de la túnica: solo asoma por el escote
-    const tunica = rell(gT, C.ropa), sombraT = rell(gT, C.ropaS, 0.85), franja = traz(gT, mix(C.ropaS, C.noche, 0.2), 12, 0.8), dobladillo = vestido ? traz(gT, C.ropaL, 12, 0.9) : traz(gT, mix(C.ropa, C.noche, 0.45), 7, 0.6),
+    const cuello = traz(gT, mix(C.piel, C.pielS, 0.45), 58 * (op.cuelloK ?? 1));     // por DEBAJO de la túnica: solo asoma por el escote
+    const tunica = rell(gT, C.ropa), sombraT = rell(gT, C.ropaS, 0.85 * (op.sombraTorsoK ?? 1)), franja = traz(gT, mix(C.ropaS, C.noche, 0.2), 12, 0.8), dobladillo = vestido ? traz(gT, C.ropaL, 12, 0.9) : traz(gT, mix(C.ropa, C.noche, 0.45), 7, 0.6),
       filoT = traz(gT, C.ropaL, 9, 0.9), cinto = traz(gT, C.cinto, 16), cintoL = traz(gT, C.cintoL, 4, 0.8), nudo = traz(gT, C.cinto, 9),
       escoteS = rell(gT, mix(C.ropaS, C.noche, 0.25)), escote = rell(gT, mix(C.piel, C.pielS, 0.45));
+    const panoE = pano ? rell(gT, TELA) : null, panoS = pano ? rell(gT, mix(TELA, C.noche, 0.3), 0.7) : null, panoP = pano ? traz(gT, mix(TELA, C.noche, 0.4), 5, 0.6) : null, panoL = pano ? traz(gT, mix(TELA, "#ffffff", 0.35), 6, 0.7) : null;
+    if (pano) { escoteS.setAttribute("opacity", 0); escote.setAttribute("opacity", 0); }
+    const PECHO = op.pecho ?? 0, busto = PECHO > 0 ? [1, -1].map(() => ({ sombra: rell(gT, mix(C.ropaS, C.noche, 0.1)), forma: rell(gT, C.ropa), luz: rell(gT, C.ropaL, 0.3) })) : null;   // pecho de mujer (10 dic 2026)
     const interior = el("path", { fill: mix(C.ropaS, C.noche, 0.55) }); gT.insertBefore(interior, franja);   // el hueco de la falda visto desde abajo
     const gC = el("g", {}, cuerpo);
 
@@ -310,7 +358,7 @@
     if (!calvo) CF("M0 -86 C 40 -86 62 -62 62 -36 C 62 -24 60 -14 58 -6 L -58 -6 C -60 -14 -62 -24 -62 -36 C -62 -62 -40 -86 0 -86 Z", MASA, R_(C.pelo), gAtras);
     if (rizado) [[-61, -20, 9], [-62, -42, 10], [-54, -64, 10], [-36, -80, 10], [-12, -87, 10], [12, -87, 10], [36, -80, 10], [54, -64, 10], [62, -42, 10], [61, -20, 9]]
       .forEach(([x, y, r]) => CF(elD(x, y, r, r), MASA, R_(C.pelo), gAtras));
-    else if (!largo && !calvo) CF("M-16 -84 L -6 -99 L 4 -85 Z M2 -85 L 18 -96 L 22 -82 Z", MASA, R_(C.pelo), gAtras);          // dos mechones de punta
+    else if (!largo && !calvo && !op.sinPuntas) CF("M-16 -84 L -6 -99 L 4 -85 Z M2 -85 L 18 -96 L 22 -82 Z", MASA, R_(C.pelo), gAtras);          // dos mechones de punta
     if (!calvo) CF("M-62 -36 C -62 -24 -60 -14 -58 -6 L -56 -34 C -56 -56 -46 -72 -30 -80 C -50 -76 -62 -60 -62 -36 Z", MASA, R_(C.peloS, 0.85), gAtras);
     // 2 · orejas de atrás (asoman del contorno de frente)
     if (!largo) [-1, 1].forEach((sg) => { CF(elD(sg * 58, 4, 12, 17), OREJA, R_(C.piel), gAtras); CF(elD(sg * 59, 5, 5.5, 9), OREJA, R_(C.pielS), gAtras); });   // el pelo largo tapa las orejas
@@ -345,10 +393,10 @@
       const corta = (x, y) => [x, y > 40 ? 40 + (y - 40) * KBA : y];
       CF("M-54 6 C -60 90 -30 150 0 172 C 30 150 60 90 54 6 C 44 28 24 36 0 36 C -24 36 -44 28 -54 6 Z", BARBA, R_(C.pelo), gC, corta);
       CF("M-54 6 C -60 90 -30 150 0 172 C -22 140 -32 92 -30 36 C -40 30 -48 20 -54 6 Z", BARBA, R_(C.peloS), gC, corta);
-      CF("M50 58 C 50 98 36 130 16 150", BARBA, T_(C.peloL, 7, 0.85), gC, corta);
+      if (op.barbaK == null || op.barbaK > 0.6) CF("M50 58 C 50 98 36 130 16 150", BARBA, T_(C.peloL, 7, 0.85), gC, corta);   // en barba corta el brillo se doblaba como un gancho bajo la barbilla
       CF("M-8 90 L -6 128 M 14 90 L 12 126", BARBA, T_(C.peloS, 5, 0.6), gC, corta);
     }
-    let ULT_CAB = null;   // dónde quedó la cabeza en el fotograma anterior (la inercia de barba y melena se calcula antes de dibujarlas)
+    let ULT_CAB = null, ULT_T = null;   // dónde quedó la cabeza en el fotograma anterior (la inercia de barba y melena se calcula antes de dibujarlas) y cuándo
     // boca: interior (más claro con barba, para que se lea sobre el pelo oscuro), dientes de arriba y lengua recortados por ella,
     // y con barba un contorno de labio de color piel; la forma la dan la emoción, la voz y los visemas (abre, ancho, dientes)
     const labios = () => { const so = EXP.sonrisa, ab = EXP.abre, an = 12 * EXP.ancho, arriba = 50.5 + 4 * so - ab * (4 + 2 * Math.max(0, so));
@@ -377,7 +425,7 @@
     if (!calvo) CF("M8 -77 L 28 -73", FLEQ, T_(C.peloL, 8, 0.55));                                          // brillo-cápsula
     // 9 · cejas: barras gruesas redondeadas, cortas y pegadas a los ojos
     const gClip2 = el("g", { "clip-path": `url(#${id}-cara)` }, gC);
-    [-1, 1].forEach((sg) => CF(`M${sg * 13} -17 L ${sg * 35} -15`, { k: 1, z: 4 }, T_(barba ? C.peloS : mix(C.pelo, C.noche, 0.2), 10), gClip2,
+    [-1, 1].forEach((sg) => CF(op.cejaFina ? `M${sg * 13} -16 Q ${sg * 25} -24 ${sg * 37} -17` : `M${sg * 13} -17 L ${sg * 35} -15`, { k: 1, z: 4 }, T_(barba ? C.peloS : mix(C.pelo, C.noche, 0.2), op.cejaFina ? 6 : 10), gClip2,   // cejaFina (10 dic 2026): ceja de mujer, fina y arqueada
       (x, y) => [x, y - EXP.cejaY - (Math.abs(x) < 20 ? EXP.cejaIn : EXP.cejaOut)]));
     // ---- nuca (vista de espaldas): orejas a los lados, cráneo de piel y el pelo cubriéndolo hasta la nuca
     const caraKids = [...gC.children].filter((k) => k.getAttribute("display") !== "none"), puntos = {};
@@ -389,7 +437,7 @@
     if (!calvo) CF(`M0 -86 C 40 -86 62 -62 62 -36 C 62 0 60 ${bajoPelo - 26} 50 ${bajoPelo - 8} C 34 ${bajoPelo + 4} 12 ${bajoPelo} 0 ${bajoPelo + 2} C -12 ${bajoPelo} -34 ${bajoPelo + 4} -50 ${bajoPelo - 8} C -60 ${bajoPelo - 26} -62 0 -62 -36 C -62 -62 -40 -86 0 -86 Z`, NUCA, R_(C.pelo), gNuca);
     if (rizado) [[-61, -20, 9], [-62, -42, 10], [-54, -64, 10], [-36, -80, 10], [-12, -87, 10], [12, -87, 10], [36, -80, 10], [54, -64, 10], [62, -42, 10], [61, -20, 9], [-58, 4, 9], [58, 4, 9], [-48, 28, 10], [48, 28, 10], [-24, 44, 10], [0, 48, 10], [24, 44, 10]]
       .forEach(([x, y, r]) => CF(elD(x, y, r, r), NUCA, R_(C.pelo), gNuca));
-    else if (!largo && !calvo) CF("M-16 -84 L -6 -99 L 4 -85 Z M2 -85 L 18 -96 L 22 -82 Z", NUCA, R_(C.pelo), gNuca);
+    else if (!largo && !calvo && !op.sinPuntas) CF("M-16 -84 L -6 -99 L 4 -85 Z M2 -85 L 18 -96 L 22 -82 Z", NUCA, R_(C.pelo), gNuca);
     if (!calvo) CF("M-62 -36 C -62 0 -60 20 -50 36 L -44 30 C -54 6 -56 -20 -54 -40 C -52 -62 -42 -76 -26 -82 C -50 -78 -62 -60 -62 -36 Z", NUCA, R_(C.peloS, 0.85), gNuca);
     if (!calvo) CF("M-14 -60 L 14 -66", NUCA, T_(C.peloL, 8, 0.45), gNuca);                 // brillo
     if (barba) CF("M-54 20 C -60 40 -58 60 -50 74 L -44 60 Z M54 20 C 60 40 58 60 50 74 L 44 60 Z", NUCA, R_(C.pelo), gNuca);   // la barba asoma por los lados
@@ -420,8 +468,13 @@
     function inercia(id, x, y, rig, amo, peso) {
       const K = 20 + 380 * rig, Cc = 1 + 14 * amo, Sx = 0.006 * peso; let st = INER[id];
       if (st && TT === st.t) return st;
-      if (!st || !(TT > st.t) || TT - st.t > 0.25) { st = INER[id] = { t: TT, x, y, vx: 0, th: 0, w: 0 }; return st; }
-      const dt = TT - st.t, vx = (x - st.x) / dt, ax = Math.max(-25000, Math.min(25000, (vx - st.vx) / dt)), n = Math.ceil(dt * 240), h = dt / n;
+      if (!st || !(TT > st.t) || TT - st.t > 0.25) { st = INER[id] = { t: TT, x, y, vx: 0, th: 0, w: 0, nuevo: true }; return st; }
+      // la velocidad se suaviza (≈0,1 s): la aceleración sale de restar dos velocidades seguidas y cualquier temblor mínimo de la cabeza
+      // daba un golpe al muelle en cada fotograma; barba y melena (y su sombra dibujada) parpadeaban (6 dic 2026)
+      const dt = TT - st.t, vx0 = (x - st.x) / dt, vx = st.nuevo ? vx0 : st.vx + (vx0 - st.vx) * Math.min(1, dt / 0.1);
+      // primer paso tras reiniciar: solo se toma la velocidad (si no, una velocidad supuesta de 0 daba un tirón falso al empezar cada trozo del render)
+      if (st.nuevo) { Object.assign(st, { t: TT, x, y, vx, nuevo: false }); return st; }
+      const ax = Math.max(-25000, Math.min(25000, (vx - st.vx) / dt)), n = Math.ceil(dt * 240), h = dt / n;
       for (let i = 0; i < n; i++) { st.w += (-K * st.th - Cc * st.w + Sx * ax) * h; st.th = Math.max(-0.9, Math.min(0.9, st.th + st.w * h)); }
       Object.assign(st, { t: TT, x, y, vx }); return st; }
     function fisica(P, ox, oy) {
@@ -438,7 +491,7 @@
     function cadena(P, mat) { const Cd = P.pz.cadena, n = Math.max(2, Math.min(16, Math.round(Cd.segmentos ?? 6))), L = (Cd.largo ?? 160) / n;
       const sc = P.pz.escala ?? 1, an = Cd.ancla || [0, 0], a0 = ((P.pz.rot || 0) * Math.PI) / 180, lx = (P.pz.x || 0) + sc * (an[0] * Math.cos(a0) - an[1] * Math.sin(a0)), ly = (P.pz.y || 0) + sc * (an[0] * Math.sin(a0) + an[1] * Math.cos(a0));
       const O = [mat[0] * lx + mat[2] * ly + mat[4] + MUNDO[0], mat[1] * lx + mat[3] * ly + mat[5] + MUNDO[1]];
-      const ar = (((Cd.angulo ?? 0) + (P.pz.rot || 0)) * Math.PI) / 180, dx0 = Math.sin(-ar), dy0 = Math.cos(ar), d = [mat[0] * dx0 + mat[2] * dy0, mat[1] * dx0 + mat[3] * dy0], dl = Math.hypot(d[0], d[1]) || 1, D0 = [d[0] / dl, d[1] / dl];
+      const ar = (((Cd.angulo ?? 0) + (P.pz.rot || 0)) * Math.PI) / 180, dx0 = Math.sin(-ar), dy0 = Math.cos(ar), d = [mat[0] * dx0 + mat[2] * dy0, mat[1] * dx0 + mat[3] * dy0], dl = Math.hypot(d[0], d[1]) || 1, D0 = Cd.cuelga ? [0, 1] : [d[0] / dl, d[1] / dl];   // cuelga (18/11/2026): el reposo es colgar hacia abajo (cadenas de metal), no seguir el hueso; si no, con el brazo en alto la cadena salía tiesa como un palo
       const reposo = () => Array.from({ length: n + 1 }, (_, i) => [O[0] + D0[0] * L * i * sc, O[1] + D0[1] * L * i * sc]);
       let st = P.cad;       if (!st || !(TT >= st.t) || TT - st.t > 0.25) { const r = reposo(); st = P.cad = { t: TT, p: r, q: r.map((v) => v.slice()) }; }
       else if (TT > st.t) { const dt = TT - st.t, m = Math.ceil(dt * 120), h = dt / m, amo = 1 - 0.01 - 0.06 * (Cd.amortiguacion ?? 0.3), rig = 0.0005 + 0.03 * (Cd.rigidez ?? 0.25), Lr = L * sc;
@@ -499,7 +552,7 @@
       P.dentro.setAttribute("transform", `translate(${f1(pz.x || 0)} ${f1(pz.y || 0)}) rotate(${f1(pz.rot || 0)}) scale(${(pz.escala ?? 1).toFixed(3)})${fis}`);
       // dibujo según el giro: de espaldas a partir de ~115°, de perfil entre ~55° y ~115° (reflejado si mira a la izquierda)
       if (ang !== undefined && (P.vis.perfil || P.vis.espaldas)) { const an = Math.atan2(Math.sin(ang), Math.cos(ang)), ab = Math.abs(an);
-        const cual = ab > 2.0 && P.vis.espaldas ? "espaldas" : ab > 0.95 && P.vis.perfil && (ab <= 2.0 || !P.vis.espaldas) ? "perfil" : "frente";
+        const cual = ab > 1.75 && P.vis.espaldas ? "espaldas" : ab > 0.95 && P.vis.perfil && (ab <= 1.75 || !P.vis.espaldas) ? "perfil" : "frente";   // espaldas desde ≈ 100°, cuando ya no se ve la cara (16 nov 2026)
         for (const k in P.vis) P.vis[k].setAttribute("display", k === cual ? "inline" : "none");
         P.vis.perfil?.setAttribute("transform", an < 0 ? "scale(-1 1)" : ""); }
       if ((pz.capa || "delante") === "delante" && !detrasForzado) P.padre.appendChild(P.g); else P.padre.insertBefore(P.g, P.padre.firstChild);
@@ -523,6 +576,8 @@
       const exD = Object.entries(PESOS_CARA).map(([n, w]) => [(op.emociones || {})[n]?.dibujo, w]).filter((x) => x[0] && x[1] > 0.001), kx = Math.max(0, Math.cos(a));
       // INERCIA de barba y melena: se DOBLAN desde la raíz (la barba desde la quijada, la melena desde la altura de las orejas): arriba no
       // se mueven y cuanto más abajo más se mecen. Antes giraban enteras alrededor del centro de la cara y se veía fatal (16 nov 2026)
+      // si el tiempo saltó (render por trozos), la cabeza guardada es de otro instante: no sirve para la inercia (daba tirones cada 6 fotogramas)
+      if (ULT_T == null || !(TT >= ULT_T) || TT - ULT_T > 0.25) ULT_CAB = null;
       const inC = ULT_CAB ? inercia("cabeza", ULT_CAB[0] + MUNDO[0], ULT_CAB[1] + MUNDO[1], 0.3, 0.26, 2.1) : { th: 0 }, thC = Math.max(-0.4, Math.min(0.4, inC.th));
       const doblar = (pts, y0, largo, k) => { if (Math.abs(thC) < 0.002) return pts; return pts.map(([x, y]) => { const yl = y - c[1] - y0; if (yl <= 0) return [x, y];
         const t = Math.min(1.3, yl / largo), dx = Math.tan(thC) * yl * t * k; return [x - dx, y - Math.abs(dx) * 0.18 * t]; }); };
@@ -568,11 +623,21 @@
 
     // ---- túnica: anillos elípticos; hombros anchos (≈1,25 cabezas) y bajo que se abre
     const NIV = [{ y: -418, A: 54, B: 34, k: 1 }, { y: -402, A: 82, B: 42, k: 1 }, { y: -352, A: 80, B: 46, k: 0.85 }, { y: -284, A: 74, B: 46, k: 0.55 }, { y: -206, A: 80, B: 50, k: 0.15 }, { y: -94, A: 102, B: 64, k: 0, bajo: true }];
-    if (moderno) NIV.splice(4, 2, { y: -232, A: 76, B: 48, k: 0.3 }, { y: -164, A: 78, B: 51, k: 0.1, bajo: true });   // sudadera hasta la cadera
+    if (moderno) NIV.splice(4, 2, ESTIL ? { y: -246, A: 61, B: 43, k: 0.32 } : { y: -246, A: 72, B: 47, k: 0.32 }, ESTIL ? { y: -164, A: 59, B: 43, k: 0.1, bajo: true } : { y: -164, A: 77, B: 52, k: 0.1, bajo: true });   // sudadera hasta la cadera; cintura algo más estrecha que pecho y cadera (21 nov 2026)
+    // FIGURA POR PERSONA (10 dic 2026, short Navidad 6: «no todos tienen un cuerpo musculoso, los niños y las mujeres no tienen esa forma»):
+    // op.hombrosK estrecha hombros y pecho, op.cinturaK la cintura y op.caderaK la cadera (y separa las piernas en proporción).
+    // Mujer: hombros estrechos, cintura marcada, cadera algo más ancha. Niño: hombros estrechos y tronco recto, sin forma de V. Por defecto 1.
+    const KHOM = op.hombrosK ?? 1, KCIN = op.cinturaK ?? 1, KCAD = op.caderaK ?? 1, KMUS = op.musloK ?? 1;   // musloK: muslos más llenos arriba (mujer)
+    if (KHOM !== 1 || KCIN !== 1 || KCAD !== 1) { const kN = [1, KHOM, KHOM, (KHOM + KCIN) / 2, KCIN, KCAD]; NIV.forEach((lv, i) => { const k = kN[Math.min(i, 5)]; lv.A *= k; lv.B *= 0.5 + 0.5 * k; }); }
+    // PECHO CON VOLUMEN (10 dic 2026: «unas líneas no le dan figura femenina»): un anillo nuevo a la altura del busto cuyo frente abulta en
+    // dos lóbulos (lv.busto); de 3/4 y de perfil el contorno del torso sale hacia delante. De frente se pintan las dos formas con luz y sombra.
+    if ((op.pecho ?? 0) > 0) { const kp = op.pecho, c = NIV.findIndex((lv) => lv.y === -352); NIV[c].busto = 0;
+      NIV.splice(c + 1, 0, { y: -338, A: NIV[c].A * (1 + 0.04 * kp), B: NIV[c].B, k: 0.8 }, { y: -312, A: NIV[c].A * 0.96, B: NIV[c].B * 0.96, k: 0.7 }); }
+    if (pano) NIV.splice(4, 2, { y: -246, A: 72, B: 47, k: 0.32 }, { y: -164, A: 77, B: 52, k: 0.1, bajo: true });   // tronco hasta la cadera, bajo el paño
     if (vestido) NIV.splice(5, 1, { y: -112, A: 96, B: 60, k: 0.05 }, { y: -26, A: 112, B: 70, k: 0, bajo: true });   // falda acampanada hasta los tobillos
     const NA = 40;
     function anillo(lv, ang, cen, df, dy) { const r = [], cT = Math.cos(cen.ladeo || 0), sT = Math.sin(cen.ladeo || 0);
-      for (let i = 0; i < NA; i++) { const th = (2 * Math.PI * i) / NA, s = lv.A * Math.cos(th), fl = lv.B * Math.sin(th);
+      for (let i = 0; i < NA; i++) { const th = (2 * Math.PI * i) / NA, s = lv.A * Math.cos(th), sn = Math.sin(th), fl = lv.B * sn + (lv.busto && sn > 0 ? lv.busto * sn * Math.exp(-(((Math.abs(s) / lv.A - 0.36) / 0.26) ** 2)) : 0);
         // cen.ladeo (16 nov 2026): el anillo gira con la columna; la parte de delante baja y la de atrás sube al inclinarse
         const p = W(s + cen.s, lv.y + cen.y + (dy ? dy(s, lv) : 0) + fl * sT, fl * cT + cen.f + df(s, lv), ang); r.push({ q: PR(p), z: p[2] }); }
       return r; }
@@ -583,13 +648,24 @@
       const A = camino(1), B = camino(-1), zm = (c) => c.reduce((s, p) => s + p.z, 0) / c.length; return zm(A) > zm(B) ? B : A; }
 
     // ---------------------------------------------------------------- dibujar un fotograma
-    function dibujar(e = {}) {
+    const KPIER = op.piernasK ?? 1, KTOR = op.torsoK ?? 1, CON_REMAP = KPIER !== 1 || KTOR !== 1;
+    function dibujar(e = {}) { REMAP = CON_REMAP ? [KPIER, KTOR] : null; try { return dibujar0(e); } finally { REMAP = null; } }
+    function dibujar0(e = {}) {
       TT = e.t ?? (typeof performance !== "undefined" ? performance.now() / 1000 : 0); MUNDO = e.mundo || [0, 0];
       const A = e.amp || 0, p = e.fase || 0, aT = e.torso || 0;
       const aH = e.cabeza ?? aT, aOjo = e.ojos ?? aH, aA = e.brazos ?? aT;
       const aPie = { 1: e.pieIzq ?? aT, [-1]: e.pieDer ?? aT }, alzaGiro = { 1: e.alzaIzq || 0, [-1]: e.alzaDer || 0 };
       PARP = e.parpadeo ?? 1;
-      for (const P of PIEZAS) if (P.morf) P.morf.aplicar((k) => e.formas?.[P.pz.id + "/" + k]);   // formas clave de las piezas
+      // formas clave de las piezas. SMART BONE DE LA CABEZA (16 nov 2026): una forma clave con conductor { control: "cabeza", angulo, ancho }
+      // entra sola según el giro de la cabeza (entera en su ángulo, nada a «ancho» grados de él), como las correcciones por ángulo; así un
+      // casco o un tocado gira de forma continua (un solo dibujo con los mismos puntos en varias poses) en vez de saltar de dibujo. El ángulo
+      // es el que se VE (como los rasgos: 0,8 del giro de frente; de espaldas, desde la nuca) y hacia la izquierda la pieza se refleja.
+      for (const P of PIEZAS) if (P.morf) { const fc = P.pz.formasClave || [], conCab = fc.some((c) => c.conductor?.control === "cabeza");
+        let gv = 0, refl = false;
+        if (conCab) { const an = Math.atan2(Math.sin(aH), Math.cos(aH)), ab = Math.abs(an) * 180 / Math.PI; refl = an < 0; gv = ab <= 90 ? 0.8 * ab : 180 - 0.8 * (180 - ab); }   // igual que la cabeza (KGIRO 0,8): a 90° la cabeza también salta de cara a nuca
+        P.morf.aplicar((k) => { let w = +(e.formas?.[P.pz.id + "/" + k]) || 0; const c = conCab && fc.find((x) => x.id === k);
+          if (c?.conductor?.control === "cabeza") w += Math.max(0, 1 - Math.abs(gv - c.conductor.angulo) / (c.conductor.ancho || 30)); return w; });
+        if (conCab) P.vis.frente.setAttribute("transform", refl ? "scale(-1 1)" : ""); }
       ponerCara(e.cara || {}); EXP.miraY += e.miraY || 0;
       if (e.visema) { const v = e.visema; EXP.abre = EXP.abre * 0.3 + v.abre * 0.95; EXP.ancho *= v.ancho; EXP.dientes = v.dientes ?? 0; }   // labios por fonemas
       else if (e.boca) { EXP.abre += 0.75 * e.boca; EXP.ancho *= 1 - 0.3 * e.boca + 0.25 * (e.bocaAncho || 0); }   // hablar: la boca se abre con la voz (escenas: envolvente del audio)
@@ -600,6 +676,7 @@
       // vaivén: andando baja al apoyar; corriendo baja a mitad del apoyo y sube en el vuelo; agacharse baja la cadera (las rodillas se doblan solas por IK)
       const bobW = 6 * A * Math.cos(4 * Math.PI * p), bobR = 12 * A * Math.cos(4 * Math.PI * (p - 0.18));
       const bob = lerp(bobW, bobR, R) + 5 * (alzaGiro[1] + alzaGiro[-1]) / 18 + 62 * AG, sway = lerp(5, 3, R) * A * Math.sin(2 * Math.PI * p);
+      if (REMAP) REMAP[2] = -192 + bob;
       const vuelo = R * A * 18 * Math.max(0, -Math.cos(4 * Math.PI * (p - 0.18)));
       // CARRERA CON FUERZA (16 nov 2026): la cadera gira mucho y los hombros al revés; al pisar el cuerpo AMORTIGUA (se aplasta y baja),
       // al despegar IMPULSA (se estira y se lanza hacia delante). fC = 0 es el instante de máximo apoyo de cada pisada.
@@ -613,7 +690,7 @@
       // ELÁSTICO (squash & stretch): estira > 0 alarga y estrecha, < 0 aplasta y ensancha, desde los pies y conservando el volumen
       const EST = Math.max(-0.6, Math.min(0.8, (e.estira || 0) + estR)), sy = 1 + EST, sx = 1 / Math.sqrt(sy);
       cuerpo.setAttribute("transform", `translate(0 ${f1(-subir * KBY - 66 * TB)})${TB > 0.001 ? ` rotate(${f1(90 * TB * tbL)} 0 0)` : ""}${Math.abs(EST) > 0.001 ? ` scale(${sx.toFixed(4)} ${sy.toFixed(4)})` : ""}`);
-      sombra.setAttribute("opacity", (0.45 * (1 - cl(subir / 500) * 0.6) * (1 - 0.55 * cl((TILT - 0.35) / 0.3))).toFixed(2));   // desde muy arriba la sombra parecía un agujero
+      sombra.setAttribute("opacity", e.sinSombra ? "0" : (0.45 * (1 - cl(subir / 500) * 0.6) * (1 - 0.55 * cl((TILT - 0.35) / 0.3))).toFixed(2));   // desde muy arriba la sombra parecía un agujero
       const kP = escalaEn([0, 0, 0]), qS = PR([0, 0, 0]);
       sombra.setAttribute("cx", f1(qS[0] * KBX)); sombra.setAttribute("cy", f1(qS[1] * KBY));
       sombra.setAttribute("rx", 135 * KBX * kP * (1 - cl(subir / 500) * 0.45)); sombra.setAttribute("ry", 135 * kP * Math.max(0.04, TILT) * 0.6);
@@ -622,25 +699,49 @@
       for (const L of piernas) {
         // paso propio de cada pie (rig de piernas): lado (hacia fuera), alto (levantarlo) y frente (adelantarlo); las rodillas siguen por IK
         const sg = L.sg, ap = aPie[sg], pz = pisada(p + (sg > 0 ? 0 : 0.5), A, R), pp = (sg > 0 ? e.pasoIzq : e.pasoDer) || {}, alza = pz.alza + alzaGiro[sg] + 55 * REC + (pp.alto || 0);
-        bajoDf[sg] = 0.4 * pz.f;
+        bajoDf[sg] = (ESTIL ? 0.1 : 0.4) * pz.f;
         const local = (df, dy) => { const c = Math.cos(pz.cab), s = Math.sin(pz.cab), piv = pz.cab > 0 ? [34, 0] : [-12, 0], rx = df - piv[0], ry = dy - piv[1];
           return [piv[0] + rx * c - ry * s, piv[1] + rx * s + ry * c]; };          // el pie gira sobre la punta o sobre el talón
-        const P3 = (ds, df, dy) => { const [lf, ly] = local(df, dy); return W(sg * (20 + (pp.lado || 0)) + ds, ly - alza, pz.f + lf + (pp.frente || 0), ap); };
-        const tobillo = P3(0, 0, -18), cad = W(sg * 22 + sway, -192 + bob, 0, aCad - tau); tobillos[sg] = tobillo;
+        const P3 = (ds, df, dy) => { const [lf, ly] = local(df, dy); return W(sg * ((ESTIL ? 27 : 20) * (1 + (KCAD - 1) * 0.5) + (pp.lado || 0)) + ds, ly - alza, pz.f + lf + (pp.frente || 0), ap); };
+        const tobillo = P3(0, 0, -18), cad = W(sg * (ESTIL ? 29 : 22) * (1 + (KCAD - 1) * 0.5) + sway, -192 + bob, 0, aCad - tau); tobillos[sg] = tobillo;
         // muslo + pierna = 176 (16 nov 2026): de pie hay 174 de la cadera al tobillo; con 92 + 90 = 182 la rodilla iba siempre doblada
         // hacia delante bajo la falda y lo que asomaba (la espinilla) salía inclinado, como si los pies estuvieran detrás del cuerpo
-        const rod = ik3(cad, tobillo, 89, 87, W(0, 0, 1, ap));
+        // rodillas (21 nov 2026): 0 = la rodilla dobla hacia delante; > 0 se abre hacia fuera (sentado como un hombre: rodillas separadas)
+        const rod = ik3(cad, tobillo, 89, 87, W(sg * (e.rodillas || 0), 0, 1, ap));
         // LA RODILLA Y LA TELA (16 nov 2026): si la rodilla se adelanta más que el bajo, lo empuja; si sube por encima del bajo (correr,
         // subir un escalón, sentarse), lo levanta. Así la falda reacciona a la pierna en vez de atravesarla.
         { const o0 = W(0, 0, 0, aCad), fw = sub(W(0, 0, 1, aCad), o0), kF = dot(sub(rod, o0), fw) / (dot(fw, fw) || 1), hemY = -94 + bob;
-          bajoDf[sg] += Math.max(0, kF + 18 - 58) * 0.85; bajoDy[sg] = Math.max(0, hemY + 4 - rod[1]) * 0.8; }
+          // estilizada (sudadera corta): el bajo acaba en la cadera; las rodillas no lo empujan ni lo levantan (sentado salía una solapa)
+          if (ESTIL) { bajoDf[sg] += Math.max(0, kF + 18 - 58) * 0.2; bajoDy[sg] = Math.max(0, hemY + 4 - rod[1]) * 0.85; }
+          else { bajoDf[sg] += Math.max(0, kF + 18 - 58) * 0.85; bajoDy[sg] = Math.max(0, hemY + 4 - rod[1]) * 0.8; } }
         { const ld = sg > 0 ? "Izq" : "Der"; J3["cadera" + ld] = cad; J3["rodilla" + ld] = rod; J3["tobillo" + ld] = tobillo; }
-        L.muslo.setAttribute("d", `M${P2(cad)} L ${P2(rod)}`); L.muslo.setAttribute("stroke-width", f1(38 * KG * escalaEn(mul(add(cad, rod), 0.5))));
-        L.canilla.setAttribute("d", tubo(PR(rod), PR(tobillo), (moderno ? 21 : 17) * KG * escalaEn(rod), (moderno ? 18 : 12) * KG * escalaEn(tobillo)));
+        if (ESTIL) { L.muslo.setAttribute("d", ""); const kc = KG * escalaEn(cad), kr = KG * escalaEn(rod), kt = KG * escalaEn(tobillo);
+          L.canilla.setAttribute("d", cadenaContorno(PR(add(cad, W(0, KCIN < 0.9 ? 12 : -14, 0, ap))), PR(rod), PR(tobillo), 31 * kc * (KMUS > 1 ? 1 + (KMUS - 1) * 0.6 : KMUS), 22.5 * kr * (KMUS > 1 ? 0.88 : 1), 17.5 * kt * (KMUS > 1 ? 0.82 : 1))); }
+        else { L.muslo.setAttribute("d", `M${P2(cad)} L ${P2(rod)}`); L.muslo.setAttribute("stroke-width", f1(38 * KG * escalaEn(mul(add(cad, rod), 0.5))));
+        L.canilla.setAttribute("d", tubo(PR(rod), PR(tobillo), (moderno ? 21 : 17) * KG * escalaEn(rod), (moderno ? 18 : 12) * KG * escalaEn(tobillo))); }
         L.luz.setAttribute("d", `M${P2(add(rod, W(9, 6, 0, ap)))} L ${P2(add(tobillo, W(9, -8, 0, ap)))}`);
         const ov = (rs, rf, cf, dy) => "M" + Array.from({ length: 14 }, (_, i) => { const th = (2 * Math.PI * i) / 14; return P2(P3(rs * Math.cos(th), cf + rf * Math.sin(th), dy)); }).join(" L ") + " Z";
-        if (moderno) { L.pie.setAttribute("d", ov(17, 30, 12, 0)); L.empeine.setAttribute("d", ov(15, 25, 8, -9)); } else { L.pie.setAttribute("d", ov(14, 26, 10, 0)); L.empeine.setAttribute("d", ov(9, 15, 4, -7)); }
-        L.tira.setAttribute("d", `M${P2(P3(-12, 12, -6))} L ${P2(P3(12, 12, -6))}`);
+        if (moderno && ESTIL) {
+          // ZAPATILLA DE UNA PIEZA (10 dic 2026: «los zapatos se rompen»): antes eran cuatro polígonos (planta, empeine, puntera y costado)
+          // que según el ángulo no casaban y salían dientes. Ahora es un VOLUMEN: nube de puntos de la zapatilla (talón alto, puntera baja y
+          // redonda) → envolvente convexa proyectada → contorno suavizado. La suela es la envolvente del anillo de abajo, un poco mayor.
+          const envolv = (pts) => { pts = pts.slice().sort((a1, b1) => a1[0] - b1[0] || a1[1] - b1[1]); const cr = (o, a1, b1) => (a1[0] - o[0]) * (b1[1] - o[1]) - (a1[1] - o[1]) * (b1[0] - o[0]);
+            const lo = [], up = []; for (const q of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+            for (let i = pts.length - 1; i >= 0; i--) { const q = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+            const H = lo.slice(0, -1).concat(up.slice(0, -1)), n = H.length; if (n < 3) return "";
+            const m = (i) => [(H[i][0] + H[(i + 1) % n][0]) / 2, (H[i][1] + H[(i + 1) % n][1]) / 2]; let d = `M${f1(m(n - 1)[0])} ${f1(m(n - 1)[1])}`;
+            for (let i = 0; i < n; i++) { const q = m(i); d += ` Q ${f1(H[i][0])} ${f1(H[i][1])} ${f1(q[0])} ${f1(q[1])}`; } return d + " Z"; };
+          const planta = (f) => { const u = (f - 13) / 33; return 20 * Math.sqrt(Math.max(0, 1 - u * u)); };   // semiancho de la planta a lo largo del pie
+          const alto = (f) => f < 4 ? 24 : lerp(24, 9, cl((f - 4) / 40));                                       // talón alto, puntera baja
+          const sup = [], sue = [];
+          for (let f = -20; f <= 46; f += 3) { const w = planta(f); if (w < 2) continue;
+            for (let k = 0; k <= 8; k++) { const th = Math.PI * k / 8, x = w * Math.cos(th), h = alto(f) * Math.pow(Math.max(0, Math.sin(th)), 0.22);   // sección casi rectangular con esquinas redondas (con raíz salía en punta)
+              sup.push(PR(P3(x * 0.96, f, -2 - h))); }
+            sue.push(PR(P3(w * 1.04, f, 3)), PR(P3(-w * 1.04, f, 3)), PR(P3(w * 1.04, f, -3)), PR(P3(-w * 1.04, f, -3))); }
+          sue.push(PR(P3(0, -21, 3)), PR(P3(0, 47, 3)), PR(P3(0, -21, -3)), PR(P3(0, 47, -3)));
+          L.pie.setAttribute("d", envolv(sue)); L.empeine.setAttribute("d", envolv(sup)); L.puntera.setAttribute("d", ""); L.costado.setAttribute("d", ""); }
+        else if (moderno) { L.pie.setAttribute("d", ov(17, 30, 12, 0)); L.empeine.setAttribute("d", ov(15, 25, 8, -9)); } else { L.pie.setAttribute("d", ov(14, 26, 10, 0)); L.empeine.setAttribute("d", ov(9, 15, 4, -7)); }
+        L.tira.setAttribute("d", moderno && ESTIL ? "" : `M${P2(P3(-12, 12, -6))} L ${P2(P3(12, 12, -6))}`);   // la zapatilla de una pieza no lleva tira
         // piezas en el pie (calzado, tobillera…): plano del empeine, que gira con el pie y se apoya con él
         for (const P of PIEZAS) { if (P.pz.hueso !== (sg > 0 ? "pieIzq" : "pieDer")) continue;
           const O = P3(0, 8, -10); ponerPieza(P, planoA(O, W(1, 0, 0, ap), [0, 1, 0]), e.variantes, false, ap); }
@@ -652,12 +753,81 @@
             doblada(P, MA, MB, { eje: 1, codo: lm, desB: [0, lm + lp] }, e.variantes); }
           else ponerPieza(P, MA, e.variantes, false, ap); }
         const z = (rod[2] + tobillo[2]) / 2, os = cl(-z / 50) * 0.35;
-        L.muslo.setAttribute("stroke", mix(cPierna, C.noche, os)); L.canilla.setAttribute("fill", mix(cPierna, C.noche, os)); L.empeine.setAttribute("fill", mix(moderno ? C.zapato : C.piel, C.noche, os));
+        L.muslo.setAttribute("stroke", mix(cPierna, C.noche, os)); L.canilla.setAttribute("fill", mix(cPierna, C.noche, os)); L.empeine.setAttribute("fill", mix(moderno ? C.zapato : C.piel, C.noche, os)); L.puntera.setAttribute("fill", mix(moderno ? C.zapato : C.piel, C.noche, os)); L.costado.setAttribute("fill", mix(moderno ? C.zapato : C.piel, C.noche, os));
         L.luz.setAttribute("opacity", (0.6 * (1 - os * 2.5)).toFixed(2));
+        // 28 nov 2026: si el pie queda detrás de la rodilla (de rodillas, vista de frente), la zapatilla va DETRÁS de la pierna
+        { const detras = tobillo[2] < rod[2] - 12 && rod[1] > tobillo[1] - 35, primero = L.g.firstChild;
+          if (detras !== L._pieDetras) { L._pieDetras = detras; const pz_ = [L.pie, L.empeine, L.puntera, L.costado, L.tira].filter(Boolean);
+            if (detras) pz_.forEach((n) => L.g.insertBefore(n, primero)); else pz_.forEach((n) => L.g.appendChild(n)); } }
         L.g.setAttribute("clip-path", `url(#${id}-piernas)`);
         mostrar(L.g, !oculto.has(L.sg > 0 ? "piernaIzq" : "piernaDer"));   // sustituida por una pieza dibujada
         orden.push({ g: L.g, z: TILT < -0.02 ? 10 + z * 0.01 : z - 1000 });   // desde abajo, delante del hueco de la falda                // las piernas siempre detrás de la túnica
       }
+
+      // ---- PELVIS (21 nov 2026, v3): ya no es un elipsoide suelto. Es la PROLONGACIÓN DE LOS ANILLOS DEL TORSO hacia abajo (cintura →
+      // cadera → glúteo → entrepierna), con la sección de cada altura (más ancha de cadera, con fondo de glúteo detrás) y proyectada con el
+      // mismo giro que el bajo del torso, así que en tres cuartos y de perfil gira exactamente con el cuerpo. Arranca en el anillo de la cintura
+      // del torso (mismo ancho y misma posición: sin costura) y por debajo BASCULA alrededor de la junta de la cadera: de pie ≈ 0; sentado,
+      // la entrepierna rota hacia las rodillas y el glúteo baja hasta apoyarse. La báscula entra poco a poco anillo a anillo (sin bisagra) y la
+      // junta de la cadera no se mueve, así los muslos (y la IK de las piernas) nacen dentro de la malla. La sudadera o la túnica se dibujan
+      // encima: por debajo de su bajo se ve el pantalón (o la tela de la túnica).
+      { const sen = cl(AG), aP = aCad - tau, th = 0.6 * sen + 0.2 * Math.min(0.4, Math.max(0, incl - 0.22 * AG)),
+          rho = 0.06 * A * Math.sin(2 * Math.PI * p) * (1 - R * 0.5);
+        const yJ = -192 + bob, fJ = lean(-192) * 0.5;       // la junta de las caderas (donde nacen los muslos) y su fondo
+        // secciones: dy desde la cintura del torso (−246), semiancho A, semifondo delante Bf y detrás Bb, y desplazamiento del centro hacia atrás
+        const SEC = ESTIL ? [{ dy: 0, A: 61, Bf: 42, Bb: 38, f: 0 }, { dy: 30, A: 60, Bf: 41, Bb: 36, f: 1 }, { dy: 56, A: 59, Bf: 39, Bb: 35, f: 1 },
+          { dy: 76, A: 56, Bf: 35, Bb: 32, f: 1 }, { dy: 92, A: 47, Bf: 29, Bb: 27, f: 0 }, { dy: 102, A: 31, Bf: 20, Bb: 18, f: 0 }]
+          : [{ dy: 0, A: 72, Bf: 47, Bb: 47, f: 0 }, { dy: 30, A: 75, Bf: 47, Bb: 52, f: -2 }, { dy: 56, A: 76, Bf: 46, Bb: 54, f: -4 },
+          { dy: 78, A: 73, Bf: 42, Bb: 54, f: -6 }, { dy: 96, A: 62, Bf: 36, Bb: 46, f: -6 }, { dy: 108, A: 40, Bf: 26, Bb: 28, f: -3 }];
+        // FIGURA (10 dic 2026): la pelvis del vaquero sigue a la cintura arriba y a la cadera abajo (mujer: cadera y glúteo anchos; antes la
+        // pelvis era siempre la de un hombre y por debajo de la sudadera la figura volvía a ser recta)
+        if (KCIN !== 1 || KCAD !== 1) SEC.forEach((sc) => { const w = cl(sc.dy / 82), k = lerp(KCIN, KCAD, w); sc.A = Math.min(sc.A * KCAD, lerp(61 * KCIN, 59 * KCAD, w) - 4); sc.Bb *= 1 + (k - 1) * 0.9; sc.Bf *= 1 + (k - 1) * 0.4; });   // nunca más ancha que la sudadera por encima del bajo
+        // 21/11/2026 (v4): más anillos, interpolados con suavizado entre las secciones, para que el contorno sea una curva y no un polígono
+        const SECi = []; for (let i = 0; i < SEC.length - 1; i++) for (let k = 0; k < 3; k++) { const u = k / 3, uS = u * u * (3 - 2 * u), a1 = SEC[i], b1 = SEC[i + 1];
+          SECi.push({ dy: a1.dy + (b1.dy - a1.dy) * u, A: a1.A + (b1.A - a1.A) * uS, Bf: a1.Bf + (b1.Bf - a1.Bf) * uS, Bb: a1.Bb + (b1.Bb - a1.Bb) * uS, f: a1.f + (b1.f - a1.f) * uS }); }
+        SECi.push(SEC[SEC.length - 1]);
+        const NP = 40, cT = Math.cos(th), sT = Math.sin(th), verAtras0 = (a) => cl((-Math.cos(a) + 0.55) / 0.6);
+        const anillosP = SECi.map((sc, i) => { const yL = -246 + sc.dy, w = cl((sc.dy - 8) / 46), wS = w * w * (3 - 2 * w);   // cuánto bascula este anillo
+          const f0 = lean(yL) * (yL < -192 ? 1 : 0.15 + 0.85 * (1 - w)) + sc.f, apl = 1 + 0.04 * sen * wS, r = [];
+          for (let k = 0; k < NP; k++) { const tk = (2 * Math.PI * k) / NP, s0 = sc.A * apl * Math.cos(tk), sn = Math.sin(tk), fl = (sn >= 0 ? sc.Bf : sc.Bb) * sn;
+            // punto del anillo sin bascular (relativo a la junta de la cadera) y basculado alrededor de ella con el peso wS
+            const dyR = yL + bob - yJ + s0 * Math.sin(rho), dfR = f0 + fl - fJ, ang = th * wS, c2 = Math.cos(ang), s2 = Math.sin(ang);
+            const yy = yJ + dyR * c2 - dfR * s2 * 1, ff = fJ + dfR * c2 + dyR * s2;
+            // sentado, lo que quedaría por debajo del asiento (la cara de abajo de los muslos) se aplasta contra él: el glúteo apoya, plano
+            // v4: compresión SUAVE: por encima de (asiento − rS) no cambia; por debajo se acerca al asiento con una curva (tanh), así el glúteo
+            // baja redondo y solo se aplana en el tramo de contacto; lo que se aplasta se reparte un poco hacia atrás (el glúteo se abre)
+            const asiento = yJ + 26 - 9 * Math.exp(-((s0 / 18) ** 2)) * (fl < 0 ? 1 : 0), rS = 22, y0 = asiento - rS;   // en el centro de atrás, una muesca: dos glúteos
+            const yA = sen > 0.05 && yy > y0 ? lerp(yy, y0 + rS * Math.tanh((yy - y0) / rS), sen) : yy, fA = ff + (fl < 0 ? -(yy - yA) * 0.25 : 0);
+            r.push(PR(W(sway + s0, yA, fA, aP))); }
+          return r; });
+        const hull = (pts) => { pts = pts.slice().sort((a1, b1) => a1[0] - b1[0] || a1[1] - b1[1]); const cr = (o, a1, b1) => (a1[0] - o[0]) * (b1[1] - o[1]) - (a1[1] - o[1]) * (b1[0] - o[0]);
+          const lo = [], up = []; for (const q of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+          for (let i = pts.length - 1; i >= 0; i--) { const q = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+          return lo.slice(0, -1).concat(up.slice(0, -1)); };
+        const cerrada = (H) => { if (H.length < 3) return ""; const n = H.length, m = (i) => [(H[i][0] + H[(i + 1) % n][0]) / 2, (H[i][1] + H[(i + 1) % n][1]) / 2];
+          let d = `M${f1(m(n - 1)[0])} ${f1(m(n - 1)[1])}`; for (let i = 0; i < n; i++) { const q = m(i); d += ` Q ${f1(H[i][0])} ${f1(H[i][1])} ${f1(q[0])} ${f1(q[1])}`; } return d + " Z"; };   // esquinas redondeadas
+        // la silueta: envolvente de anillos CONSECUTIVOS (tramo a tramo), unida; así sigue la forma (cintura → cadera → glúteo) sin hincharse
+        let d = ""; if (ESTIL) d = cerrada(hull([].concat(...anillosP)));   // estilizada: una sola envolvente lisa (tramo a tramo salían ondas de perfil)
+        else for (let i = 0; i < anillosP.length - 1; i++) d += cerrada(hull(anillosP[i].concat(anillosP[i + 1]))) + " ";
+        pelvis.setAttribute("d", d);
+        // sombra: la mitad de atrás de los anillos de abajo (glúteo), más fuerte sentado o de espaldas
+        const atras = []; anillosP.slice(2).forEach((r) => r.forEach((q, k) => { if (Math.sin((2 * Math.PI * k) / NP) < -0.2) atras.push(q); }));
+        const verAtras = cl((-Math.cos(aP) + 0.55) / 0.6), kS = Math.max(verAtras, sen);
+        pelvisS.setAttribute("d", kS > 0.02 ? cerrada(hull(atras)) : ""); pelvisS.setAttribute("opacity", ((ESTIL ? 0.15 : 0.45) * kS).toFixed(2));
+        // el pliegue glúteo-muslo: una línea de sombra suave por la parte de abajo-atrás del anillo del glúteo (sentado, o de perfil/espaldas)
+        { const iG = Math.round(SECi.length * 0.72), rG = anillosP[iG], arco = []; for (let k = 0; k < NP; k++) { const sn = Math.sin((2 * Math.PI * k) / NP); if (sn < -0.25) arco.push(rG[k]); }
+          const kP = ESTIL ? 0 : Math.max(sen, cl((Math.abs(Math.sin(aP)) - 0.5) / 0.4) * 0.6, verAtras0(aP) * 0.8);   // estilizada: sin pliegue glúteo de pie
+          arco.sort((a1, b1) => a1[0] - b1[0]);
+          // de espaldas, además, la raya del centro que separa los dos glúteos (de la mitad de la pelvis a la entrepierna)
+          const vA = verAtras0(aP), centro = vA > 0.3 ? " M" + anillosP.slice(Math.round(SECi.length * 0.45)).map((r) => `${f1(r[(NP * 3) / 4][0])} ${f1(r[(NP * 3) / 4][1])}`).join(" L ") : "";
+          pelvisL.setAttribute("d", (kP > 0.05 && arco.length > 2 ? "M" + arco.map((q) => `${f1(q[0])} ${f1(q[1])}`).join(" L ") : "") + centro);
+          pelvisL.setAttribute("stroke", mix(cPelvis, C.noche, 0.45)); pelvisL.setAttribute("stroke-width", 5); pelvisL.setAttribute("opacity", (0.55 * kP).toFixed(2)); }
+        const zP = W(sway, 0, fJ, aP)[2];
+        gPelvis.setAttribute("clip-path", `url(#${id}-piernas)`);
+        // con túnica o vestido la tela ya hace de pelvis (cubre de la cintura a las rodillas); la malla asomaba por debajo del bajo como un
+        // bulto sin ribete, así que solo se dibuja con ropa moderna (pantalón)
+        mostrar(gPelvis, moderno && !(oculto.has("piernaIzq") && oculto.has("piernaDer")) && !oculto.has("pelvis"));
+        orden.push({ g: gPelvis, z: TILT < -0.02 ? 10 + zP * 0.01 : zP - 1000 }); }
 
       // túnica con torsión (cadera → pecho) y el bajo empujado por las rodillas
       const df = (s, lv) => lv.bajo ? lerp(bajoDf[-1], bajoDf[1], cl((s / lv.A + 1) / 2)) : lv.y > -230 ? 0.15 * lerp(bajoDf[-1], bajoDf[1], cl((s / lv.A + 1) / 2)) : 0;
@@ -671,7 +841,11 @@
       const qCad = PR(W(sway, -150 + bob, 0, aCad)), inF = inercia("falda", qCad[0] + MUNDO[0], qCad[1] + MUNDO[1], 0.28, 0.3, 1.6), dxF = -Math.sin(Math.max(-0.5, Math.min(0.5, inF.th))) * (vestido ? 34 : 24);
       const dyB = (s, lv) => (lv.bajo ? -lerp(bajoDy[-1], bajoDy[1], cl((s / lv.A + 1) / 2)) : lv.y > -150 ? -0.4 * lerp(bajoDy[-1], bajoDy[1], cl((s / lv.A + 1) / 2)) : 0);
       const anillos = NIV.map((lv0) => { const { y, lv } = suelo(lv0), abajo = lv.bajo ? 1 : lv.y > -192 ? 0.35 : 0;
-        const ladeo = lv.y < -192 ? Math.max(-0.35, Math.min(0.35, Math.atan((lean(lv.y - 8) - lean(lv.y + 8)) / 16) * 0.9)) : 0;   // la pendiente de la espalda a esa altura (como mucho 20°)
+        // la pendiente de la espalda a esa altura (como mucho 20°). 21/11/2026: también los anillos de debajo de la cadera (el bajo de la
+        // sudadera o de la túnica) giran con el abdomen: al encorvarse, el bajo baja por delante (se apoya en los muslos) y sube por detrás
+        // (envuelve la pelvis) en vez de quedarse horizontal y sacar una esquina por detrás
+        const ladeo = lv.y < -192 ? Math.max(-0.35, Math.min(0.35, Math.atan((lean(lv.y - 8) - lean(lv.y + 8)) / 16) * 0.9))
+          : Math.max(-0.35, Math.min(0.35, Math.atan((lean(-246) - lean(-230)) / 16) * 0.9)) * (lv.bajo ? 1 : 0.6) * (vestido ? 0.3 : 1) * cl(AG);   // solo sentado o agachado: de pie y andando, como antes
         // inercia del bajo (16 nov 2026): desplazamiento horizontal en pantalla (dxF) pasado a s/f del anillo para que solo mueva en x
         const aN = angNiv(lv.k), ki = lv.bajo ? 1 : lv.y > -192 ? 0.4 : 0, dxI = dxF * ki;
         return anillo(lv, aN, { s: sway + meceS * abajo + dxI * Math.cos(aN), y, f: (lv.y > -192 ? lean(lv.y) * 0.15 : lean(lv.y)) + meceF * abajo + dxI * Math.sin(aN), ladeo }, df, dyB); }), ext = anillos.map(extremos);   // por debajo de la cadera la tela no se inclina con el torso
@@ -688,11 +862,24 @@
       const xIn = dentro[nB][0], arcoS = []; for (const pt of arcoT) { arcoS.push(pt.q); if (pt.q[0] >= xIn) break; }
       sombraT.setAttribute("d", `M${f1(izq[0][0])} ${f1(izq[0][1])}${crTramo(izq)} ${arcoS.map((q) => `L ${f1(q[0])} ${f1(q[1])}`).join(" ")}${crTramo([...dentro].reverse())} Z`);
       filoT.setAttribute("d", `M${f1(der[1][0])} ${f1(der[1][1])}${crTramo(der.slice(1))}`);
-      const frente = NIV.slice(1).map((lv) => PR(W(sway, lv.y + bob, lv.B + lean(lv.y) + df(0, lv) - 2, angNiv(lv.k))));
+      // 20/11/2026 (vídeo 16): con sudadera y SENTADO, el último tramo de la franja (cadera) ya no coincidía con el bajo, que se apoya en el
+      // regazo, y la raya bajaba por los vaqueros hasta la rodilla: sentado, la franja acaba en la tripa
+      const frente = NIV.slice(1, moderno && (AG > 0.6 || ESTIL) ? -1 : undefined).map((lv) => PR(W(sway, lv.y + bob, lv.B + lean(lv.y) + df(0, lv) - 2, angNiv(lv.k))));
       franja.setAttribute("d", `M${f1(frente[0][0])} ${f1(frente[0][1])}${crTramo(frente)}`);
       const deFrente = cl((Math.cos(aT) - 0.3) / 0.35);   // de perfil la franja quedaba en el borde como un palo oscuro
+      // PECHOS EN SU PROPIA CAPA (10 dic 2026: «que se le vea bien el busto… crea otra capa y pon ahí los pechos»): dos esferas pegadas al pecho,
+      // proyectadas como círculos del color de la ropa, con la sombra de abajo en media luna y un brillo arriba; de 3/4 y de perfil la cercana
+      // sobresale del contorno del torso. La lejana se esconde al girar; de espaldas no se ven.
+      if (busto) { const lvP = NIV.find((lv) => lv.y === -352), aP = angNiv(lvP.k), yB = -352, rr = 0.31 * lvP.A * PECHO;
+        const cs = [1, -1].map((sg) => { const sx = sg * 0.4 * lvP.A, u = Math.abs(sx) / lvP.A, fr = lvP.B * Math.sqrt(1 - u * u) + 0.2 * rr, p = W(sway + sx, yB + bob, fr + lean(yB), aP); return { sg, p, q: PR(p), r: rr * escalaEn(p) }; });
+        const cerca = cs[0].p[2] >= cs[1].p[2] ? 0 : 1, ca = Math.cos(aT);
+        const circ = (cx, cy, r) => `M${f1(cx - r)} ${f1(cy)} A ${f1(r)} ${f1(r)} 0 1 0 ${f1(cx + r)} ${f1(cy)} A ${f1(r)} ${f1(r)} 0 1 0 ${f1(cx - r)} ${f1(cy)} Z`;
+        busto.forEach((B2, n) => { const c = cs[n], vis = n === cerca ? cl((ca + 0.25) / 0.15) : cl((ca - 0.5) / 0.2), r = c.r, [x, y] = c.q;
+          B2.sombra.setAttribute("d", circ(x, y + r * 0.06, r)); B2.forma.setAttribute("d", circ(x, y - r * 0.2, r * 0.9)); B2.luz.setAttribute("d", circ(x + c.sg * 0.0 - (x - cs[1 - n].q[0]) * 0.08, y - r * 0.42, r * 0.38));
+          B2.sombra.setAttribute("opacity", vis.toFixed(2)); B2.forma.setAttribute("opacity", vis.toFixed(2)); B2.luz.setAttribute("opacity", 0);   // sin brillo: un punto claro en el centro parecía un pezón
+          if (n === cerca) [B2.sombra, B2.forma, B2.luz].forEach((e2) => e2.parentNode.appendChild(e2)); }); }
       franja.setAttribute("opacity", (0.8 * deFrente).toFixed(2)); nudo.setAttribute("opacity", moderno ? 0 : deFrente.toFixed(2));
-      if (moderno) { franja.setAttribute("opacity", (0.5 * deFrente).toFixed(2)); cinto.setAttribute("opacity", 0); cintoL.setAttribute("opacity", 0); }
+      if (moderno) { franja.setAttribute("opacity", (PECHO > 0 ? 0 : 0.5 * deFrente).toFixed(2)); cinto.setAttribute("opacity", 0); cintoL.setAttribute("opacity", 0); }
       const lvC = { y: -266, A: 76, B: 48 }, aC = angNiv(0.45), rC = anillo(lvC, aC, { s: sway, y: bob, f: lean(-266) }, () => 0), eC = extremos(rC), arcoC = arcoDelantero(rC, eC[0], eC[1]);
       cinto.setAttribute("d", "M" + arcoC.map((q) => `${f1(q.q[0])} ${f1(q.q[1])}`).join(" L ")); cintoL.setAttribute("d", "M" + arcoC.map((q) => `${f1(q.q[0])} ${f1(q.q[1] - 5)}`).join(" L "));
       const kn = W(sway - 30, -266 + bob, 46 + lean(-266), aC), knQ = PR(kn), inN = inercia("nudo", knQ[0] + MUNDO[0], knQ[1] + MUNDO[1], 0.22, 0.2, 2.4);
@@ -710,6 +897,15 @@
       orden.push({ g: gT, z: 0 });
       if (oculto.has("cinto")) [cinto, cintoL, nudo].forEach((x) => x.setAttribute("opacity", 0));
       else { cinto.setAttribute("opacity", moderno ? 0 : 1); cintoL.setAttribute("opacity", moderno ? 0 : 0.8); }
+      if (pano) { [franja, cinto, cintoL, nudo, dobladillo, filoT].forEach((x) => x.setAttribute("opacity", 0));
+        const rA = anillo({ y: -252, A: 75, B: 49 }, angNiv(0.32), { s: sway, y: bob, f: lean(-252) }, () => 0), rB = anillo({ y: -128, A: 88, B: 58 }, angNiv(0.05), { s: sway, y: bob, f: lean(-128) }, () => 0);
+        const eA = extremos(rA), eB = extremos(rB), aA = arcoDelantero(rA, eA[0], eA[1]), aB = arcoDelantero(rB, eB[0], eB[1]), q2 = (q) => `${f1(q.q[0])} ${f1(q.q[1])}`;
+        panoE.setAttribute("d", "M" + aA.map(q2).join(" L ") + " L " + [...aB].reverse().map(q2).join(" L ") + " Z");
+        const nA = aA.length, nB2 = aB.length, sA = aA.slice(0, Math.ceil(nA * 0.3)), sB = aB.slice(0, Math.ceil(nB2 * 0.3));
+        panoS.setAttribute("d", "M" + sA.map(q2).join(" L ") + " L " + [...sB].reverse().map(q2).join(" L ") + " Z");
+        const mA = aA[Math.floor(nA * 0.55)], mB = aB[Math.floor(nB2 * 0.62)], mA2 = aA[Math.floor(nA * 0.7)], mB2 = aB[Math.floor(nB2 * 0.82)];
+        panoP.setAttribute("d", `M${q2(mA)} Q ${f1((mA.q[0] + mB.q[0]) / 2 + 6)} ${f1((mA.q[1] + mB.q[1]) / 2)} ${q2(mB)} M${q2(mA2)} Q ${f1((mA2.q[0] + mB2.q[0]) / 2 + 4)} ${f1((mA2.q[1] + mB2.q[1]) / 2)} ${q2(mB2)}`);
+        panoL.setAttribute("d", "M" + aA.map((q) => `${f1(q.q[0])} ${f1(q.q[1] + 6)}`).join(" L ")); }
       for (const P of PIEZAS) { const pz = P.pz; if (pz.hueso !== "pecho" && pz.hueso !== "cintura") continue;
         const y0 = pz.hueso === "pecho" ? -340 : -266, ang = angNiv(pz.hueso === "pecho" ? 0.85 : 0.45), pf = pz.prof ?? PROF0[pz.hueso];
         const O = W(sway, y0 + bob, lean(y0) + pf, ang), cara = Math.cos(ang) * Math.sign(pf || 1);
@@ -720,7 +916,7 @@
         // desde abajo (contrapicado) la perspectiva acerca la mano a la cara: al correr se dobla menos el codo y se bracea algo menos
         const bajo = cl(-TILT / 0.35), sg = B.sg, ang = aA - tauS, ampB = rad(lerp(24, 50, R)) * (1 - 0.3 * bajo * R), sig = -sg * A * ampB * Math.cos(2 * Math.PI * (p - 0.04));
         const codoB = rad(14) + A * rad(16) * cl(sig / ampB) + R * A * rad(56) * (1 - 0.7 * bajo) +   /* corriendo, codo a ~85°: con 100° las manos subían a la cara */ AG * rad(30);
-        const hom = W(sg * 76 + sway, -392 + bob - (e.hombros || 0), lean(-392), ang);
+        const hom = W(sg * 76 * KHOM + sway, -392 + bob - (e.hombros || 0), lean(-392), ang);
         // pose libre: { lado (abre hacia fuera, rad), frente (adelante, rad), codo (rad), hacia: [s,y,f] hacia dónde dobla, k: mezcla con el braceo }
         const ov = sg > 0 ? e.brazoIzq : e.brazoDer, k = ov ? ov.k ?? 1 : 0;
         const Lb = lerp(0.29, ov?.lado ?? 0.29, k), Fb = lerp(sig, ov?.frente ?? 0, k), Cb = lerp(codoB, ov?.codo ?? codoB, k);
@@ -737,19 +933,19 @@
         const d2 = n2(Cp[0] - E0[0], Cp[1] - E0[1]), p2 = [-d2[1], d2[0]];
         const o2 = (q, a, b) => `${f1(q[0] + pp[0] * a + dd[0] * b)} ${f1(q[1] + pp[1] * a + dd[1] * b)}`;
         const o3 = (q, a, b) => `${f1(q[0] + p2[0] * a + d2[0] * b)} ${f1(q[1] + p2[1] * a + d2[1] * b)}`;
-        const kH = escalaEn(hom), kC = escalaEn(codo), kU = escalaEn(puno), RE = (moderno ? 24 : 27) * kC, RP = (moderno ? 16 : 31) * kU;
+        const kH = escalaEn(hom), kC = escalaEn(codo), kU = escalaEn(puno), RE = (pano ? 17 : moderno ? 24 : 27) * kC * KBR, RP = (pano ? 12 : moderno ? 16 : 31) * kU * KBR, RH = (pano ? 21 : 22) * kH * KBR;   // con paño: brazo desnudo que se afina hacia la muñeca, sin boca de manga
         // la manga en DOS piezas: brazo (con el codo redondo) y antebrazo. Con el codo muy doblado el antebrazo pasa por delante del
         // brazo y debe dibujarse encima; antes era una sola pieza y la piel del antebrazo quedaba siempre DEBAJO: la mano flotaba
-        B.manga.setAttribute("d", `M${o2(S0, 22 * kH, 0)} L ${o2(E0, RE, 0)} L ${o2(E0, -RE, 0)} L ${o2(S0, -22 * kH, 0)} Q ${o2(S0, 0, -30 * kH)} ${o2(S0, 22 * kH, 0)} Z `
+        B.manga.setAttribute("d", `M${o2(S0, RH, 0)} L ${o2(E0, RE, 0)} L ${o2(E0, -RE, 0)} L ${o2(S0, -RH, 0)} Q ${o2(S0, 0, -30 * kH * KBR)} ${o2(S0, RH, 0)} Z `
           + `M${f1(E0[0] + RE)} ${f1(E0[1])} A ${RE} ${RE} 0 1 0 ${f1(E0[0] - RE)} ${f1(E0[1])} A ${RE} ${RE} 0 1 0 ${f1(E0[0] + RE)} ${f1(E0[1])} Z`);
         // INERCIA DE LA MANGA (16 nov 2026): la boca de la manga se queda un poco atrás cuando el brazo acelera y se pasa al pararse
-        const inM = inercia("manga" + sg, Cp[0] + MUNDO[0], Cp[1] + MUNDO[1], 0.32, 0.28, 1.4), dxM = -Math.sin(Math.max(-0.5, Math.min(0.5, inM.th))) * 16 * kU, CpI = [Cp[0] + dxM, Cp[1] + Math.abs(dxM) * 0.25];
+        const inM = inercia("manga" + sg, Cp[0] + MUNDO[0], Cp[1] + MUNDO[1], 0.32, 0.28, 1.4), dxM = pano ? 0 : -Math.sin(Math.max(-0.5, Math.min(0.5, inM.th))) * 16 * kU, CpI = [Cp[0] + dxM, Cp[1] + Math.abs(dxM) * 0.25];
         B.mangaInf.setAttribute("d", `M${o3(E0, RE, 0)} L ${o3(CpI, RP, 0)} Q ${o3(CpI, 0, 9 * kU)} ${o3(CpI, -RP, 0)} L ${o3(E0, -RE, 0)} Z `
           + `M${f1(E0[0] + RE)} ${f1(E0[1])} A ${RE} ${RE} 0 1 0 ${f1(E0[0] - RE)} ${f1(E0[1])} A ${RE} ${RE} 0 1 0 ${f1(E0[0] + RE)} ${f1(E0[1])} Z`);   // con el codo entero: sin hueco por donde asome la piel
         B.puno.setAttribute("d", `M${o3(CpI, RP - 4, -3)} Q ${o3(CpI, 0, 5)} ${o3(CpI, -RP + 4, -3)}`);
         const lado = pp[0] > 0 ? 1 : -1;
         const lado2 = p2[0] > 0 ? 1 : -1, doblado = d2[0] * dd[0] + d2[1] * dd[1] < 0.8;   // con el codo doblado, cada tramo lleva su propio filo
-        B.filo.setAttribute("d", `M${o2(S0, 19 * lado, 2)} L ${o2(E0, 23 * lado, doblado ? -6 : 0)}`);
+        B.filo.setAttribute("d", `M${o2(S0, 19 * KBR * lado, 2)} L ${o2(E0, (RE - 1) * lado, doblado ? -6 : 0)}`);
         B.filo2.setAttribute("d", `M${o3(E0, (RE - 4) * (doblado ? lado2 : lado), doblado ? 10 : 0)} L ${o3(Cp, (RP - 4) * (doblado ? lado2 : lado), -8)}`);
         B.ante.setAttribute("d", `M${P2(codo)} L ${P2(mun)}`); B.ante.setAttribute("stroke-width", f1(22 * KG * escalaEn(mun)));
         const kM = escalaEn(mano);
@@ -856,7 +1052,7 @@
         const sobrePuno = cl((0.6 - abierta) / 0.3) * (pulgarDelante ? 1 : 0);   // contorno y tono claro solo si el pulgar va por DELANTE del puño
         B.pulgarBorde.setAttribute("stroke", mix(mix(C.piel, C.pielS, 0.55), C.noche, os)); B.pulgarBorde.setAttribute("stroke-width", f1(1.9 * esc)); B.pulgarBorde.setAttribute("opacity", sobrePuno.toFixed(2));
         B.pulgar.setAttribute("fill", mix(mix(C.piel, C.pielL, Math.max(0.2 * palmK, 0.28 * sobrePuno)), C.noche, os)); B.palma.setAttribute("fill", mix(mix(C.piel, C.pielL, OPC.estiloMano === "B" ? 0.42 : 0.24), C.noche, os));   // contraste suave   // palma y yema del pulgar, claras
-        B.puno.setAttribute("stroke", mix(C.ropaL, C.noche, os * 1.4)); B.filo.setAttribute("opacity", (0.7 * (1 - os * 2.5)).toFixed(2));
+        B.puno.setAttribute("stroke", mix(C.ropaL, C.noche, os * 1.4)); B.filo.setAttribute("opacity", (0.7 * (1 - os * 2.5)).toFixed(2)); if (pano) [B.filo, B.filo2, B.puno].forEach((x) => x.setAttribute("opacity", 0));
         // la mano del lado lejano que pasa por DELANTE del pecho (miedo, pensativo, manos juntas) se dibuja delante del cuerpo:
         // antes solo contaba la profundidad del brazo de arriba y esa mano se escondía tras la túnica
         // la mano que viene hacia la cámara (antebrazo en escorzo) va delante de su propia manga; si no, la campana la tapa
@@ -864,7 +1060,8 @@
         // pulgar delante si se ve la palma, detrás si se ve el dorso; de canto, delante si apunta hacia la cámara
         const [m1, m2] = pulgarDelante ? [B.manoG, B.pulgar] : [B.pulgar, B.manoG];
         // orden: el tramo más cercano a la cámara encima. Antebrazo (piel + su manga + mano) delante del brazo si viene hacia delante.
-        const manoDelante = mano[2] > codo[2] + 8, anteDelante = mun[2] > codo[2] - 6;
+        // e.antebrazoDelante (true/false) fija el orden: sin él, cerca del umbral el antebrazo salta delante/detrás de la manga (parpadeo)
+        const fijoAD = typeof e.antebrazoDelante === "boolean", manoDelante = fijoAD ? e.antebrazoDelante : mano[2] > codo[2] + 8, anteDelante = fijoAD ? e.antebrazoDelante : mun[2] > codo[2] - 6;
         const inf = manoDelante ? [B.ante, B.mangaInf, B.puno, B.filo2, m1, m2] : [m1, m2, B.ante, B.mangaInf, B.puno, B.filo2];
         const sup = [B.manga, B.filo];
         (anteDelante ? [...sup, ...inf] : [...inf, ...sup]).forEach((x) => B.g.appendChild(x));
@@ -885,7 +1082,13 @@
         const manoS = sg * 76 + 88 * uL[0] + 86 * fL[0], manoF = 88 * uL[2] + 86 * fL[2], delPecho = Math.abs(manoS) < 72 && manoF > 22;
         const ladoB = sg > 0 ? "Izq" : "Der", conMano = !oculto.has("mano" + ladoB);
         mostrar(B.g, !oculto.has("brazo" + ladoB)); for (const x of [B.manoG, B.pulgar, B.pulgarBorde]) mostrar(x, conMano);
-        orden.push({ g: B.g, z: z < -6 && !delPecho ? -500 + z : 500 + z });
+        // el brazo del lado LEJANO (hombro alejado de la cámara) que cruza por delante del cuerpo con la mano por DEBAJO del mentón
+        // va por detrás de la cabeza (la barba cae por delante); el brazo cercano siempre va encima (bendicion-plata, 15 nov 2026)
+        const bajoMenton = mano[1] > -405 && sg * Math.sin(aT) > 0.05;
+        // opción lejanoDetras (silla-vacia, 15 nov 2026): en 3/4 el brazo del lado lejano va SIEMPRE detrás del cuerpo
+        // (si no, pequeñas variaciones de profundidad lo hacen saltar delante/detrás de un fotograma a otro: parpadeo)
+        const lejanoFijo = e.lejanoDetras && sg * Math.sin(aT) > 0.05;
+        orden.push({ g: B.g, z: lejanoFijo ? -500 + z : z < -6 && !delPecho ? -500 + z : (bajoMenton ? 300 : 500) + z });
       }
 
       // cabeza: baja sobre los hombros; gira 0,8 del ángulo (3/4 de cara = 40°; más y los rasgos se pegan al borde)
@@ -905,12 +1108,12 @@
       gC.setAttribute("transform", `translate(${f1(xc)} ${f1(yc)}) rotate(${f1(ladeo)} 0 ${f1(78 * KHp)}) scale(${f1(KHp * 1000) / 1000}) translate(${f1(-cc[0])} ${f1(-cc[1])})`);
       const ah = aH * KGIRO, zrDe = (x, z) => -x * Math.sin(ah) + z * Math.cos(ah);
       lados.forEach((o) => { o.oreja.setAttribute("opacity", rampa(zrDe(o.sg * 58, -6), 3, 18).toFixed(2)); o.patilla.setAttribute("opacity", rampa(zrDe(o.sg * 54, 6), -4, 6).toFixed(2)); });
-      ULT_CAB = [xc, yc];   // para la inercia de barba y melena del fotograma siguiente
+      ULT_CAB = [xc, yc]; ULT_T = TT;   // para la inercia de barba y melena del fotograma siguiente
       gMelena.setAttribute("transform", gC.getAttribute("transform")); gMelena.setAttribute("display", oculto.has("melena") ? "none" : "inline");
       const aCab = espaldas ? -aDet * KGIRO : aH * KGIRO;
       for (const P of PIEZAS) { const pz = P.pz; if (pz.hueso !== "cabeza") continue;
         const sil = pz.modo === "silueta", pf = pz.prof ?? (sil ? 0 : PROF0.cabeza), cara = espaldas ? -1 : 1;
-        const sx = sil ? 1 : Math.cos(aCab), tx = sil ? 0 : pf * Math.sin(aCab) * (espaldas ? -1 : 1);
+        const sx = sil ? 1 : Math.cos(aCab), tx = sil ? (pz.desplaza || 0) * Math.sin(aCab) * (espaldas ? -1 : 1) : pf * Math.sin(aCab) * (espaldas ? -1 : 1);   // desplaza: un sombrero o casco «silueta» corre un poco con el giro (3/4)
         ponerPieza(P, visto(pz, cara) && (sil || sx > 0.08) ? [sx, 0, 0, 1, cc[0] + tx, cc[1]] : null, e.variantes, false, aH); }
       mostrar(gC, !oculto.has("cabeza"));
       orden.push({ g: gC, z: 400 }, { g: gMelena, z: espaldas ? 350 : -700 });
@@ -918,6 +1121,8 @@
       const dy = -subir * KBY, Q = (p) => { const q = PR(p); return [q[0] * KBX, q[1] * KBY + dy]; };
       puntos.cabeza = [xc, yc + dy]; puntos.pecho = Q(W(sway, -340 + bob, lean(-340), aT)); puntos.cintura = Q(W(sway, -266 + bob, lean(-266), aT));
       puntos.pies = [0, dy]; puntos.alto = 600 * KBY;
+      // hombros (10 dic 2026, abrazo final del short Navidad 6): para que otro personaje ponga la mano en el hombro o lo rodee con el brazo
+      puntos.hombroIzq = Q(W(sway + 70 * KHOM, -396 + bob, lean(-396), aT)); puntos.hombroDer = Q(W(sway - 70 * KHOM, -396 + bob, lean(-396), aT));
       puntos.pieIzq = Q(tobillos[1]); puntos.pieDer = Q(tobillos[-1]); puntos.cadera = Q(W(sway, -192 + bob, 0, aCad - tau));
       mejillas.forEach((m) => m.setAttribute("opacity", (0.45 + 0.45 * EXP.rubor).toFixed(2)));
       orden.sort((a, b) => a.z - b.z).forEach((o) => cuerpo.appendChild(o.g));

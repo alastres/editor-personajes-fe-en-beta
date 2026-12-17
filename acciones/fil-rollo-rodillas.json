@@ -1,0 +1,187 @@
+{
+  "id": "fil-rollo-rodillas",
+  "nombre": "Escribe en un rollo sobre las rodillas (brazos) (Filipos)",
+  "duracion": 4,
+  "bucle": true,
+  "locomocion": {
+    "amp": 0
+  },
+  "origen": "bloque 3 Filipos (dirigir-b3.js): sin mesa, el rollo en el regazo",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "miraY": 0.7,
+        "inclina": 0.2,
+        "cabeza": 8,
+        "bDerK": 1,
+        "bDerLado": 0.1,
+        "bDerFrente": 0.35,
+        "bDerCodo": 0.45,
+        "bDerHacia": 0.1,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.08,
+        "bIzqFrente": 0.35,
+        "bIzqCodo": 0.55,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "puno": 0.7,
+          "relajada": 0.3
+        }
+      }
+    },
+    {
+      "t": 0.7,
+      "pose": {
+        "miraY": 0.7,
+        "inclina": 0.2,
+        "cabeza": 8,
+        "bDerK": 1,
+        "bDerLado": 0.1,
+        "bDerFrente": 0.35,
+        "bDerCodo": 0.45,
+        "bDerHacia": 0.1,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.08,
+        "bIzqFrente": 0.35,
+        "bIzqCodo": 0.65,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "puno": 0.7,
+          "relajada": 0.3
+        }
+      }
+    },
+    {
+      "t": 1.4,
+      "pose": {
+        "miraY": 0.7,
+        "inclina": 0.2,
+        "cabeza": 8,
+        "bDerK": 1,
+        "bDerLado": 0.1,
+        "bDerFrente": 0.35,
+        "bDerCodo": 0.45,
+        "bDerHacia": 0.1,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.08,
+        "bIzqFrente": 0.35,
+        "bIzqCodo": 0.55,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "puno": 0.7,
+          "relajada": 0.3
+        }
+      }
+    },
+    {
+      "t": 2.1,
+      "pose": {
+        "miraY": 0.7,
+        "inclina": 0.2,
+        "cabeza": 8,
+        "bDerK": 1,
+        "bDerLado": 0.1,
+        "bDerFrente": 0.35,
+        "bDerCodo": 0.45,
+        "bDerHacia": 0.1,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.08,
+        "bIzqFrente": 0.35,
+        "bIzqCodo": 0.65,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "puno": 0.7,
+          "relajada": 0.3
+        }
+      }
+    },
+    {
+      "t": 2.8,
+      "pose": {
+        "miraY": 0.7,
+        "inclina": 0.2,
+        "cabeza": 8,
+        "bDerK": 1,
+        "bDerLado": 0.1,
+        "bDerFrente": 0.35,
+        "bDerCodo": 0.45,
+        "bDerHacia": 0.1,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.08,
+        "bIzqFrente": 0.35,
+        "bIzqCodo": 0.55,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "puno": 0.7,
+          "relajada": 0.3
+        }
+      }
+    },
+    {
+      "t": 3.5,
+      "pose": {
+        "miraY": 0.7,
+        "inclina": 0.2,
+        "cabeza": 8,
+        "bDerK": 1,
+        "bDerLado": 0.1,
+        "bDerFrente": 0.35,
+        "bDerCodo": 0.45,
+        "bDerHacia": 0.1,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.08,
+        "bIzqFrente": 0.35,
+        "bIzqCodo": 0.65,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "puno": 0.7,
+          "relajada": 0.3
+        }
+      }
+    },
+    {
+      "t": 4,
+      "pose": {
+        "miraY": 0.7,
+        "inclina": 0.2,
+        "cabeza": 8,
+        "bDerK": 1,
+        "bDerLado": 0.1,
+        "bDerFrente": 0.35,
+        "bDerCodo": 0.45,
+        "bDerHacia": 0.1,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.08,
+        "bIzqFrente": 0.35,
+        "bIzqCodo": 0.55,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "puno": 0.7,
+          "relajada": 0.3
+        }
+      }
+    }
+  ]
+}

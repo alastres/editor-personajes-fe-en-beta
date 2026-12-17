@@ -462,6 +462,28 @@ Veredicto del usuario: «no llegas a dar un buen resultado con los backgrounds p
   
   El resultado son curvas nuevas editables, y los huecos salen como agujeros.
 
+## Ficha de presentación y reparto con marca visual (16 nov 2026, vídeo 15)
+- **Rótulo `estilo: "ficha"`** (`comun/escena.js`): la primera vez que sale un personaje. Su nombre va en una cápsula de su color (entra de izquierda a derecha) y su papel debajo, en letra de máquina. Formato: `{ t, dur, estilo: "ficha", texto: "LIDIA", sub: "vendedora de púrpura", color, x?, y? }`.
+- **Reparto con marca visual:** cada personaje combina silueta (pelo, tocado, complexión con `cuerpoX`/`cuerpoY`), un color fijo y un objeto, que es una pieza propia atada a un hueso.
+  - Ejemplo: `filipos-gancho/reparto.js` crea `personajes/f15-*.json` y `filipos-gancho/reparto.json` (nombre, papel y color de cada uno).
+  - La hoja de reparto se monta con `filipos-gancho/hoja-reparto.py`.
+- **Variantes por escena:** con `variantes: { "en la mano": "" }` en el actor se quita ese objeto en una escena.
+- **Sombreros, cascos y velos que giran con la cabeza:** una pieza de cabeza en modo «silueta» es un solo dibujo y, si no tiene más, se queda de frente aunque la cabeza gire.
+  - Hay que darle `svgPerfil` (mirando a la derecha; se refleja sola hacia la izquierda) y `svgEspaldas`.
+  - El motor cambia de dibujo: frente hasta unos 54°, perfil hasta unos 100° y espaldas a partir de ahí, cuando ya no se ve la cara.
+  - `desplaza` (px) corre la pieza con el giro en 3/4.
+  - Esta forma (cambio de dibujo) queda para casos sencillos; la buena es el giro continuo de abajo. Prueba: y la prueba `escenas/f15-prueba-giros`.
+- **Giro continuo de tocados (como Smart Bones):** formas clave con conductor `{ control: "cabeza", angulo, ancho }`. La pieza es UN dibujo con los mismos trazados en 7 poses (0°, 30°, …, 180°) y el motor las mezcla según el ángulo que se ve de la cabeza (0,8 del giro, como los rasgos; de espaldas, desde la nuca). Hacia la izquierda se refleja.
+  - Cada parte se modela en 3D alrededor de la cabeza y se proyecta: azimut a (0 = la cara) en (−270, 90] para que nada salte de un borde al otro entre 0° y 180°. Lo oculto se pliega contra el borde; lo pequeño (remaches, monedas, joyas) además se estrecha a cero, y una tela grande se recoge en un punto (plegada en línea deja un hilo de antialias).
+  - Solo trazados `<path>` (los círculos, como polígonos) y sin contornos en los rellenos que se deforman. Cúpulas y bandas fijas: se ven igual desde cualquier lado.
+  - Generadores: `filipos-gancho/casco-giratorio.py` (soldado) y `filipos-gancho/tocados-giratorios.py` (carcelero, Lidia, adivina). `vistas-tocados.js` los relanza tras el reparto. Prueba: `escenas/f15-prueba-giros`.
+- **Objeto en la mano: bastón, cayado o lanza.** El títere lo sujeta de verdad: vertical en pantalla, por el centro del puño, con los dedos por delante y la punta en el suelo.
+  - Se declara en el personaje o en el actor de la escena, que manda: `objetoDer: { cayado: true, arriba: 120, abajo: "suelo", grosor: 12 }`. También existe `objetoIzq`.
+  - En el actor admite claves `[{ t, ob }]`; `ob: null` lo suelta. Con `objetoDer: null` se quita en una escena, por ejemplo al sentarse.
+  - No dibujes un bastón como pieza atada a la mano: gira con ella, se arrastra del revés al andar y cruza la cara al gesticular. La prueba está en `escenas/f15-prueba-silas`.
+  - Falta: el gancho del cayado siempre se abre hacia la derecha de la pantalla.
+- **`controles` va como lista (`[]`)** en el personaje. Si es un objeto, el render falla con «controles is not iterable».
+
 ## Rótulos, claves y bloques (14 nov 2026)
 - **Rótulo elegido** (clic en la lista de Rótulos):
   - estilo: rótulo, título grande o cita bíblica;
@@ -943,6 +965,20 @@ Arreglos en la cabeza (`comun/titere25d.js`). Valen para todos los personajes co
   - `Pinceles.filtro(tipo, tx)` y `Pinceles.atributo(tipo, tx)`; las tramas y las texturas propias son máscaras con un patrón.
   - La forma guarda `textura` y `tx: { e, b, s }`.
   - Las formas antiguas con «grano» o «seco» se ven igual que antes.
+
+
+## Inercia y render por trozos (16 nov 2026)
+- La inercia de barba, melena y piezas con física usa la posición del personaje en el MUNDO (`e.mundo = [x / escala, 0]`), sin la cámara. Antes usaba la de pantalla: un paneo o un corte de cámara sacudía la barba, y como el render se hace por trozos de 6 fotogramas, cada trozo lo recalculaba distinto («le faltan frames»; Saulo en el gancho del vídeo 15).
+- Al saltar el tiempo, la cabeza guardada del fotograma anterior se descarta y el primer paso tras reiniciar solo toma la velocidad. La escena precalcula 2 s antes de cada trozo.
+- Comprobación: dibujar la escena seguida y por trozos en `escenas.html` (dos `Escena.crear`) y comparar los trazados del personaje; ahora difieren menos de 1 px.
+
+## Láminas por capas de profundidad (16 nov 2026)
+- Con `fondo.horizonte` y `fondo.anclaje` (y del suelo de los actores en p = 0, en px de la referencia de 1376 de alto), cada capa puede llevar:
+  - `base: y`: la altura donde la capa toca el suelo. Se mueve con el paneo y la altura de cámara EXACTAMENTE como un actor a esa profundidad (par = 1 − s, sin zoom propio ni paralaje vertical por c.y), así nadie se despega de lo que tiene al lado.
+  - `plano: true`: la capa es el suelo. Cada fila se desplaza según su profundidad (cizalla en x con el paneo y en y con picados y contrapicados), como los pies de los actores.
+  - `delante: true` con `base` mayor que el anclaje: primer término (se mueve más que los actores). Cuidado: en planos medios se mete en cuadro; mejor bajo y en los bordes.
+- Las capas no se intercalan con cada actor: una capa de fondo se dibuja detrás de todos. Si un objeto tiene la base por delante de un actor que pasa a su lado, o se pone `delante` o se mueve el actor (la compradora detrás de las tinas salía dibujada delante).
+- Ejemplo: `filipos-gancho/laminas/rio-flow.py` (14 capas, bases en `rio-flow-bases.json`) y `RIO()` en `filipos-gancho/dirigir.js`. Para escalar cada pieza a tamaño real: `PXM(base)` px por metro.
 
 ## Proyectos: cada vídeo en su carpeta (17 dic 2026)
 Antes, todo (personajes, escenas, láminas, shorts) se acumulaba en las mismas listas. Ahora el editor trabaja por **proyectos**.

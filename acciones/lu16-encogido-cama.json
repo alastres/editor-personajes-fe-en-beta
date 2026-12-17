@@ -1,0 +1,66 @@
+{
+  "id": "lu16-encogido-cama",
+  "nombre": "Sentado en la cama, encogido de vergüenza (vídeo 16)",
+  "duracion": 4,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [],
+  "origen": "piloto vídeo 16 (lujuria-ultima-vez/piloto/dirigir-piloto.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "agacha": 1.32,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "pieIzqLado": 18,
+        "pieDerLado": 10,
+        "inclina": 0.08,
+        "miraY": 0.4,
+        "cara": {
+          "triste": 0.6
+        },
+        "rodillas": 1
+      }
+    },
+    {
+      "t": 0.9,
+      "pose": {
+        "agacha": 1.32,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "pieIzqLado": 18,
+        "pieDerLado": 10,
+        "inclina": 0.16,
+        "miraY": 0.9,
+        "hombros": -6,
+        "cabeza": -6,
+        "cara": {
+          "verguenza-cerrados": 1
+        },
+        "rodillas": 1
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 4,
+      "pose": {
+        "agacha": 1.32,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "pieIzqLado": 18,
+        "pieDerLado": 10,
+        "inclina": 0.17,
+        "miraY": 0.92,
+        "hombros": -7,
+        "cabeza": -6,
+        "cara": {
+          "verguenza-cerrados": 1
+        },
+        "rodillas": 1
+      }
+    }
+  ]
+}

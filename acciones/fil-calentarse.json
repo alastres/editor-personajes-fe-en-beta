@@ -1,0 +1,150 @@
+{
+  "id": "fil-calentarse",
+  "nombre": "Manos al fuego (Filipos)",
+  "duracion": 4,
+  "bucle": true,
+  "locomocion": {
+    "amp": 0
+  },
+  "origen": "bloque 1 Filipos (filipos-gancho/dirigir-b1.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "inclina": 0.08,
+        "miraY": 0.35,
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 1,
+        "bDerCodo": 0.5,
+        "bDerHacia": -0.1,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 1,
+        "bIzqCodo": 0.62,
+        "bIzqHacia": -0.1,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    },
+    {
+      "t": 0.8,
+      "pose": {
+        "inclina": 0.08,
+        "miraY": 0.35,
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 1,
+        "bDerCodo": 0.62,
+        "bDerHacia": -0.1,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 1,
+        "bIzqCodo": 0.5,
+        "bIzqHacia": -0.1,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    },
+    {
+      "t": 1.6,
+      "pose": {
+        "inclina": 0.08,
+        "miraY": 0.35,
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 1,
+        "bDerCodo": 0.5,
+        "bDerHacia": -0.1,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 1,
+        "bIzqCodo": 0.62,
+        "bIzqHacia": -0.1,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    },
+    {
+      "t": 2.4,
+      "pose": {
+        "inclina": 0.08,
+        "miraY": 0.35,
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 1,
+        "bDerCodo": 0.62,
+        "bDerHacia": -0.1,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 1,
+        "bIzqCodo": 0.5,
+        "bIzqHacia": -0.1,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    },
+    {
+      "t": 3.2,
+      "pose": {
+        "inclina": 0.08,
+        "miraY": 0.35,
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 1,
+        "bDerCodo": 0.5,
+        "bDerHacia": -0.1,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 1,
+        "bIzqCodo": 0.62,
+        "bIzqHacia": -0.1,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    },
+    {
+      "t": 4,
+      "pose": {
+        "inclina": 0.08,
+        "miraY": 0.35,
+        "bDerK": 1,
+        "bDerLado": 0.15,
+        "bDerFrente": 1,
+        "bDerCodo": 0.62,
+        "bDerHacia": -0.1,
+        "mDer": {
+          "abierta": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.15,
+        "bIzqFrente": 1,
+        "bIzqCodo": 0.5,
+        "bIzqHacia": -0.1,
+        "mIzq": {
+          "abierta": 1
+        }
+      }
+    }
+  ]
+}

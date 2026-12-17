@@ -1,0 +1,164 @@
+{
+  "id": "lu16-movil-cama",
+  "nombre": "Sentado en la cama mirando el móvil, se hunde (vídeo 16)",
+  "duracion": 5,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [],
+  "origen": "piloto vídeo 16 (lujuria-ultima-vez/piloto/dirigir-piloto.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "agacha": 1.32,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "pieIzqLado": 18,
+        "pieDerLado": 10,
+        "inclina": 0.06,
+        "miraY": 0.5,
+        "cara": {
+          "mira-abajo": 1,
+          "triste": 0.15
+        },
+        "bDerK": 1,
+        "bDerLado": 0.05,
+        "bDerFrente": 0.32,
+        "bDerCodo": 1.5,
+        "bDerHacia": -1,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba",
+        "bIzqK": 1,
+        "bIzqLado": 0.5,
+        "bIzqFrente": 0.14,
+        "bIzqCodo": 0.42,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "agarra": 0.7,
+          "relajada": 0.3
+        },
+        "pIzq": "cuerpo",
+        "rodillas": 1
+      }
+    },
+    {
+      "t": 1.2,
+      "pose": {
+        "agacha": 1.32,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "pieIzqLado": 18,
+        "pieDerLado": 10,
+        "inclina": 0.07,
+        "miraY": 0.55,
+        "cara": {
+          "mira-abajo": 1,
+          "triste": 0.25
+        },
+        "bDerK": 1,
+        "bDerLado": 0.05,
+        "bDerFrente": 0.32,
+        "bDerCodo": 1.5,
+        "bDerHacia": -1,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba",
+        "bIzqK": 1,
+        "bIzqLado": 0.5,
+        "bIzqFrente": 0.14,
+        "bIzqCodo": 0.42,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "agarra": 0.7,
+          "relajada": 0.3
+        },
+        "pIzq": "cuerpo",
+        "rodillas": 1
+      }
+    },
+    {
+      "t": 2,
+      "pose": {
+        "agacha": 1.32,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "pieIzqLado": 18,
+        "pieDerLado": 10,
+        "inclina": 0.11,
+        "miraY": 0.8,
+        "hombros": -5,
+        "cabeza": -4,
+        "ladeo": -2,
+        "cara": {
+          "triste": 1,
+          "mira-abajo": 0.5
+        },
+        "bDerK": 1,
+        "bDerLado": 0.05,
+        "bDerFrente": 0.32,
+        "bDerCodo": 1.5,
+        "bDerHacia": -1,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba",
+        "bIzqK": 1,
+        "bIzqLado": 0.5,
+        "bIzqFrente": 0.14,
+        "bIzqCodo": 0.42,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "agarra": 0.7,
+          "relajada": 0.3
+        },
+        "pIzq": "cuerpo",
+        "rodillas": 1
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 5,
+      "pose": {
+        "agacha": 1.32,
+        "pieIzqFrente": 75,
+        "pieDerFrente": 75,
+        "pieIzqLado": 18,
+        "pieDerLado": 10,
+        "inclina": 0.12,
+        "miraY": 0.82,
+        "hombros": -6,
+        "cabeza": -4,
+        "ladeo": -2.5,
+        "cara": {
+          "triste": 1,
+          "mira-abajo": 0.5
+        },
+        "bDerK": 1,
+        "bDerLado": 0.05,
+        "bDerFrente": 0.32,
+        "bDerCodo": 1.5,
+        "bDerHacia": -1,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba",
+        "bIzqK": 1,
+        "bIzqLado": 0.5,
+        "bIzqFrente": 0.14,
+        "bIzqCodo": 0.42,
+        "bIzqHacia": -0.3,
+        "mIzq": {
+          "agarra": 0.7,
+          "relajada": 0.3
+        },
+        "pIzq": "cuerpo",
+        "rodillas": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "id": "lu16-movil-encorvado-banco",
+  "nombre": "Encorvado en el borde de la banco, el móvil entre las rodillas (vídeo 16) · rodillas abiertas",
+  "duracion": 5,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [],
+  "origen": "piloto vídeo 16 (lujuria-ultima-vez/piloto/dirigir-piloto.js)",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "agacha": 1.32,
+        "pieDerFrente": 90,
+        "pieIzqFrente": 70,
+        "pieIzqLado": 74,
+        "pieDerLado": 44,
+        "inclina": 0.55,
+        "miraY": 0.3,
+        "hombros": -8,
+        "bDerK": 1,
+        "bDerLado": 0.08,
+        "bDerFrente": 0.25,
+        "bDerCodo": 0.75,
+        "bDerHacia": -0.5,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba",
+        "bIzqK": 1,
+        "bIzqLado": 0,
+        "bIzqFrente": 0.18,
+        "bIzqCodo": 0.7,
+        "bIzqHacia": -1,
+        "mIzq": {
+          "agarra": 1
+        },
+        "pIzq": "arriba",
+        "cara": {
+          "mira-movil": 1,
+          "triste": 0.2
+        },
+        "rodillas": 1
+      }
+    },
+    {
+      "t": 1,
+      "pose": {
+        "agacha": 1.32,
+        "pieDerFrente": 90,
+        "pieIzqFrente": 70,
+        "pieIzqLado": 74,
+        "pieDerLado": 44,
+        "inclina": 0.44,
+        "miraY": 0.3,
+        "hombros": -6,
+        "bDerK": 1,
+        "bDerLado": 0.08,
+        "bDerFrente": 0.25,
+        "bDerCodo": 0.75,
+        "bDerHacia": -0.5,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba",
+        "bIzqK": 1,
+        "bIzqLado": 0,
+        "bIzqFrente": 0.18,
+        "bIzqCodo": 0.7,
+        "bIzqHacia": -1,
+        "mIzq": {
+          "agarra": 1
+        },
+        "pIzq": "arriba",
+        "cara": {
+          "mira-movil": 1,
+          "triste": 0.3
+        },
+        "rodillas": 1
+      }
+    },
+    {
+      "t": 1.5,
+      "pose": {
+        "agacha": 1.32,
+        "pieDerFrente": 90,
+        "pieIzqFrente": 70,
+        "pieIzqLado": 74,
+        "pieDerLado": 44,
+        "inclina": 0.43,
+        "miraY": 0.3,
+        "hombros": -3,
+        "bDerK": 1,
+        "bDerLado": 0.08,
+        "bDerFrente": 0.25,
+        "bDerCodo": 0.75,
+        "bDerHacia": -0.5,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba",
+        "bIzqK": 1,
+        "bIzqLado": 0,
+        "bIzqFrente": 0.18,
+        "bIzqCodo": 0.7,
+        "bIzqHacia": -1,
+        "mIzq": {
+          "agarra": 1
+        },
+        "pIzq": "arriba",
+        "estira": 0.01,
+        "cara": {
+          "mira-movil": 0.9,
+          "triste": 0.5
+        },
+        "rodillas": 1
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 2.3,
+      "pose": {
+        "agacha": 1.32,
+        "pieDerFrente": 90,
+        "pieIzqFrente": 70,
+        "pieIzqLado": 74,
+        "pieDerLado": 44,
+        "inclina": 0.52,
+        "miraY": 0.45,
+        "hombros": -13,
+        "bDerK": 1,
+        "bDerLado": 0.08,
+        "bDerFrente": 0.25,
+        "bDerCodo": 0.75,
+        "bDerHacia": -0.5,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba",
+        "bIzqK": 1,
+        "bIzqLado": 0,
+        "bIzqFrente": 0.18,
+        "bIzqCodo": 0.7,
+        "bIzqHacia": -1,
+        "mIzq": {
+          "agarra": 1
+        },
+        "pIzq": "arriba",
+        "ladeo": -3,
+        "cara": {
+          "triste": 0.85,
+          "mira-movil": 1
+        },
+        "rodillas": 1
+      },
+      "curva": "frena"
+    },
+    {
+      "t": 5,
+      "pose": {
+        "agacha": 1.32,
+        "pieDerFrente": 90,
+        "pieIzqFrente": 70,
+        "pieIzqLado": 74,
+        "pieDerLado": 44,
+        "inclina": 0.53,
+        "miraY": 0.48,
+        "hombros": -13,
+        "bDerK": 1,
+        "bDerLado": 0.08,
+        "bDerFrente": 0.25,
+        "bDerCodo": 0.75,
+        "bDerHacia": -0.5,
+        "mDer": {
+          "agarra": 1
+        },
+        "pDer": "arriba",
+        "bIzqK": 1,
+        "bIzqLado": 0,
+        "bIzqFrente": 0.18,
+        "bIzqCodo": 0.7,
+        "bIzqHacia": -1,
+        "mIzq": {
+          "agarra": 1
+        },
+        "pIzq": "arriba",
+        "ladeo": -3.5,
+        "cara": {
+          "triste": 0.85,
+          "mira-movil": 1
+        },
+        "rodillas": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "id": "fil-cepo-quieto",
+  "nombre": "Sentado en el cepo, en silencio (Filipos)",
+  "duracion": 6,
+  "bucle": true,
+  "locomocion": {
+    "amp": 0
+  },
+  "origen": "bloque 2 Filipos (dirigir-b2.js): fil-sentado-quieto más bajo, con los pies en el cepo",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "agacha": 1.5,
+        "altura": -200,
+        "pieIzqFrente": 60,
+        "pieDerFrente": 60,
+        "inclina": 0.05,
+        "miraY": 0.25,
+        "hombros": 4,
+        "cara": {
+          "triste": 0.35
+        },
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.5,
+        "bDerCodo": 0.9,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.2,
+        "bIzqFrente": 0.5,
+        "bIzqCodo": 0.9,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "relajada": 1
+        }
+      }
+    },
+    {
+      "t": 1.5,
+      "pose": {
+        "agacha": 1.5,
+        "altura": -200,
+        "pieIzqFrente": 60,
+        "pieDerFrente": 60,
+        "inclina": 0.05,
+        "miraY": 0.3,
+        "hombros": 4,
+        "cara": {
+          "triste": 0.35
+        },
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.5,
+        "bDerCodo": 0.9,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.2,
+        "bIzqFrente": 0.5,
+        "bIzqCodo": 0.9,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "relajada": 1
+        }
+      }
+    },
+    {
+      "t": 3,
+      "pose": {
+        "agacha": 1.5,
+        "altura": -200,
+        "pieIzqFrente": 60,
+        "pieDerFrente": 60,
+        "inclina": 0.05,
+        "miraY": 0.25,
+        "hombros": 4,
+        "cara": {
+          "triste": 0.35
+        },
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.5,
+        "bDerCodo": 0.9,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.2,
+        "bIzqFrente": 0.5,
+        "bIzqCodo": 0.9,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "relajada": 1
+        }
+      }
+    },
+    {
+      "t": 4.5,
+      "pose": {
+        "agacha": 1.5,
+        "altura": -200,
+        "pieIzqFrente": 60,
+        "pieDerFrente": 60,
+        "inclina": 0.05,
+        "miraY": 0.3,
+        "hombros": 4,
+        "cara": {
+          "triste": 0.35
+        },
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.5,
+        "bDerCodo": 0.9,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.2,
+        "bIzqFrente": 0.5,
+        "bIzqCodo": 0.9,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "relajada": 1
+        }
+      }
+    },
+    {
+      "t": 6,
+      "pose": {
+        "agacha": 1.5,
+        "altura": -200,
+        "pieIzqFrente": 60,
+        "pieDerFrente": 60,
+        "inclina": 0.05,
+        "miraY": 0.25,
+        "hombros": 4,
+        "cara": {
+          "triste": 0.35
+        },
+        "bDerK": 1,
+        "bDerLado": 0.2,
+        "bDerFrente": 0.5,
+        "bDerCodo": 0.9,
+        "bDerHacia": 0.2,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 0.2,
+        "bIzqFrente": 0.5,
+        "bIzqCodo": 0.9,
+        "bIzqHacia": 0.2,
+        "mIzq": {
+          "relajada": 1
+        }
+      }
+    }
+  ]
+}

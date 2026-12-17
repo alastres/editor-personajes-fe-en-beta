@@ -1,0 +1,104 @@
+{
+  "id": "cruz-ruega",
+  "nombre": "Cruz: le habla a Jesús, suplicando",
+  "duracion": 8,
+  "bucle": false,
+  "locomocion": {
+    "amp": 0
+  },
+  "parpadeos": [
+    1.1,
+    4.3,
+    6.6
+  ],
+  "notas": "mirada a Jesús, cara de súplica",
+  "claves": [
+    {
+      "t": 0,
+      "pose": {
+        "cabeza": -34.8,
+        "miraY": 0.1,
+        "cara": {
+          "triste": 0.8
+        },
+        "bDerK": 1,
+        "bDerLado": 1.56,
+        "bDerFrente": 0.0,
+        "bDerCodo": 0.05,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1.56,
+        "bIzqFrente": 0.0,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        },
+        "pDer": "adelante",
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 1,
+      "pose": {
+        "cabeza": -59,
+        "miraY": 0.0,
+        "cara": {
+          "triste": 0.9
+        },
+        "bDerK": 1,
+        "bDerLado": 1.56,
+        "bDerFrente": 0.0,
+        "bDerCodo": 0.05,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1.56,
+        "bIzqFrente": 0.0,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        },
+        "pDer": "adelante",
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    },
+    {
+      "t": 8,
+      "pose": {
+        "cabeza": -56,
+        "miraY": 0.05,
+        "cara": {
+          "triste": 0.8
+        },
+        "bDerK": 1,
+        "bDerLado": 1.56,
+        "bDerFrente": 0.0,
+        "bDerCodo": 0.05,
+        "bDerHacia": 0,
+        "mDer": {
+          "relajada": 1
+        },
+        "bIzqK": 1,
+        "bIzqLado": 1.56,
+        "bIzqFrente": 0.0,
+        "bIzqCodo": 0.05,
+        "bIzqHacia": 0,
+        "mIzq": {
+          "relajada": 1
+        },
+        "pDer": "adelante",
+        "pIzq": "adelante"
+      },
+      "curva": "suave"
+    }
+  ]
+}
