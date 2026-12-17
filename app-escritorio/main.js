@@ -4,7 +4,10 @@
 // escenas, acciones y láminas de ejemplo que van en el instalador.
 //   npm start      prueba sin empaquetar (usa el código de shorts-flow tal cual)
 //   npm run dist   instalador de Windows en dist/
-const { app, BrowserWindow, shell, Menu, dialog } = require("electron");
+const { app, BrowserWindow, shell, Menu, dialog, ipcMain } = require("electron");
+// PROYECTOS: la ventana de Windows para elegir dónde guardar un proyecto o cuál abrir (proyectos.js → feApp.elegirCarpeta)
+ipcMain.handle("feb:elegir-carpeta", async (ev, op = {}) => { const v = BrowserWindow.fromWebContents(ev.sender);
+  const r = await dialog.showOpenDialog(v, { title: op.titulo || "Elegir carpeta", properties: ["openDirectory", "createDirectory"] }); return r.canceled ? null : r.filePaths[0]; });
 const path = require("path"), fs = require("fs"), net = require("net"), http = require("http"), { fork } = require("child_process");
 
 const EMPAQUETADA = app.isPackaged;

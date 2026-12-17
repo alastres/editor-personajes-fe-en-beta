@@ -175,3 +175,33 @@ body:has(.lienzo-barra) .escenario { grid-template-rows: auto minmax(0, 1fr) aut
 .panel .fila-anadir > *, .panel .campo > * { min-width: 0; }
 .pestanas button { padding: 9px 8px; }
 .pestanas button { padding: 9px 6px; font-size: 12.5px; flex: 1 0 auto; }
+
+/* ---- PROYECTOS (proyectos.js) ---- */
+.proyecto-btn { display: inline-flex; align-items: center; gap: 6px; max-width: 240px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--borde2); background: var(--panel2); color: var(--texto); font: inherit; font-size: 12.5px; cursor: pointer; }
+.proyecto-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proyecto-btn .ico { width: 15px; height: 15px; flex: none; color: var(--acento); }
+.proyecto-btn.sin-proyecto { color: var(--tenue); }
+.proyecto-btn:hover { border-color: var(--acento); }
+.proy { display: flex; flex-direction: column; gap: 10px; min-width: min(520px, 86vw); }
+.proy h4 { margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--tenue); }
+.proy-actual { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: var(--panel2); }
+.proy-ruta { font-size: 11.5px; word-break: break-all; }
+.proy-botones, .proy-acciones { display: flex; gap: 6px; flex-wrap: wrap; }
+.proy-recientes, .proy-carpetas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; max-height: 42vh; overflow: auto; }
+.proy-recientes li { display: flex; gap: 4px; align-items: stretch; }
+.proy-abrir { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.proy-recientes li.falta .proy-abrir { opacity: .5; }
+.proy-olvidar { flex: none; width: 30px; }
+.proy-carpetas li { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+.proy-carpetas li:hover { background: var(--panel2); }
+.proy-carpetas li.es-proyecto { color: var(--acento); }
+.proy-carpetas li .tenue { margin-left: auto; font-size: 11px; }
+.proy-nav { display: flex; gap: 8px; align-items: center; }
+.proy-ruta-actual { font-size: 12px; color: var(--tenue); word-break: break-all; }
+.proy-sitios { display: flex; gap: 4px; flex-wrap: wrap; }
+.proy-nueva { display: flex; gap: 6px; } .proy-nueva[hidden] { display: none; } .proy-nueva input { flex: 1; }
+.proy-error { color: #ff8a7a; margin: 0; }
+#lista li.sep-bib { margin-top: 8px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; color: var(--tenue); }
+#lista li.de-bib { opacity: .82; }
+#lista li .al-proy { margin-left: auto; padding: 1px 7px; font-size: 11px; opacity: 0; }
+#lista li:hover .al-proy { opacity: 1; }

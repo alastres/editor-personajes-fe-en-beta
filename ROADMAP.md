@@ -418,3 +418,12 @@ Por hacer:
   - [x] Versión 0.2: render a MP4 sin nada instalado. HyperFrames, su Chrome y ffmpeg van dentro; instalador de 237 MB.
   - [ ] Pendiente: montar la música sin el Python de VoiceStudio (pasarlo a Node), el detector de caras sin internet, el instalador para Mac y la firma de código.
 
+## Proyectos (17 dic 2026)
+- [x] **Proyectos en carpetas** donde quiera el usuario.
+  - Nuevo, abrir y recientes; biblioteca común para acciones, andares y personajes de base.
+  - Renders dentro del proyecto; ventana de Windows en la app y explorador propio en el navegador.
+- [ ] Repartir lo que ya hay en `shorts-flow` (f15, lu16, Navidad, silla vacía, pruebas…) en proyectos y dejar en la biblioteca solo lo común.
+  - Los vídeos que cargan `shorts-flow/personajes/todos.js` tienen que pasar a cargar el `todos.js` de su proyecto.
+- [ ] Láminas: marcar las de la biblioteca en el selector de Escenas y poder llevarlas al proyecto desde allí (el servidor ya lo permite: `/api/laminas/<n>/mover`).
+- [ ] Archivar proyectos terminados (que no salgan en recientes).
+

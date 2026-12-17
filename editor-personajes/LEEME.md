@@ -944,3 +944,23 @@ Arreglos en la cabeza (`comun/titere25d.js`). Valen para todos los personajes co
   - La forma guarda `textura` y `tx: { e, b, s }`.
   - Las formas antiguas con «grano» o «seco» se ven igual que antes.
 
+## Proyectos: cada vídeo en su carpeta (17 dic 2026)
+Antes, todo (personajes, escenas, láminas, shorts) se acumulaba en las mismas listas. Ahora el editor trabaja por **proyectos**.
+
+- **Qué es un proyecto:** una carpeta **donde tú quieras** con `proyecto.feb.json` y sus carpetas: `personajes/`, `escenas/`, `shorts/`, `piezas/`, `ilustraciones/`, `renders/` (lo exportado y renderizado), `audio/` e `imagenes/`.
+- **Botón del proyecto** en la barra de arriba, junto al logo. Desde ahí:
+  - **Nuevo proyecto:** le pones nombre y eliges dónde guardarlo.
+  - **Abrir proyecto:** eliges su carpeta. Las carpetas de proyecto salen con 🎬.
+  - **Recientes:** los últimos 12. ✕ los quita de la lista sin borrar nada.
+  - **Mostrar la carpeta** en el Explorador.
+  - **Volver a la biblioteca.**
+- **Elegir carpeta:** en la app de escritorio sale la ventana de Windows; en el navegador, un explorador propio con accesos a Vídeos de Fe en Beta, Documentos, Escritorio e Inicio, y «Carpeta nueva».
+- **Biblioteca común:** la carpeta de siempre (`shorts-flow`, o `Documentos/Fe en Beta Editor` en la app). Tiene lo que comparten todos los proyectos: acciones, andares, personajes de base y láminas comunes.
+  - Con un proyecto abierto, sus personajes salen al final de la lista, en «Biblioteca común», plegados.
+  - **«→ al proyecto»** lleva uno de la biblioteca al proyecto.
+  - Lo nuevo se guarda siempre en el proyecto.
+- **Al cambiar de proyecto**, todas las páginas abiertas se recargan solas con el proyecto nuevo.
+- **Vídeos:** el `personajes/todos.js` de un proyecto lleva los personajes de la biblioteca y los del proyecto.
+- **Audios e imágenes del proyecto:** se guardan en las escenas como `@p/<ruta dentro del proyecto>`.
+- **Por dentro:** `servidor.js`, sección «PROYECTOS» (API `/api/proyecto…`, `/api/carpetas`, `/api/<tipo>/<id>/mover`), y `proyectos.js` en la interfaz. El proyecto abierto se recuerda en `.editor-proyectos.json`, que no va a GitHub.
+

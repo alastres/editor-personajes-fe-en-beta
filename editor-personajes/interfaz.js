@@ -66,7 +66,7 @@
   // ======================= ESCENARIO: barra de arriba del lienzo (Personajes) =======================
   if (PAGINA === "personajes" && window.__modo) { const esc = $("section.escenario"), nom = h("b", { class: "lienzo-nombre" }), tipo = h("span", { class: "lienzo-tipo" });
     esc.prepend(h("div", { class: "lienzo-barra" }, nom, tipo, window.__modo));
-    const pinta = () => { const li = $("#lista li.activo"); nom.textContent = (li?.textContent || "").trim(); tipo.textContent = document.body.classList.contains("es-libre") ? "marioneta libre" : ""; };
+    const pinta = () => { const li = $("#lista li.activo"), sp = li && [...li.children].find((x) => x.tagName === "SPAN" && !x.classList.contains("mini")); nom.textContent = ((sp || li)?.textContent || "").trim(); tipo.textContent = document.body.classList.contains("es-libre") ? "marioneta libre" : ""; };
     new MutationObserver(pinta).observe($("#lista"), { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] }); new MutationObserver(pinta).observe(document.body, { attributes: true, attributeFilter: ["class"] }); pinta(); }
 
   // ======================= PANEL: PESTAÑAS =======================

@@ -99,12 +99,21 @@
   // ---- reparto
   function pintarLista() {
     const ul = $("#lista"); ul.replaceChildren();
+    // con un proyecto abierto, los personajes de la BIBLIOTECA común van al final, agrupados y plegados (se despliegan con un clic)
+    const nBib = lista.filter((x) => x.biblioteca).length; let verBib = false; try { verBib = localStorage.getItem("ver-biblioteca-pj") === "1"; } catch {}
+    if (lista.find((x) => x.id === actual)?.biblioteca) verBib = true;
+    if (!lista.some((x) => !x.biblioteca) && nBib) ul.append(h("li", { class: "vacio" }, "Este proyecto aún no tiene personajes propios: crea uno con ＋ o lleva uno de la biblioteca."));
     for (const it of lista) {
-      const li = h("li", { class: it.id === actual ? "activo" : "", onclick: () => it.id !== actual && abrir(it.id) });
+      if (it.biblioteca && it === lista.find((x) => x.biblioteca)) ul.append(h("li", { class: "sep-bib", title: "Personajes de base, comunes a todos los proyectos", onclick: () => { try { localStorage.setItem("ver-biblioteca-pj", verBib ? "0" : "1"); } catch {} pintarLista(); } }, `${verBib ? "▾" : "▸"} Biblioteca común (${nBib})`));
+      if (it.biblioteca && !verBib) continue;
+      const li = h("li", { class: (it.id === actual ? "activo" : "") + (it.biblioteca ? " de-bib" : ""), onclick: () => it.id !== actual && abrir(it.id) });
       const mini = h("span", { class: "mini" }); mini.append(h("b"));
       const col = it.id === actual ? P.colores(j) : null;
       mini.style.background = col?.piel || "#7a6a8a"; mini.firstChild.style.background = col?.pelo || "#3a2e46";
       li.append(mini, h("span", {}, it.id === actual ? j.nombre : it.nombre)); ul.append(li);
+      if (it.biblioteca) li.append(h("button", { class: "al-proy mini", title: "Llevar este personaje al proyecto (sale de la biblioteca común)", onclick: async (ev) => { ev.stopPropagation();
+        const r = await fetch(`/api/personajes/${it.id}/mover`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ a: "proyecto" }) }); const jj = await r.json().catch(() => ({}));
+        if (jj.error) alert(jj.error); else cargarLista(); } }, "→ al proyecto"));
       if (it.id !== actual) fetch(`/personajes/${it.id}.json`).then((r) => r.json()).then((x) => { const c = P.colores(normaliza(x)); mini.style.background = c.piel || "#7a6a8a"; mini.firstChild.style.background = c.pelo || "#3a2e46"; }).catch(() => {});
     }
   }

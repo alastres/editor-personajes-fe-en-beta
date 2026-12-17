@@ -86,6 +86,7 @@
       return preguntar(titulo, cuerpo, { aceptar, valorDe: () => inp.value }); },
     confirmar: async (texto, { titulo = "¿Seguro?", aceptar = "Sí, seguir", peligro = false } = {}) => (await preguntar(titulo, h("div", { class: "hm-cuerpo" }, h("p", {}, texto)), { aceptar, peligro })) === true,
   };
+  Dialogo.modal = modal; Dialogo.cerrar = cerrar;   // ventanas propias (proyectos.js)
   window.Dialogo = Dialogo;
 
   // ---- PANEL DE AJUSTES: secciones plegables (se recuerda cuáles están plegadas) y un buscador de ajustes arriba.
