@@ -82,6 +82,21 @@
             "bIzqFrente": 0.53,
             "bIzqCodo": 0.649
           }
+        },
+        {
+          "t": 4,
+          "pose": {
+            "torso": -3.091,
+            "cabeza": 0.945,
+            "inclina": -0.221,
+            "miraY": -0.063,
+            "bIzqK": 1,
+            "bIzqLado": 0.229,
+            "bIzqFrente": 0.53,
+            "bIzqCodo": 0.649,
+            "pieDerLado": 5.4,
+            "pieDerFrente": -1.5
+          }
         }
       ]
     }

@@ -3,11 +3,14 @@
   "nombre": "Discípulo 1",
   "origen": "short ¿Y si…? (ysi1-titere)",
   "opciones": {
-    "proporciones": "normal",
-    "pelo": "rizado",
-    "barba": true,
-    "vestido": false,
-    "moderno": false
+    "proporciones": "mujer",
+    "pelo": "largo",
+    "barba": false,
+    "vestido": true,
+    "moderno": false,
+    "cabezaK": null,
+    "cuerpoY": null,
+    "cuerpoX": null
   },
   "colores": {
     "pelo": "#2a1a2e",
@@ -15,7 +18,55 @@
     "peloL": "#5f495c",
     "ropa": "#2f7470",
     "ropaS": "#1e4656",
-    "ropaL": "#f2a37a"
+    "ropaL": "#f2a37a",
+    "auto": {}
   },
-  "notas": ""
+  "notas": "",
+  "piezas": [],
+  "variantes": {},
+  "acciones": [
+    {
+      "id": "accion-1-eec",
+      "nombre": "Acción 1",
+      "duracion": 2,
+      "bucle": true,
+      "locomocion": {
+        "amp": 1,
+        "correr": 1
+      },
+      "claves": [
+        {
+          "t": 0,
+          "pose": {
+            "torso": -83.131,
+            "cabeza": 18.493,
+            "inclina": 0.035,
+            "miraY": -0.675,
+            "bDerK": 1,
+            "bDerLado": 0.1,
+            "bDerFrente": 0.295,
+            "bDerCodo": 0.043
+          }
+        },
+        {
+          "t": 0.74,
+          "pose": {
+            "torso": -83.131,
+            "cabeza": 18.493,
+            "inclina": -0.18,
+            "ladeo": 2.5,
+            "hombros": 10,
+            "altura": 1,
+            "miraY": -1,
+            "bDerK": 1,
+            "bDerLado": -0.236,
+            "bDerFrente": 1.057,
+            "bDerCodo": 0.001,
+            "pieDerFrente": 2
+          }
+        }
+      ]
+    }
+  ],
+  "controles": []
 }
