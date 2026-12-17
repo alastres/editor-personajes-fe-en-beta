@@ -422,8 +422,11 @@ Por hacer:
 - [x] **Proyectos en carpetas** donde quiera el usuario.
   - Nuevo, abrir y recientes; biblioteca común para acciones, andares y personajes de base.
   - Renders dentro del proyecto; ventana de Windows en la app y explorador propio en el navegador.
-- [ ] Repartir lo que ya hay en `shorts-flow` (f15, lu16, Navidad, silla vacía, pruebas…) en proyectos y dejar en la biblioteca solo lo común.
-  - Los vídeos que cargan `shorts-flow/personajes/todos.js` tienen que pasar a cargar el `todos.js` de su proyecto.
+- [x] Repartido lo que había en `shorts-flow` (17 dic 2026, `editor-personajes/repartir-proyectos.py`).
+  - 15 proyectos, cada uno en `<vídeo>/proyecto-editor/`; 379 archivos movidos.
+  - En la biblioteca quedan 15 personajes (los de base y los que comparten varios vídeos) y 13 láminas.
+  - [x] Los vídeos siguen cargando `shorts-flow/personajes/todos.js`: el editor lo rehace con la biblioteca y todos los proyectos registrados.
+  - [ ] Copia de seguridad de los proyectos: ya no están en el repo de GitHub del editor, solo en la carpeta de cada vídeo.
 - [ ] Láminas: marcar las de la biblioteca en el selector de Escenas y poder llevarlas al proyecto desde allí (el servidor ya lo permite: `/api/laminas/<n>/mover`).
 - [ ] Archivar proyectos terminados (que no salgan en recientes).
 

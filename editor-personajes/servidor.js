@@ -68,7 +68,12 @@ const histDe = (tipo, id) => (enBib(tipo, id) ? path.join(RAIZ, ".historial") : 
 function regenerarTodos() {
   const escribir = (dir, ids) => { const todos = {}; for (const [id, d] of ids) { try { todos[id] = leerJSON(path.join(d, id + ".json")); } catch {} }
     fs.writeFileSync(path.join(dir, "todos.js"), "// Generado por el editor de personajes: no editar a mano (edita los .json).\nwindow.PERSONAJES = " + JSON.stringify(todos, null, 1) + ";\n"); };
-  const bib = listaDe(BIB.personajes).map((x) => [x.id, BIB.personajes]); escribir(BIB.personajes, bib);
+  const bib = listaDe(BIB.personajes).map((x) => [x.id, BIB.personajes]);
+  // el todos.js de la BIBLIOTECA lleva también los personajes de todos los proyectos registrados: los vídeos que lo cargan
+  // (visor3d.html, montar.py, plantillas) siguen encontrando a todos aunque ahora vivan en la carpeta de su vídeo
+  const global = [...bib], vistos = new Set(bib.map((x) => x[0]));
+  for (const d of conocidos()) { const dp = path.join(d, "personajes"); for (const x of listaDe(dp)) if (!vistos.has(x.id)) { vistos.add(x.id); global.push([x.id, dp]); } }
+  escribir(BIB.personajes, global);
   if (P) escribir(DIRS.personajes, bib.concat(listaDe(DIRS.personajes).map((x) => [x.id, DIRS.personajes])));   // los vídeos del proyecto cargan su todos.js
 }
 function regenerarAcciones() {
@@ -382,6 +387,7 @@ const ABS = (a) => (a && a.startsWith("@p/") && P ? path.join(P, a.slice(3)) : p
 const dentroDe = (f, d) => { const r = path.relative(path.resolve(d), path.resolve(f)); return !!r && !r.startsWith("..") && !path.isAbsolute(r); };
 const permitido = (f) => dentroDe(f, path.resolve(RAIZ, "..")) || (P && dentroDe(f, P)) || (EN_APP && dentroDe(f, RAIZ));
 const estadoP = () => { try { return Object.assign({ activo: null, recientes: [] }, leerJSON(ESTADO_P)); } catch { return { activo: null, recientes: [] }; } };
+const conocidos = () => { let e = {}; try { e = leerJSON(path.join(RAIZ, ".editor-proyectos.json")); } catch {} return [...new Set([...(e.conocidos || []), ...(e.recientes || []), ...(P ? [P] : [])].map((x) => path.resolve(x)))].filter((d) => fs.existsSync(path.join(d, "proyecto.feb.json"))); };
 const esProyecto = (d) => { try { return fs.existsSync(path.join(d, MARCA_P)); } catch { return false; } };
 const infoP = (d) => { let j = {}; try { j = leerJSON(path.join(d, MARCA_P)); } catch {} return { ruta: d, nombre: j.nombre || path.basename(d), existe: esProyecto(d) }; };
 function aplicarProyecto(ruta) { P = ruta ? path.resolve(ruta) : null; const base = P || RAIZ;
@@ -389,7 +395,7 @@ function aplicarProyecto(ruta) { P = ruta ? path.resolve(ruta) : null; const bas
   DIR_LAM = path.join(base, "ilustraciones"); HIST = path.join(base, ".historial"); RENDERS = P ? path.join(P, "renders") : RAIZ;
   for (const d of [...Object.values(DIRS), DIR_LAM, RENDERS]) fs.mkdirSync(d, { recursive: true });
   regenerarTodos(); regenerarAcciones(); regenerarAndares(); try { regenerarLaminas(); } catch {} vigilar();
-  const e = estadoP(); e.activo = P; if (P) e.recientes = [P, ...e.recientes.filter((x) => path.resolve(x) !== P)].slice(0, 12);
+  const e = estadoP(); e.activo = P; if (P) e.conocidos = [...new Set([...(e.conocidos || []), P])]; if (P) e.recientes = [P, ...e.recientes.filter((x) => path.resolve(x) !== P)].slice(0, 12);
   try { fs.writeFileSync(ESTADO_P, JSON.stringify(e, null, 2)); } catch {} avisar({ tipo: "proyecto" }); }
 function crearProyecto(carpeta, nombre) { const n = String(nombre || "").trim(); if (!n) throw new Error("Ponle un nombre al proyecto");
   const padre = path.resolve(String(carpeta || "")); if (!fs.existsSync(padre) || !fs.statSync(padre).isDirectory()) throw new Error("No existe la carpeta " + padre);
